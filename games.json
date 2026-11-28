@@ -5,6 +5,7 @@
   { "id": "erudit",     "title": "სიტყვობანა",  "desc": "ქართული სკრაბლი",                 "dir": "erudit",     "glyph": "ს" },
   { "id": "domino",    "title": "დომინო",      "desc": "კლასიკური დომინო კომპიუტერთან",   "dir": "domino",     "glyph": "დ" },
   { "id": "kamateli",   "title": "კამათელი",    "desc": "კამათლით თამაში მეგობრებთან",     "dir": "kamateli",   "glyph": "⚄" },
+  { "id": "chadzirobana", "title": "ჩაძირობანა", "desc": "საზღვაო ბრძოლა ბოტთან ან მეგობართან", "dir": "chadzirobana", "glyph": "⚓" },
   { "id": "phurty",     "title": "ფურთი",       "desc": "კარტი, ოთახებით",                 "dir": "phurty",     "glyph": "♥" },
   {
     "id": "qalaqobana", "title": "ქალაქობანა",  "desc": "სიტყვების თამაში ოთახებით",        "dir": "qalaqobana", "glyph": "ქ",

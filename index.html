@@ -10,95 +10,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600&family=Noto+Serif+Georgian:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root {
-    --wine: #2a0f1a;
-    --wine-2: #3a1826;
-    --line: #5a2c3d;
-    --ivory: #efe6d2;
-    --ink: #2a0f1a;
-    --muted: #b9a0a8;
-    --gold: #e0a526;
-    --jade: #5fb08a;
+    --wine: #2a0f1a; --wine-2: #3a1826; --line: #5a2c3d; --ivory: #efe6d2; --ink: #2a0f1a;
+    --muted: #b9a0a8; --gold: #e0a526;
     --serif: "Noto Serif Georgian", "Sylfaen", Georgia, serif;
     --sans: "Noto Sans Georgian", "Sylfaen", system-ui, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { background: var(--wine); }
+  html, body { height: 100%; margin: 0; background: var(--wine); }
   body {
-    margin: 0;
-    min-height: 100vh;
-    color: var(--ivory);
-    font-family: var(--sans);
-    font-size: 17px;
-    line-height: 1.5;
-    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+    color: var(--ivory); font-family: var(--sans); overflow: hidden;
+    padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    height: 100dvh;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 20px 40px; }
-
-  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 36px; }
-  h1 {
-    margin: 0;
-    font-family: var(--serif);
-    font-weight: 900;
-    font-size: clamp(44px, 9vw, 72px);
-    line-height: 1;
-    letter-spacing: -0.01em;
-  }
-  .hand { display: flex; gap: 6px; padding-bottom: 6px; flex: none; }
-  .hand i {
-    display: block; width: 26px; height: 38px; border-radius: 5px; background: var(--ivory);
-    box-shadow: 0 2px 0 rgba(0,0,0,.35);
-    transform-origin: 50% 120%;
-  }
-  .hand i:nth-child(1) { transform: rotate(-14deg); }
-  .hand i:nth-child(2) { transform: rotate(-4deg);  background: var(--gold); }
-  .hand i:nth-child(3) { transform: rotate(6deg); }
-  .hand i:nth-child(4) { transform: rotate(16deg); background: var(--jade); }
-  @media (max-width: 480px) { .hand { display: none; } }
-
-  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  li { border-bottom: 1px solid var(--line); }
+  main { height: 100%; max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  header { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: clamp(24px, 5vh, 44px); line-height: 1.1; }
+  #lan { color: var(--muted); font-size: clamp(11px, 1.8vh, 14px); text-align: right; }
+  #lan:empty { display: none; }
+  #grid { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(var(--c, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--r, 1), minmax(0, 1fr)); }
   a.game {
-    display: grid;
-    grid-template-columns: 64px 1fr auto;
-    align-items: center;
-    gap: 18px;
-    padding: 16px 8px;
-    color: inherit;
-    text-decoration: none;
-    border-radius: 10px;
-    transition: background-color .15s;
+    --t: 140px; min-width: 0; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    gap: calc(var(--t) * .05); padding: calc(var(--t) * .06);
+    color: inherit; text-decoration: none; background: var(--wine-2); border: 1px solid var(--line); border-radius: calc(var(--t) * .1);
+    transition: transform .15s, background-color .15s, border-color .15s;
   }
-  a.game:hover { background: var(--wine-2); }
+  a.game:hover { background: #4a2234; border-color: var(--gold); transform: translateY(-2px); }
   a.game:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
   .piece {
-    width: 64px; height: 64px; border-radius: 14px;
-    background: var(--ivory); color: var(--ink);
-    display: grid; place-items: center;
-    font-family: var(--serif); font-weight: 900; font-size: 36px; line-height: 1;
-    box-shadow: 0 3px 0 rgba(0,0,0,.4);
+    width: calc(var(--t) * .42); height: calc(var(--t) * .42); border-radius: calc(var(--t) * .08);
+    background: var(--ivory); color: var(--ink); display: grid; place-items: center;
+    font-family: var(--serif); font-weight: 900; font-size: calc(var(--t) * .26); line-height: 1; box-shadow: 0 3px 0 rgba(0,0,0,.4);
     transition: transform .15s;
   }
-  a.game:hover .piece { transform: translateY(-2px) rotate(-3deg); }
+  a.game:hover .piece { transform: rotate(-4deg) scale(1.04); }
   .piece.red { color: #b3262f; }
-  .name { font-family: var(--serif); font-weight: 700; font-size: 26px; line-height: 1.2; }
-  .desc { color: var(--muted); font-size: 15px; margin-top: 2px; }
-  .go {
-    background: var(--gold); color: var(--ink); font-weight: 600;
-    border-radius: 999px; padding: 9px 20px; font-size: 16px; white-space: nowrap;
-  }
+  .name { font-family: var(--serif); font-weight: 700; font-size: max(13px, calc(var(--t) * .125)); line-height: 1.15; }
+  .desc { color: var(--muted); font-size: max(10px, calc(var(--t) * .068)); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .small .desc { display: none; }
+  .go { background: var(--gold); color: var(--ink); font-weight: 600; border-radius: 999px; padding: calc(var(--t) * .03) calc(var(--t) * .11); font-size: max(10px, calc(var(--t) * .07)); white-space: nowrap; }
+  .small .go { display: none; }
+  a.game.wait { opacity: .75; }
   a.game.wait .go { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-  @media (max-width: 480px) {
-    a.game { grid-template-columns: 52px 1fr; }
-    .piece { width: 52px; height: 52px; font-size: 28px; }
-    .go { display: none; }
-    .name { font-size: 22px; }
-  }
-
-  footer { margin-top: 28px; color: var(--muted); font-size: 15px; }
-  footer code { color: var(--ivory); background: var(--wine-2); padding: 2px 8px; border-radius: 6px; }
-  #lan:empty { display: none; }
-  .err { color: var(--gold); margin-top: 20px; }
-
+  .err { color: var(--gold); margin: 0; font-size: 14px; }
+  .err code { background: var(--wine-2); padding: 1px 6px; border-radius: 6px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -106,27 +61,21 @@
 <main>
   <header>
     <h1>თამაშები</h1>
-    <div class="hand" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  </header>
-
-  <ul id="list"></ul>
-  <p class="err" id="err" hidden>სია ვერ ჩაიტვირთა. გაუშვი <code>hub.js</code> და განაახლე გვერდი.</p>
-
-  <footer>
     <div id="lan"></div>
-  </footer>
+  </header>
+  <nav id="grid"></nav>
+  <p class="err" id="err" hidden>სია ვერ ჩაიტვირთა. გაუშვი <code>hub.js</code> და განაახლე გვერდი.</p>
 </main>
 
 <script>
-  const list = document.getElementById('list');
+  const grid = document.getElementById('grid');
   const lan = document.getElementById('lan');
   const RED = new Set(['♥', '♦']);
-  let built = false;
+  let built = false, count = 0;
 
   function build(games) {
-    list.textContent = '';
+    grid.textContent = '';
     for (const g of games) {
-      const li = document.createElement('li');
       const a = document.createElement('a');
       a.className = 'game';
       a.href = '/' + g.id + '/';
@@ -134,26 +83,45 @@
       const piece = document.createElement('span');
       piece.className = 'piece' + (RED.has(g.glyph) ? ' red' : '');
       piece.textContent = g.glyph || g.title[0];
-      const mid = document.createElement('span');
       const name = document.createElement('div');
       name.className = 'name';
       name.textContent = g.title;
       const desc = document.createElement('div');
       desc.className = 'desc';
       desc.textContent = g.desc || '';
-      mid.append(name, desc);
       const go = document.createElement('span');
       go.className = 'go';
-      a.append(piece, mid, go);
-      li.append(a);
-      list.append(li);
+      a.append(piece, name, desc, go);
+      grid.append(a);
     }
+    count = games.length;
     built = true;
+    layout();
+  }
+
+  // ირჩევს სვეტების რაოდენობას ისე, რომ ყველა თამაში ეკრანზე ეტეოდეს და უჯრები რაც შეიძლება დიდი იყოს
+  function layout() {
+    if (!count) return;
+    const gap = 10, W = grid.clientWidth, H = grid.clientHeight;
+    let best = 1, bs = -1;
+    for (let c = 1; c <= count; c++) {
+      const r = Math.ceil(count / c);
+      const w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r;
+      const s = Math.min(w, h * 1.25);
+      if (s > bs) { bs = s; best = c; }
+    }
+    const r = Math.ceil(count / best);
+    const w = (W - gap * (best - 1)) / best, h = (H - gap * (r - 1)) / r;
+    const t = Math.max(60, Math.min(w, h));
+    grid.style.setProperty('--c', best);
+    grid.style.setProperty('--r', r);
+    grid.style.setProperty('--t', t + 'px');
+    for (const a of grid.children) { a.style.setProperty('--t', t + 'px'); a.classList.toggle('small', t < 125); }
   }
 
   function paint(games) {
     for (const g of games) {
-      const a = list.querySelector('[data-id="' + g.id + '"]');
+      const a = grid.querySelector('[data-id="' + g.id + '"]');
       if (!a) continue;
       a.classList.toggle('wait', !g.ready);
       a.querySelector('.go').textContent = g.ready ? 'ჩართვა' : 'ირთვება…';
@@ -168,12 +136,14 @@
       paint(d.games);
       document.getElementById('err').hidden = true;
       if (d.lan && d.lan.length && ['localhost', '127.0.0.1'].includes(location.hostname)) {
-        lan.textContent = 'სხვა მოწყობილობიდან გახსენი: ' + d.lan.join('  ');
+        lan.textContent = 'სხვა მოწყობილობიდან: ' + d.lan.join('  ');
       } else lan.textContent = '';
+      layout();
     } catch (e) {
       document.getElementById('err').hidden = false;
     }
   }
+  addEventListener('resize', layout);
   refresh();
   setInterval(refresh, 3000);
 </script>

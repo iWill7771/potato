@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ჩაძირობანა</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&family=Noto+Serif+Georgian:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#0d4a7a;--bg2:#06233f;--bg3:#021423;--t:#e8f4ff;--mut:#8fb4d3;--glass:rgba(3,25,45,.78);--gb:rgba(143,205,255,.25);--acc:#ffcf5c;--hit:#ff5a4d;--ok:#6be0a2;
+--serif:"Noto Serif Georgian","Sylfaen",Georgia,serif;--sans:"Noto Sans Georgian","Sylfaen",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;color:var(--t);font:16px/1.4 var(--sans);display:flex;align-items:center;justify-content:center;padding:12px;overflow-x:hidden;background:radial-gradient(1100px 650px at 50% -10%,var(--bg1) 0%,var(--bg2) 50%,var(--bg3) 100%)}
+h1,h2,h3{margin:0;font-family:var(--serif)}button,input{font:inherit;color:inherit}
+button{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02)),rgba(3,25,45,.75);border:1px solid var(--gb);border-radius:12px;padding:10px 16px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+button:hover:not(:disabled){border-color:#9fd6ff;transform:translateY(-1px)}button:disabled{opacity:.5;cursor:default}
+button.pr{background:linear-gradient(180deg,#ffe08a,#ffa92e);color:#3a2200;font-weight:800;border-color:#fff0c4}
+button.gh{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
+button.on{background:linear-gradient(180deg,#bfe6ff,#4aa8ee);color:#04223d;font-weight:800;border-color:#e3f4ff}
+input{background:rgba(0,0,0,.35);border:1px solid var(--gb);border-radius:12px;padding:10px 14px;min-width:0;width:100%;outline:none}input:focus{border-color:#9fd6ff}
+.pn{display:flex;flex-direction:column;gap:14px;width:min(94vw,440px)}
+.card{display:flex;flex-direction:column;gap:10px;padding:18px;border:1px solid var(--gb);border-radius:18px;background:var(--glass);backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.card h3{color:#9fd6ff;font-size:1.02rem;border-bottom:1px solid var(--gb);padding-bottom:6px}
+.logo{text-align:center}.logo h1{font-size:clamp(2.4rem,12vw,3.6rem);font-weight:900;text-shadow:0 4px 0 #0b3a63,0 10px 24px rgba(0,0,0,.6)}
+.sub{margin:4px 0 0;color:var(--mut);letter-spacing:.2em;font-size:.82rem}
+.menu{display:flex;flex-direction:column;gap:10px}.menu button{flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 18px;border-left:4px solid #4aa8ee}
+.menu b{font-family:var(--serif);font-size:1.08rem}.menu small{color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.hint{margin:0;font-size:.85rem;color:var(--mut)}
+.tb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--gb);border-left:4px solid #4aa8ee;border-radius:12px;background:rgba(0,0,0,.25)}.tb small{display:block;color:var(--mut)}
+/* game */
+#g{position:fixed;inset:0;display:flex;flex-direction:column}
+#top{flex:none;min-height:46px;display:flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(2,16,30,.75);border-bottom:1px solid var(--gb)}
+.ib{padding:6px 10px;box-shadow:none}#st{flex:1;text-align:center;font-weight:700;min-width:0}#st small{display:block;color:var(--mut);font-weight:400;font-size:.75rem}
+#main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 8px 56px}
+#main.col{flex-direction:column;gap:8px}
+.bw{display:flex;flex-direction:column;align-items:center;gap:3px}.bw>span{font-size:.78rem;color:var(--mut);font-weight:600}.bw>span b{color:var(--t)}
+.bd{position:relative;display:grid;grid-template-columns:repeat(11,var(--cs));grid-auto-rows:var(--cs);gap:1px;padding:4px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--gb)}
+.bd>div{display:grid;place-items:center;font-size:calc(var(--cs)*.4);color:var(--mut);position:relative;user-select:none}
+.bd>.c{background:linear-gradient(160deg,#1c6aa5,#0e4d80);border-radius:3px;cursor:default;z-index:2}
+.bd.act>.c.u{cursor:crosshair}.bd.act>.c.u:hover{background:linear-gradient(160deg,#4aa8ee,#2a86cf);outline:2px solid var(--acc)}
+.bd>.c.s,.bd>.c.k,.bd>.c.g{background:transparent}
+.bd>.shp{position:absolute;z-index:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}.shp svg{width:100%;height:100%;display:block}
+.shp.sunk svg{filter:brightness(.5) sepia(.7) saturate(2.5) hue-rotate(-25deg)}.shp.ghost{opacity:.6}
+.bd>.c.m::after{content:"";width:22%;height:22%;border-radius:50%;background:#cfe8ff;opacity:.85}
+.bd>.c.h::after{content:"✕";color:var(--hit);font-weight:900;font-size:calc(var(--cs)*.75);line-height:1;text-shadow:0 0 6px rgba(255,90,77,.7)}
+.bd>.c.pv{background:#3fbf7f!important}.bd>.c.pb{background:#d9534f!important}
+.bd>.c.f{animation:fl .6s}@keyframes fl{0%{transform:scale(1.5);filter:brightness(2)}100%{transform:none}}
+#pal{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+#pal button{padding:6px 10px}#pal .sh{display:inline-block;height:20px}#pal .sh svg{height:100%;width:100%;display:block}
+#pc{display:flex;flex-direction:column;align-items:center;gap:10px}
+.modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);padding:12px}
+.modal .card{width:min(92vw,400px);text-align:center;max-height:92dvh;overflow:auto}.modal p{margin:0;color:var(--mut)}.modal h2{font-size:1.6rem}
+.rules{text-align:left;font-size:.92rem}.rules li{margin:5px 0}
+</style>
+</head>
+<body>
+<div id="m" class="pn">
+  <header class="logo"><h1>ჩაძირობანა</h1><p class="sub">საზღვაო ბრძოლა</p></header>
+  <div class="card"><label class="hint" for="un">შენი სახელი</label><input id="un" maxlength="20" placeholder="მოთამაშე"></div>
+  <nav class="menu">
+    <button onclick="show('bs')"><b>კომპიუტერთან თამაში</b><small>3 სირთულე</small></button>
+    <button onclick="lobby()"><b>თამაში ქსელში</b><small>შექმენი ოთახი ან შეუერთდი მეგობარს</small></button>
+    <button onclick="$('#rul').hidden=0"><b>წესები</b><small>როგორ თამაშდება</small></button>
+  </nav>
+</div>
+<div id="bs" class="pn" hidden>
+  <h2 style="text-align:center">კომპიუტერთან</h2>
+  <div class="card"><h3>სირთულე</h3><div class="row" id="lvs"><button data-v="0">მარტივი</button><button data-v="1">საშუალო</button><button data-v="2">რთული</button></div></div>
+  <button class="pr" onclick="startBot()">თამაშის დაწყება</button><button class="gh" onclick="menu()">← უკან</button>
+</div>
+<div id="lb" class="pn" hidden>
+  <h2 style="text-align:center">ქსელური თამაში</h2>
+  <div class="card"><h3>ახალი ოთახი</h3>
+    <div class="row"><input id="nm" maxlength="20" placeholder="ოთახის სახელი"><input id="pw" maxlength="12" placeholder="პაროლი (არასავალდებულო)"></div>
+    <button class="pr" onclick="mk()">ოთახის შექმნა</button><p id="lm" class="hint"></p><button id="inv" onclick="copyInvite()" hidden>მოწვევის ბმულის კოპირება</button></div>
+  <div class="card"><h3>ღია ოთახები</h3><div id="tl" style="display:flex;flex-direction:column;gap:8px"></div></div>
+  <button class="gh" onclick="menu()">← უკან</button>
+</div>
+
+<div id="g" hidden>
+  <header id="top"><button class="ib" onclick="tryMenu()" title="მენიუ">☰</button><div id="st"></div>
+    <button class="ib" id="snb" onclick="mute()">🔊</button><button class="ib" id="sfb" onclick="giveUp()" title="დანებება">🏳</button></header>
+  <main id="main"></main>
+</div>
+
+<div id="mov" class="modal" hidden><div class="card"><h2 id="mt"></h2><p id="ms"></p><p id="mx"></p><button class="pr" id="mr" onclick="rematch()">კიდევ ერთხელ</button><button onclick="menu()">მენიუ</button></div></div>
+<div id="rqd" class="modal" hidden><div class="card"><h3>ხელახლა თამაში</h3><p>მოწინააღმდეგეს სურს თავიდან დაწყება</p><div class="row"><button class="pr" onclick="reply(1)">დათანხმება</button><button onclick="reply(0)">უარი</button></div></div></div>
+<div id="cfd" class="modal" hidden><div class="card"><h3 id="cft"></h3><div class="row"><button class="pr" onclick="cfy()">დიახ</button><button onclick="cfn()">არა</button></div></div></div>
+<div id="rul" class="modal" hidden><div class="card"><h3>წესები</h3><ul class="rules">
+<li>ფლოტი: 1 ოთხკლიტიანი, 2 სამკლიტიანი, 3 ორკლიტიანი, 4 ერთკლიტიანი გემი 10×10 დაფაზე.</li>
+<li>გემები ერთმანეთს არ უნდა ეხებოდეს — არც გვერდით, არც კუთხით.</li>
+<li>განლაგებისას აირჩიე გემი, დააჭირე უჯრას. ხელახლა დაჭერა გემს აიღებს. „შემთხვევითი“ ყველაფერს თვითონ დაალაგებს.</li>
+<li>ბრძოლაში მოწინააღმდეგის დაფაზე ირჩევ უჯრას. დაარტყი — ისევ შენ ისვრი, ააცდინე — რიგი მოწინააღმდეგეს გადადის.</li>
+<li>ჩაძირული გემის გარშემო უჯრები ავტომატურად მოინიშნება — იქ გემი ვერ იქნება.</li>
+<li>გამარჯვებულია ის, ვინც მოწინააღმდეგის მთელ ფლოტს პირველი ჩაძირავს.</li></ul>
+<button class="pr" onclick="$('#rul').hidden=1">გასაგებია</button></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+const LET=['ა','ბ','გ','დ','ე','ვ','ზ','თ','ი','კ'],LENS=[4,3,3,2,2,2,1,1,1,1],LV=['მარტივი','საშუალო','რთული'];
+let es=null,hi=false,myId,Q=[],want=null,NET=null,ST=null,busy=0,lv=+(store('chdLv')??1),myTid=0,myPw='',lastGid=0,lastEv=null,askRm=0;
+const uname=()=>($('#un').value.trim()||'მოთამაშე').slice(0,20);
+$('#un').value=store('chdName')||'';$('#un').onchange=()=>store('chdName',$('#un').value.trim());
+function paintLv(){document.querySelectorAll('#lvs button').forEach(b=>b.classList.toggle('on',+b.dataset.v===lv))}
+$('#lvs').onclick=e=>{const b=e.target.closest('button');if(b){lv=+b.dataset.v;store('chdLv',lv);paintLv()}};paintLv();
+/* ---------- ხმა (მარტივი სინთეზატორი) ---------- */
+let muted=store('chdMute')==='1',AC;
+function tone(f,d,t='sine',v=.12,at=0){if(muted)return;try{AC=AC||new AudioContext();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+at;o.type=t;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const SND={miss:()=>{tone(300,.25,'sine',.1);tone(180,.3,'sine',.08,.05)},hit:()=>{tone(120,.25,'sawtooth',.15);tone(70,.35,'square',.1)},sunk:()=>{tone(110,.3,'sawtooth',.16);[400,330,260,200].forEach((f,i)=>tone(f,.25,'triangle',.12,.12+i*.1))},win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.14)),lose:()=>[330,262,196,147].forEach((f,i)=>tone(f,.35,'triangle',.12,i*.18)),k:()=>tone(520,.07,'square',.05),place:()=>tone(240,.1,'triangle',.1)};
+function paintMute(){$('#snb').textContent=muted?'🔇':'🔊'}function mute(){muted=!muted;store('chdMute',muted?1:0);paintMute()}paintMute();
+/* ---------- ნავიგაცია ---------- */
+function show(id){['m','bs','lb','g'].forEach(k=>$('#'+k).hidden=k!=id);document.body.style.padding=id=='g'?'0':'12px'}
+function menu(){['mov','rqd','cfd'].forEach(k=>$('#'+k).hidden=1);if(es){api({t:'leave'});es.close();es=null;hi=false}NET=ST=null;show('m')}
+let cfA=null;function confirmBox(t,f){cfA=f;$('#cft').textContent=t;$('#cfd').hidden=0}
+const cfn=()=>{cfA=null;$('#cfd').hidden=1},cfy=()=>{const f=cfA;cfn();f&&f()};
+const live=()=>NET&&!NET.over&&ST&&ST.phase!=='over';
+function tryMenu(){live()?confirmBox('გსურს თამაშიდან გასვლა?',menu):menu()}
+function giveUp(){ST&&ST.phase==='play'&&confirmBox('დანებდები?',()=>api({t:'sf'}))}
+/* ---------- ქსელი ---------- */
+const api=o=>fetch('/api',{method:'POST',body:JSON.stringify({...o,id:myId,un:uname()})}).catch(()=>{});
+addEventListener('pagehide',()=>{if(es&&myId)try{navigator.sendBeacon('/api',JSON.stringify({t:'leave',id:myId}))}catch(e){}});
+function connect(f){
+  if(es&&hi)return f&&f();f&&Q.push(f);if(es)return;
+  try{myId=sessionStorage.chdTok}catch(e){}
+  if(!myId){myId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.chdTok=myId}catch(e){}}
+  es=new EventSource('/ev?tok='+myId);es.onmessage=e=>onMsg(JSON.parse(e.data));
+  es.onerror=()=>{$('#tl').innerHTML='<p class="hint">სერვერთან კავშირი...</p>'}
+}
+function lobby(){show('lb');connect(()=>{})}
+function mk(){connect(()=>api({t:'create',name:$('#nm').value.trim(),pw:$('#pw').value.trim()}))}
+function startBot(){connect(()=>api({t:'bot',lv}))}
+function joinT(tid,lock){let pw='';if(lock){pw=prompt('პაროლი:')||'';if(!pw)return}api({t:'join',tid,pw})}
+function copyInvite(){const l=location.origin+location.pathname+'?tid='+myTid+(myPw?'&pw='+encodeURIComponent(myPw):'');const ok=()=>$('#lm').textContent='ბმული დაკოპირდა — გაუგზავნე მეგობარს';navigator.clipboard?navigator.clipboard.writeText(l).then(ok,()=>prompt('დააკოპირე:',l)):prompt('დააკოპირე:',l)}
+const esc=s=>String(s).replace(/[<>&"'`]/g,'');
+function onMsg(m){
+  switch(m.t){
+  case 'hi':hi=true;Q.splice(0).forEach(f=>f());if(want){api({t:'join',tid:want.tid,pw:want.pw});want=null}if(!m.ing&&NET&&!NET.over&&ST)endNet('📡 კავშირი გაწყდა','');break;
+  case 'tables':$('#tl').innerHTML=m.l.length?m.l.map(t=>`<div class="tb"><span>${t.lock?'🔒 ':''}${esc(t.name)}<small>${esc(t.host)}</small></span><button class="pr" onclick="joinT(${t.id},${t.lock})">შესვლა</button></div>`).join(''):'<p class="hint">ღია ოთახები ჯერ არ არის</p>';break;
+  case 'made':myTid=m.tid;myPw=$('#pw').value.trim();$('#lm').textContent='ოთახი შეიქმნა, ველოდები მოწინააღმდეგეს...';$('#inv').hidden=0;break;
+  case 'badpw':$('#lm').textContent='არასწორი პაროლი';break;
+  case 'nojoin':$('#lm').textContent='ეს ოთახი უკვე დაკავებულია';break;
+  case 'badfleet':$('#st').textContent='ფლოტი არასწორია — გემები არ უნდა ეხებოდეს ერთმანეთს';busy=0;break;
+  case 'go':NET={seat:m.seat,names:m.names,bot:m.bot,over:0};ST=null;lastGid=0;['mov','rqd'].forEach(k=>$('#'+k).hidden=1);show('g');$('#inv').hidden=1;break;
+  case 'st':if(NET&&!NET.over)onState(m);break;
+  case 'dc':endNet(m.why=='left'?'მოწინააღმდეგე გავიდა თამაშიდან':'📡 მოწინააღმდეგეს კავშირი გაუწყდა','შენ გამარჯვებული ხარ!',1);break;
+  case 'left':if(NET&&!NET.over)endNet('მოწინააღმდეგე გავიდა','',0,1);break;
+  case 'rq':if(NET&&!NET.over){if(askRm){api({t:'ra'});askRm=0}else $('#rqd').hidden=0}break;
+  case 'rn':askRm=0;$('#mx').textContent='მოწინააღმდეგემ უარი თქვა';$('#mr').disabled=0;break;
+  case 'ra':askRm=0;break}
+}
+function endNet(a,b,win,quiet){NET.over=1;$('#mov').hidden=0;$('#mt').textContent=win?'🏆 გამარჯვება!':'🏁 თამაში დასრულდა';$('#ms').textContent=a;$('#mx').textContent=b;$('#mr').hidden=1;win&&SND.win()}
+(function(){const q=new URLSearchParams(location.search);if(q.get('tid')){want={tid:+q.get('tid'),pw:q.get('pw')||''};lobby();$('#lm').textContent='ვუერთდები ოთახს...'}})();
+/* ---------- დაფები ---------- */
+const nb8=i=>{const r=i/10|0,c=i%10,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const y=r+a,x=c+b;(a||b)&&y>=0&&y<10&&x>=0&&x<10&&o.push(y*10+x)}return o};
+function mkBoard(id,label,click){
+  const w=document.createElement('div');w.className='bw';w.innerHTML=`<span>${label}</span><div class="bd" id="${id}"></div><span class="cnt"></span>`;
+  const b=w.querySelector('.bd');b.appendChild(document.createElement('div'));
+  LET.forEach(l=>{const d=document.createElement('div');d.textContent=l;b.appendChild(d)});
+  for(let r=0;r<10;r++){const n=document.createElement('div');n.textContent=r+1;b.appendChild(n);for(let c=0;c<10;c++){const d=document.createElement('div');d.className='c';d.dataset.i=r*10+c;b.appendChild(d)}}
+  if(click){b.onclick=e=>{const c=e.target.closest('.c');c&&click(+c.dataset.i)};b.onmouseover=e=>{const c=e.target.closest('.c');c&&hover(+c.dataset.i)};b.onmouseleave=()=>hover(-1)}
+  return w;
+}
+function shipSVG(L,v){
+  const W=L*100,hull=`M10 15 H${W-34} Q${W-4} 50 ${W-34} 85 H10 Q3 85 3 77 V23 Q3 15 10 15Z`,deck=`M18 25 H${W-40} Q${W-18} 50 ${W-40} 75 H18Z`;
+  let f=`<rect width="${W}" height="100" rx="8" fill="#15608f"/><path d="${hull}" fill="#6d7f8f" stroke="#2b3944" stroke-width="3"/>`;
+  if(L>1)f+=`<path d="${deck}" fill="#a3b3bf"/><path d="M${W-60} 50 H${W-30}" stroke="#7d8e9b" stroke-width="2"/>`;
+  const turret=x=>`<circle cx="${x}" cy="50" r="13" fill="#56646f" stroke="#2b3944" stroke-width="2"/><rect x="${x}" y="46" width="24" height="8" rx="3" fill="#3a4852"/>`;
+  const bridge=x=>`<rect x="${x}" y="36" width="50" height="28" rx="5" fill="#e9eff4" stroke="#2b3944" stroke-width="2.5"/><rect x="${x+8}" y="43" width="34" height="6" fill="#2b5b7d"/>`;
+  const funnel=x=>`<circle cx="${x}" cy="50" r="11" fill="#c0392b" stroke="#2b3944" stroke-width="2.5"/><circle cx="${x}" cy="50" r="5" fill="#2b3944"/>`;
+  if(L===1)f+=`<rect x="26" y="38" width="38" height="24" rx="5" fill="#e9eff4" stroke="#2b3944" stroke-width="2.5"/>`;
+  else if(L===2)f+=bridge(W*.3)+funnel(W*.7);
+  else if(L===3)f+=turret(W-80)+bridge(W*.3)+funnel(W*.2+10);
+  else f+=turret(W-85)+turret(70)+bridge(W*.38)+funnel(W*.62)+funnel(W*.25);
+  return `<svg viewBox="0 0 ${v?100:W} ${v?W:100}" preserveAspectRatio="none"><g${v?' transform="translate(100 0) rotate(90)"':''}>${f}</g></svg>`;
+}
+function drawShips(bid,ships,cls){
+  const b=$('#'+bid);if(!b)return;b.querySelectorAll('.shp').forEach(e=>e.remove());
+  for(const sh of ships||[]){const L=sh.length,v=L>1&&sh[1]!==sh[0]+1,r=sh[0]/10|0,c=sh[0]%10,d=document.createElement('div');
+    d.className='shp '+(cls(sh)||'');d.style.left=`calc(4px + (var(--cs) + 1px) * ${c+1})`;d.style.top=`calc(4px + (var(--cs) + 1px) * ${r+1})`;
+    const len=`calc(var(--cs) * ${L} + ${L-1}px)`;d.style.width=v?'var(--cs)':len;d.style.height=v?len:'var(--cs)';d.innerHTML=shipSVG(L,v);b.appendChild(d)}
+}
+const cells=id=>[...document.querySelectorAll('#'+id+' .c')];
+function fit(){
+  const m=$('#main');if(!m||!NET)return;const W=m.clientWidth-16,H=m.clientHeight-62;let cs;
+  if(!ST||ST.phase==='place'){cs=Math.min((W-8)/11,(H-80)/11);m.className='col'}
+  else{const a=Math.min((W-36)/22,(H-30)/11),b=Math.min((W-8)/11,(H-30)/22);if(a>=b){cs=a;m.className=''}else{cs=b;m.className='col'}}
+  document.documentElement.style.setProperty('--cs',Math.max(14,Math.min(46,Math.floor(cs)))+'px');
+}
+addEventListener('resize',()=>{fit()});
+/* ---------- განლაგება ---------- */
+let pl=[],selL=4,hor=true,hv=-1;
+const occ=()=>{const o=new Array(100).fill(-1);pl.forEach((s,k)=>s.forEach(i=>o[i]=k));return o};
+const left=L=>LENS.filter(x=>x===L).length-pl.filter(s=>s.length===L).length;
+function shipAt(i){const L=selL,r=i/10|0,c=i%10;let a=hor?Math.min(c,10-L):c,b=hor?r:Math.min(r,10-L);return Array.from({length:L},(_,k)=>hor?b*10+a+k:(b+k)*10+a)}
+function okPlace(cs){const o=occ();return cs.every(i=>o[i]<0&&nb8(i).every(j=>o[j]<0))}
+function hover(i){hv=i;if(!ST||ST.phase!=='place'||ST.ready[ST.seat]||!$('#mb'))return;drawPlace()}
+function drawPlace(){
+  const o=occ();cells('mb').forEach((el,i)=>{el.className='c'+(o[i]>=0?' s':'')});drawShips('mb',pl,()=>'');
+  if(hv>=0&&selL&&left(selL)>0&&o[hv]<0){const cs=shipAt(hv),ok=okPlace(cs);cs.forEach(i=>cells('mb')[i].classList.add(ok?'pv':'pb'))}
+  const pal=$('#pal');if(pal){pal.innerHTML='';[4,3,2,1].forEach(L=>{const b=document.createElement('button');b.className=L===selL?'on':'';b.disabled=!left(L);b.innerHTML=`<span class="sh" style="width:${L*20}px">${shipSVG(L,false)}</span>×${left(L)}`;b.onclick=()=>{selL=L;drawPlace()};pal.appendChild(b)})}
+  const rd=$('#rdy');if(rd)rd.disabled=pl.length!==10||busy;
+}
+function placeClick(i){
+  const o=occ();
+  if(o[i]>=0){selL=pl.splice(o[i],1)[0].length;SND.k();return drawPlace()}
+  if(!selL||!left(selL))return;const cs=shipAt(i);if(!okPlace(cs))return;pl.push(cs);SND.place();
+  if(!left(selL))selL=[4,3,2,1].find(L=>left(L)>0)||0;drawPlace();
+}
+function randomFleet(){
+  for(;;){const o=new Array(100).fill(-1),sh=[];let ok=true;
+    for(const L of LENS){let p=0;for(let t=0;t<300&&!p;t++){const h=Math.random()<.5,r=Math.random()*(h?10:11-L)|0,c=Math.random()*(h?11-L:10)|0;const cs=Array.from({length:L},(_,k)=>h?r*10+c+k:(r+k)*10+c);if(cs.some(i=>o[i]>=0||nb8(i).some(j=>o[j]>=0)))continue;cs.forEach(i=>o[i]=sh.length);sh.push(cs);p=1}if(!p){ok=false;break}}
+    if(ok)return sh}
+}
+function buildPlace(){
+  const m=$('#main');m.innerHTML='';const box=document.createElement('div');box.id='pc';
+  box.appendChild(mkBoard('mb','შენი ფლოტი',placeClick));
+  const pal=document.createElement('div');pal.id='pal';box.appendChild(pal);
+  const bt=document.createElement('div');bt.className='row';bt.style.cssText='justify-content:center;flex:none';
+  bt.innerHTML='<button onclick="hor=!hor;drawPlace()">⟳ მობრუნება</button><button onclick="pl=randomFleet();selL=0;drawPlace()">🎲 შემთხვევითი</button><button onclick="pl=[];selL=4;drawPlace()">გასუფთავება</button><button class="pr" id="rdy" onclick="ready()">მზადაა</button>';
+  box.appendChild(bt);m.appendChild(box);
+  if(!pl.length)pl=randomFleet(),selL=0;
+  fit();drawPlace();
+}
+addEventListener('keydown',e=>{if((e.key==='r'||e.key==='R'||e.key==='კ')&&ST&&ST.phase==='place'){hor=!hor;drawPlace()}});
+function ready(){if(pl.length!==10||busy)return;busy=1;api({t:'fleet',ships:pl});drawPlace()}
+/* ---------- ბრძოლა ---------- */
+function buildPlay(){
+  const m=$('#main');m.innerHTML='';m.appendChild(mkBoard('mb','შენი ფლოტი'));m.appendChild(mkBoard('eb',(NET.bot!=null?'კომპიუტერი':esc(NET.names[1-NET.seat]||'მოწინააღმდეგე')),fire));fit();
+}
+function fire(i){if(!ST||ST.phase!=='play'||ST.turn!==ST.seat||busy||ST.out[i])return;busy=1;api({t:'fire',cell:i});setTimeout(()=>busy=0,1200)}
+function sunkSet(arr){const s=new Set();arr.forEach(c=>c.forEach(i=>s.add(i)));return s}
+function renderPlay(ev){
+  const s=ST,my=sunkSet(s.my.filter(c=>c.every(i=>s.inc[i]===2))),en=sunkSet(s.sunk),mine=sunkSet(s.my),rev=s.reveal?sunkSet(s.reveal):new Set();
+  cells('mb').forEach((el,i)=>{let c='c';if(mine.has(i))c+=' s';if(s.inc[i]===1)c+=' m';if(s.inc[i]===2)c+=(my.has(i)?' k':'')+' h';el.className=c});
+  const mt=s.turn===s.seat&&s.phase==='play';
+  cells('eb').forEach((el,i)=>{let c='c';if(s.out[i]===1)c+=' m';else if(s.out[i]===2)c+=(en.has(i)?' k':'')+' h';else{if(rev.has(i))c+=' g';else if(mt)c+=' u'}el.className=c});
+  $('#eb').classList.toggle('act',mt);
+  drawShips('mb',s.my,sh=>sh.every(i=>s.inc[i]===2)?'sunk':'');
+  drawShips('eb',s.sunk.map(x=>({c:x,k:1})).map(o=>o.c).concat((s.reveal||[]).filter(r=>!s.sunk.some(x=>x[0]===r[0]))),sh=>s.sunk.some(x=>x[0]===sh[0])?'sunk':'ghost');
+  const eLeft=10-s.sunk.length,mLeft=10-s.mine;
+  const cn=document.querySelectorAll('.cnt');cn[0].textContent='დარჩენილი გემები: '+mLeft;cn[1].textContent='დარჩენილი გემები: '+eLeft;
+  if(ev)for(const e of ev){const b=e.s===s.seat?'eb':'mb';const el=cells(b)[e.cell];el&&el.classList.add('f');SND[e.res]&&SND[e.res]()}
+}
+function renderStatus(){
+  const s=ST,o=NET.bot!=null?'კომპიუტერი':(NET.names[1-NET.seat]||'მოწინააღმდეგე');let a='',b='';
+  if(s.phase==='place'){a=s.ready[s.seat]?'ველოდები მოწინააღმდეგეს…':'განალაგე შენი ფლოტი';b=s.ready[s.seat]?'ფლოტი მზადაა':'აირჩიე გემი და დააჭირე უჯრას'}
+  else if(s.phase==='play'){const mt=s.turn===s.seat;a=mt?'🎯 შენი სროლაა':o+' ისვრის…';b=mt?'აირჩიე უჯრა მოწინააღმდეგის დაფაზე':'ველოდები'}
+  else{a=s.winner===s.seat?'🏆 შენ გაიმარჯვე!':'გაიმარჯვა '+o}
+  $('#st').innerHTML=a+(b?`<small>${b}</small>`:'');
+}
+function onState(m){
+  busy=0;const first=m.gid!==lastGid;
+  if(first){lastGid=m.gid;pl=[];hv=-1;selL=4;hor=true;['mov'].forEach(k=>$('#'+k).hidden=1);$('#mr').disabled=0;$('#mr').hidden=0;$('#mx').textContent='';askRm=0}
+  const prev=ST;ST=m;
+  const want=m.phase==='place'&&!m.ready[m.seat]?'place':m.phase==='place'?'wait':'play';
+  const cur=$('#main').dataset.v;
+  if(first||want!==cur){$('#main').dataset.v=want;if(want==='place')buildPlace();else if(want==='play'){buildPlay()}else{buildWait()}}
+  if(want!=='place'&&want!=='wait')renderPlay(m.ev),fit();
+  if(want==='wait')renderWait();
+  renderStatus();
+  if(m.phase==='over'){
+    const w=m.winner===m.seat;const sf=m.why&&m.why.startsWith('sf');
+    $('#mov').hidden=0;$('#mt').textContent=w?'🏆 გამარჯვება!':'😞 დამარცხება';
+    $('#ms').textContent=sf?(m.why==='sf'+m.seat?'შენ დანებდი':'მოწინააღმდეგე დანებდა'):(w?'მოწინააღმდეგის მთელი ფლოტი ჩაძირე':'შენი ფლოტი ჩაიძირა');
+    if(!prev||prev.phase!=='over')(w?SND.win:SND.lose)();
+  }
+}
+function buildWait(){const m=$('#main');m.innerHTML='';m.appendChild(mkBoard('mb','შენი ფლოტი'));fit()}
+function renderWait(){const mine=sunkSet(ST.my||[]);cells('mb').forEach((el,i)=>el.className='c'+(mine.has(i)?' s':''));drawShips('mb',ST.my,()=>'')}
+function rematch(){askRm=1;$('#mr').disabled=1;$('#mx').textContent=NET.bot!=null?'':'ველოდები მოწინააღმდეგის პასუხს…';api({t:'rq'})}
+function reply(v){$('#rqd').hidden=1;api({t:v?'ra':'rn'})}
+</script>
+</body>
+</html>
