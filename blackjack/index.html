@@ -105,6 +105,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .msg.pos{color:#7fe3a8;font-weight:600}.msg.neg{color:#ff8da0;font-weight:600}
 .tm{width:min(420px,80%);height:5px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
 .brow input{width:130px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:var(--ivory);border-radius:999px;padding:10px 14px;font-size:16px}
+.busy{opacity:.55;pointer-events:none}
 .tm i{display:block;height:100%;background:var(--gold)}
 .brow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .chip{width:clamp(44px,7vh,58px);height:clamp(44px,7vh,58px);border-radius:50%;border:3px dashed rgba(255,255,255,.85);color:#fff;font-weight:900;font-family:var(--serif);font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 4px rgba(0,0,0,.15);transition:transform .15s}
@@ -182,7 +183,20 @@ let tok = localStorage.getItem('bj_tok');
 if (!tok) { tok = 'u' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('bj_tok', tok); }
 $('#un').value = localStorage.getItem('bj_name') || '';
 const uname = () => { const n = $('#un').value.trim().slice(0, 20); localStorage.setItem('bj_name', n); return n; };
-const api = (m) => fetch('/api', { method: 'POST', body: JSON.stringify({ id: tok, un: uname(), ...m }) }).catch(() => {});
+let sq = Date.now(), ignoreId = 0, okAt = performance.now(), lastSt = 0;
+// ბრძანება იგზავნება 3-ჯერ-მდე (იგივე sq-ით, სერვერი დუბლს უგულებელყოფს); პასუხში მოდის ახალი მდგომარეობა, SSE-ს რომ დაგვიანდეს
+async function api(m) {
+  if (m.t === 'create' || m.t === 'join') ignoreId = 0;
+  if (m.t === 'leave' && st) ignoreId = st.id;
+  const body = JSON.stringify({ id: tok, un: uname(), sq: ++sq, ...m });
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch('/api', { method: 'POST', body }); if (r.ok) { okAt = performance.now(); onMsg(await r.json(), true); return; } } catch (e) {}
+    await new Promise((r) => setTimeout(r, 350));
+  }
+  busy(false); toast('კავშირი არ არის — სცადე თავიდან');
+}
+let bT;
+function busy(on) { $('#actrow').classList.toggle('busy', on); clearTimeout(bT); if (on) bT = setTimeout(() => busy(false), 2000); }
 let st = null, tmEnd = 0, tables = [];
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (e.hidden = true), 2500); }
@@ -287,19 +301,19 @@ function controls(S, me) {
   }
   const e = $('#msg'); e.textContent = m; e.className = 'msg ' + cls;
 }
-document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => api({ t: 'bet', amt: +b.dataset.a })));
+document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => { SFX.chip(); api({ t: 'bet', amt: +b.dataset.a }); }));
 function setBet(v) {
   const me = st && st.you >= 0 && st.seats[st.you], max = me ? me.chips + me.bet : 0, a = Math.min(Math.floor(+v), max);
   if (!(a >= st.min)) return toast('მინიმალური ფსონია ' + st.min);
   if (a < Math.floor(+v)) toast('ფსონი შეიზღუდა შენი ჟეტონებით: ' + max);
-  api({ t: 'setbet', amt: a });
+  SFX.chip(); api({ t: 'setbet', amt: a });
 }
 $('#setb').onclick = () => { setBet($('#amt').value); $('#amt').value = ''; };
 $('#amt').onkeydown = (e) => { if (e.key === 'Enter') $('#setb').click(); };
 $('#all').onclick = () => { const me = st.seats[st.you]; setBet(me.chips + me.bet); };
-$('#clr').onclick = () => api({ t: 'clear' }); $('#reb').onclick = () => api({ t: 'rebet' }); $('#go').onclick = () => api({ t: 'rdy' });
-$('#hit').onclick = () => api({ t: 'hit' }); $('#stand').onclick = () => api({ t: 'stand' });
-$('#dbl').onclick = () => api({ t: 'double' }); $('#spl').onclick = () => api({ t: 'split' });
+$('#clr').onclick = () => { SFX.chip(); api({ t: 'clear' }); }; $('#reb').onclick = () => { SFX.chip(); api({ t: 'rebet' }); }; $('#go').onclick = () => api({ t: 'rdy' });
+const act = (t) => () => { busy(true); api({ t }); };
+$('#hit').onclick = act('hit'); $('#stand').onclick = act('stand'); $('#dbl').onclick = act('double'); $('#spl').onclick = act('split');
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || $('#actrow').hidden) return;
   const k = { h: 'hit', s: 'stand', d: 'dbl', p: 'spl' }[e.key.toLowerCase()]; if (k && !$('#' + k).disabled) $('#' + k).click();
@@ -346,7 +360,6 @@ const SFX = {
 function sounds(pv, m) {
   const me = m.you >= 0 ? m.seats[m.you] : null; if (!me) return;
   const same = pv && pv.id === m.id, pme = same && pv.you >= 0 ? pv.seats[pv.you] : null;
-  if (pme && m.phase === 'bet' && pme.bet !== me.bet) SFX.chip();
   const bust = (x) => x ? x.hands.filter((h) => sc(h.cards) > 21).length : 0;
   if (bust(me) > bust(pme) && m.phase !== 'bet') SFX.bust();
   if (same && pv.phase !== 'result' && m.phase === 'result' && me.hands.length) {
@@ -363,17 +376,29 @@ snd.onclick = () => { muted = !muted; localStorage.setItem('bj_mute', muted ? '1
 document.addEventListener('click', (e) => { if (e.target.closest('.act,.btn,.chip') && !e.target.closest('.chip')) SFX.btn(); });
 
 // ---------- კავშირი
-const es = new EventSource('/ev?tok=' + tok);
-es.onopen = () => ($('#conn').hidden = true);
-es.onerror = () => ($('#conn').hidden = false);
-es.onmessage = (e) => {
-  const m = JSON.parse(e.data);
+function onMsg(m, soft) {
   if (m.t === 'tables') { tables = m.l; renderTables(); }
-  else if (m.t === 'st') { sounds(st, m); st = m; tmEnd = performance.now() + m.left; show(true); render(); }
-  else if (m.t === 'hi') { if (!m.ing) { st = null; show(false); } }
-  else if (m.t === 'nojoin') toast('მაგიდა სავსეა ან აღარ არსებობს');
+  else if (m.t === 'st') {
+    if (m.id === ignoreId || (st && st.id === m.id && m.v <= st.v)) return;
+    sounds(st, m); st = m; lastSt = performance.now(); tmEnd = lastSt + m.left; busy(false); show(true); render();
+  } else if (m.t === 'hi') {
+    if (m.l) { tables = m.l; renderTables(); }
+    if (!m.ing && st && !(soft && performance.now() - lastSt < 3000)) { st = null; show(false); }
+  } else if (m.t === 'nojoin') toast('მაგიდა სავსეა ან აღარ არსებობს');
   else if (m.t === 'badpw') toast('პაროლი არასწორია');
-};
+}
+const es = new EventSource('/ev?tok=' + tok);
+es.onopen = () => { okAt = performance.now(); $('#conn').hidden = true; };
+es.onmessage = (e) => { okAt = performance.now(); onMsg(JSON.parse(e.data)); };
+// სარეზერვო სინქრონიზაცია: SSE-ს თუ რამე შეაფერხებს, მდგომარეობა /state-დან მოვა (ვერსიით დაცულია, ძველი არ გადაფარავს ახალს)
+let pn = 0;
+setInterval(async () => {
+  pn++;
+  if (es.readyState !== 1 || pn % 3 === 0) {
+    try { const r = await fetch('/state?tok=' + tok, { cache: 'no-store' }); if (r.ok) { okAt = performance.now(); onMsg(await r.json(), true); } } catch (e) {}
+  }
+  $('#conn').hidden = performance.now() - okAt < 7000 || es.readyState === 1;
+}, 2500);
 renderTables();
 </script>
 </body>

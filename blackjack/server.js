@@ -29,23 +29,23 @@ function clearT(r) { clearTimeout(r.timer); r.timer = null; r.dl = 0; }
 function view(r, me) {
   const hid = (i) => i === 1 && r.hide;
   return {
-    t: 'st', id: r.id, name: r.name, phase: r.phase, you: r.seats.indexOf(me), min: MINB, msg: r.msg,
+    t: 'st', v: r.v, id: r.id, name: r.name, phase: r.phase, you: r.seats.indexOf(me), min: MINB, msg: r.msg,
     turn: r.turn, left: r.timer ? Math.max(0, r.dl - Date.now()) : 0, tot: r.tot || 1,
     dealer: { cards: r.dealer.map((c, i) => (hid(i) ? -1 : c)) },
     seats: r.seats.map((p) => ({
-      name: p.name, chips: p.chips, bet: p.bet, rdy: p.rdy, last: p.last, gone: p.gone, off: !(P[p.tok] && P[p.tok].res),
+      name: p.name, chips: p.chips, bet: p.bet, rdy: p.rdy, last: p.last, gone: p.gone, off: !(P[p.tok] && (P[p.tok].res || Date.now() - (P[p.tok].seen || 0) < 6000)),
       hands: p.hands.map((h) => ({ cards: h.cards, bet: h.bet, done: h.done, split: h.split, res: h.res, pay: h.pay })),
     })),
   };
 }
-const push = (r) => { for (const p of r.seats) if (!p.gone && P[p.tok] && P[p.tok].rid === r.id) send(p.tok, view(r, p)); };
-const bc = () => {
-  const l = Object.values(R).filter((r) => !r.priv && r.seats.filter((p) => !p.gone).length < SEATS)
-    .map((r) => ({ id: r.id, name: r.name, n: r.seats.filter((p) => !p.gone).length, max: SEATS, lock: r.pw ? 1 : 0 }));
-  for (const k in P) send(k, { t: 'tables', l });
-};
+const push = (r) => { r.v = (r.v || 0) + 1; for (const p of r.seats) if (!p.gone && P[p.tok] && P[p.tok].rid === r.id) send(p.tok, view(r, p)); };
+const list = () => Object.values(R).filter((r) => !r.priv && r.seats.filter((p) => !p.gone).length < SEATS)
+  .map((r) => ({ id: r.id, name: r.name, n: r.seats.filter((p) => !p.gone).length, max: SEATS, lock: r.pw ? 1 : 0 }));
+const bc = () => { const l = list(); for (const k in P) send(k, { t: 'tables', l }); };
 function removeTable(r) { r.dead = true; clearT(r); delete R[r.id]; for (const p of r.seats) if (P[p.tok] && P[p.tok].rid === r.id) P[p.tok].rid = 0; bc(); }
 
+// მოთამაშის მიმდინარე მდგომარეობა (პასუხად /api-ზე და /state-ზე — SSE-ს რომ დაგვიანდეს, თამაში მაინც არ გაჭედავს)
+const mine = (tok) => { const p = P[tok], r = p && R[p.rid], s = r && r.seats.find((x) => x.tok === tok); return s ? view(r, s) : { t: 'hi', ing: false, l: list() }; };
 function checkReady(r) {
   if (r.phase !== 'bet' || !r.seats.length || !r.seats.every((p) => p.rdy)) return;
   if (r.seats.some((p) => p.bet > 0)) deal(r); else { r.seats.forEach((p) => (p.rdy = false)); push(r); }
@@ -169,6 +169,12 @@ function leave(tok) {
 function handle(tok, m) {
   const pl = P[tok];
   if (!pl) return;
+  pl.seen = Date.now();
+  if (m.sq) { // განმეორებით გაგზავნილი ბრძანება (retry) ორჯერ არ შესრულდეს
+    pl.sq = pl.sq || [];
+    if (pl.sq.includes(m.sq)) return;
+    pl.sq.push(m.sq); if (pl.sq.length > 40) pl.sq.shift();
+  }
   let r = R[pl.rid];
   if (m.t === 'create') {
     if (r) leave(tok);
@@ -211,7 +217,12 @@ function handle(tok, m) {
 function dropped(tok) {
   const p = P[tok];
   if (!p) return;
-  p.off = setTimeout(() => { leave(tok); delete P[tok]; bc(); }, GRACE);
+  clearTimeout(p.off);
+  const chk = () => { // თუ /state-ით ან /api-ით ისევ ცოცხალია, არ გავრიყავთ
+    if (p.res || Date.now() - (p.seen || 0) < GRACE - 2000) { p.off = setTimeout(chk, 3000); return; }
+    leave(tok); delete P[tok]; bc();
+  };
+  p.off = setTimeout(chk, GRACE);
   const r = R[p.rid]; if (r) push(r); // დანარჩენებს ეჩვენებათ „კავშირი გაწყდა“
 }
 
@@ -225,18 +236,31 @@ const server = http.createServer((q, r) => {
     r.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     let p = P[tok];
     if (p) { clearTimeout(p.off); p.res && p.res.end(); } else p = P[tok] = { tok, rid: 0 };
-    p.res = r;
+    p.res = r; p.seen = Date.now();
+    r.write('retry: 1000\n\n'); // EventSource 1 წამში დაუკავშირდეს, არა 3-ში
     const room = R[p.rid];
     send(tok, { t: 'hi', ing: !!room });
     bc();
     if (room) push(room);
-    const hb = setInterval(() => r.write(': hb\n\n'), 20000);
+    const hb = setInterval(() => { p.seen = Date.now(); r.write(': hb\n\n'); }, 10000);
     q.on('close', () => { clearInterval(hb); if (p.res === r) { p.res = null; dropped(tok); } });
+  } else if (u.pathname === '/state') {
+    const tok = u.searchParams.get('tok') || '';
+    if (!/^[\w-]{8,64}$/.test(tok)) { r.writeHead(400); return r.end(); }
+    let p = P[tok];
+    if (!p) { p = P[tok] = { tok, rid: 0 }; p.seen = Date.now(); dropped(tok); }
+    p.seen = Date.now();
+    r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); r.end(JSON.stringify(mine(tok)));
   } else if (u.pathname === '/api' && q.method === 'POST') {
     let b = '';
     q.on('data', (d) => { b += d; if (b.length > 2000) q.destroy(); }).on('end', () => {
-      try { const m = JSON.parse(b); if (typeof m.id === 'string') handle(m.id, m); } catch (e) { console.error(e); }
-      r.writeHead(204); r.end();
+      let id = '';
+      try {
+        const m = JSON.parse(b); id = String(m.id || '');
+        if (/^[\w-]{8,64}$/.test(id)) { if (!P[id]) { P[id] = { tok: id, rid: 0 }; dropped(id); } handle(id, m); }
+      } catch (e) { console.error(e); }
+      r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      r.end(JSON.stringify(P[id] ? mine(id) : { t: 'hi', ing: false, l: list() }));
     });
   } else if (u.pathname === '/health') { r.writeHead(200); r.end('ok'); }
   else {
@@ -250,6 +274,7 @@ const server = http.createServer((q, r) => {
     });
   }
 });
+server.keepAliveTimeout = 0; server.requestTimeout = 0; server.headersTimeout = 0; // ჰაბის პროქსის ძველ სოკეტებზე არ გაუფუჭდეს მოთხოვნა
 if (require.main === module)
   server.listen(PORT, '0.0.0.0', () => {
     console.log('ბლექჯეკი — სერვერი გაშვებულია');
