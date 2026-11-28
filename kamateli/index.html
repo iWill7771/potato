@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e140c">
+<title>კამათელი</title>
+<style>
+:root{--gold:#e8c36a;--wood:#1e140c;--wood2:#3b2a18;--parch:#efe2c0;--ink:#3a2a14;--green:#1f5a3a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0}
+body{background:var(--wood) radial-gradient(ellipse at top,#4a3520,#1e140c 70%) fixed;color:#f1e6c8;font-family:'Segoe UI','Noto Sans Georgian',system-ui,sans-serif;min-height:100vh}
+#wrap{max-width:720px;margin:0 auto;padding:10px 12px calc(14px + env(safe-area-inset-bottom))}
+header{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+header h1{font-size:21px;margin:0;flex:1;color:var(--gold);white-space:nowrap;text-shadow:0 2px 0 #0008}
+header input{width:112px;min-width:0;padding:9px 10px;border-radius:12px;border:1px solid #8a6a3a;background:var(--wood2);color:#f1e6c8;font-size:15px;user-select:text;-webkit-user-select:text}
+.ic{width:44px;height:44px;padding:0;border-radius:12px;background:var(--wood2);border:1px solid #8a6a3a;color:var(--gold);font-size:20px;flex:none;min-height:0}
+button,select{font:inherit;border:0;border-radius:14px;padding:13px 16px;cursor:pointer;min-height:48px;color:#fff;font-weight:700;transition:transform .08s,filter .15s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.35;cursor:default}
+.b-gold{background:linear-gradient(#f3d47e,#d4a53c);color:#3a2a14;box-shadow:0 3px 0 #8f6b1c}
+.b-green{background:linear-gradient(#3fa05a,#2a7a40);box-shadow:0 3px 0 #17492a}
+.b-red{background:linear-gradient(#c0503e,#963323);box-shadow:0 3px 0 #5e1d12}
+.b-gray{background:linear-gradient(#8c7b5b,#6e5f43);box-shadow:0 3px 0 #3f3524}
+.b-gold:disabled,.b-green:disabled{filter:grayscale(.6)}
+select{background:#fff8e6;color:var(--ink);border:2px solid #c9a96a;font-weight:600;padding:10px}
+.card{background:var(--parch);color:var(--ink);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 14px #0007;border:2px solid #c9a96a}
+.card h2{margin:0 0 10px;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.row>*{flex:1 1 0}
+.hero{text-align:center;padding:14px 0 10px}
+.hero .big{font-size:56px;filter:drop-shadow(0 4px 6px #000a);animation:bob 2.4s ease-in-out infinite}
+.hero p{margin:4px 0 0;color:#d9c9a0;font-size:15px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+.table{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #c9a96a}
+.table b{display:block}
+.table button{flex:none;padding:10px 18px}
+.muted{opacity:.7;font-size:14px}
+.players{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.pl{background:linear-gradient(#3b2a18,#2a1d10);border:2px solid #5a432a;border-radius:16px;padding:10px;position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;transition:all .25s}
+.pl.on{border-color:var(--gold);box-shadow:0 0 16px #e8c36a66;transform:translateY(-2px)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;box-shadow:inset 0 -3px 0 #0004;grid-row:span 2}
+.pl .n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .s{font-size:26px;line-height:1;color:var(--gold);font-weight:800}
+.pl .bar{grid-column:1/3;height:6px;background:#140d07;border-radius:4px;overflow:hidden;margin-top:6px}
+.pl .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9942c,#f3d47e);transition:width .5s}
+.chip{position:absolute;right:8px;top:-10px;background:var(--gold);color:var(--wood);font-weight:800;font-size:13px;padding:2px 9px;border-radius:10px;animation:pop .3s}
+.x{position:absolute;right:6px;top:6px;padding:0;width:28px;height:28px;min-height:0;border-radius:50%;background:#963323;font-size:13px}
+.board{background:radial-gradient(ellipse at center,#2a7a4e,#164a2e 80%);border:6px solid #6b4a24;border-radius:22px;padding:12px 10px 14px;box-shadow:inset 0 0 40px #0008,0 6px 16px #0009;margin-bottom:10px}
+.banner{text-align:center;font-weight:800;font-size:17px;padding:6px 10px;border-radius:12px;background:#0004;margin-bottom:8px}
+.banner.me{background:var(--gold);color:var(--wood);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{filter:brightness(1.15);transform:scale(1.02)}}
+.score{text-align:center;font-size:16px;color:#d8ecd8}
+.score b{font-size:34px;color:#fff;text-shadow:0 2px 0 #0007;vertical-align:middle}
+.dice{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px auto 10px;max-width:340px;padding:4px}
+@media(min-width:620px){.dice{grid-template-columns:repeat(6,1fr);max-width:none;gap:12px}}
+.d{aspect-ratio:1/1;width:100%;background:linear-gradient(145deg,#fffaf0,#eadfbf);border-radius:20%;box-shadow:0 5px 0 #b3a070,0 9px 12px #0008;position:relative;transition:transform .15s,box-shadow .15s,opacity .2s}
+.d svg{display:block;width:100%;height:100%}
+.d.e{background:#0003;box-shadow:inset 0 0 0 3px #fff3;opacity:1}
+.d.lock{opacity:.4;filter:grayscale(.7);transform:scale(.88)}
+.d.can{cursor:pointer}
+.d.sel{box-shadow:0 0 0 5px #5be07a,0 0 18px #5be07a,0 9px 12px #0008;transform:translateY(-8px) scale(1.03)}
+.d.sel::after{content:"✔";position:absolute;right:-8px;top:-10px;width:28px;height:28px;border-radius:50%;background:#2fb457;color:#fff;font-size:16px;line-height:28px;text-align:center;box-shadow:0 2px 4px #0006}
+.d.roll{animation:roll .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes roll{0%{transform:translateY(-60px) rotate(-260deg) scale(.6);opacity:0}60%{transform:translateY(6px) rotate(14deg);opacity:1}100%{transform:none}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.status{text-align:center;min-height:26px;font-size:16px;color:#fff;margin-top:4px}
+.bust{color:#ffb0a4;font-weight:800;font-size:22px;animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.actions{position:sticky;bottom:0;z-index:5;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--wood) 35%)}
+.actions .row{margin:0}
+.actions button.full{width:100%;font-size:19px;padding:16px}
+.log{font-size:14px;max-height:130px;overflow:auto;line-height:1.55;user-select:text}
+.log div:first-child{font-weight:700}
+.win{text-align:center;font-size:26px;color:var(--gold);font-weight:800;margin:6px 0 2px;text-shadow:0 2px 0 #0008}
+#chat{margin-top:12px}
+@media(min-width:900px){
+#wrap.withchat{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 18px;align-items:start}
+#wrap.withchat header{grid-column:1/3}
+#wrap.withchat #main{grid-column:1;grid-row:2}
+#wrap.withchat #chat{grid-column:2;grid-row:2;position:sticky;top:12px;margin-top:0}
+#wrap.withchat #msgs{height:50vh;max-height:none}
+}
+#msgs{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:5px;font-size:14px;user-select:text;-webkit-user-select:text}
+#msgs .m{background:#fff8e6;border-radius:12px;padding:6px 10px;align-self:flex-start;max-width:85%;word-break:break-word}
+#msgs .m.me{background:#f3d47e;align-self:flex-end}
+#msgs .m b{font-size:12px;opacity:.7;display:block}
+#emo{flex-wrap:wrap;gap:2px;margin-top:8px;background:#fff8e6;border:2px solid #c9a96a;border-radius:12px;padding:6px;max-height:140px;overflow:auto}
+#emo button{background:none;box-shadow:none;padding:4px 6px;min-height:0;font-size:26px;line-height:1.1;border-radius:8px}
+#emo button:active{background:#f3d47e}
+#cin{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:2px solid #c9a96a;background:#fff8e6;color:var(--ink);font:inherit;font-size:16px;user-select:text;-webkit-user-select:text}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#963323;color:#fff;padding:11px 18px;border-radius:12px;display:none;z-index:30;max-width:90%;font-weight:600;box-shadow:0 4px 12px #0009}
+.float{position:fixed;left:50%;top:38%;transform:translate(-50%,0);font-size:44px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0009,0 0 20px var(--gold);pointer-events:none;z-index:20;animation:floatup 1.3s ease-out forwards}
+@keyframes floatup{0%{opacity:0;transform:translate(-50%,20px) scale(.5)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-80px) scale(1)}}
+.conf{position:fixed;top:-20px;width:9px;height:15px;z-index:25;pointer-events:none;animation:fall 3.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+#modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:40}
+#modal.on{display:flex}
+#modal .sheet{background:var(--parch);color:var(--ink);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;max-height:85vh;overflow:auto}
+#modal h2{margin:0 0 10px}
+#modal table{width:100%;border-collapse:collapse;margin-bottom:10px}
+#modal td{padding:6px 4px;border-bottom:1px dashed #c9a96a}
+#modal td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+#modal ul{padding-left:20px;margin:8px 0 14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>🎲 კამათელი</h1>
+    <input id="name" maxlength="16" placeholder="სახელი">
+    <button class="ic" id="snd" title="ხმა">🔊</button>
+    <button class="ic" id="help" title="წესები">?</button>
+  </header>
+  <div id="main"></div>
+  <div id="chat" class="card" style="display:none">
+  <h2 style="font-size:16px;margin-bottom:6px">💬 ჩატი</h2>
+  <div id="msgs"></div>
+  <div id="emo" style="display:none"></div>
+  <div class="row" style="margin:8px 0 0;flex-wrap:nowrap"><button class="b-gray" id="cemo" style="flex:none;padding:8px 12px;font-size:22px">😊</button><input id="cin" maxlength="200" placeholder="დაწერე შეტყობინება..." autocomplete="off"><button class="b-gold" id="csend" style="flex:none;padding:10px 16px">➤</button></div>
+</div>
+
+</div>
+<div id="toast"></div>
+<div id="modal"><div class="sheet">
+  <h2>წესები და ქულები</h2>
+  <table>
+    <tr><td>1</td><td>100</td></tr>
+    <tr><td>5</td><td>50</td></tr>
+    <tr><td>სამი ერთნაირი (1-ები)</td><td>1000</td></tr>
+    <tr><td>სამი ერთნაირი (2…6)</td><td>200 … 600</td></tr>
+    <tr><td>ყოველი დამატებითი ერთნაირი</td><td>×2</td></tr>
+    <tr><td>სტრიტი 1-2-3-4-5</td><td>500</td></tr>
+    <tr><td>სტრიტი 2-3-4-5-6</td><td>750</td></tr>
+    <tr><td>სტრიტი 1-2-3-4-5-6</td><td>1500</td></tr>
+  </table>
+  <ul>
+    <li>გააგორე 6 კამათელი და აირჩიე ქულიანი კამათლები (მხოლოდ ქულიანები).</li>
+    <li>შემდეგ გააგორე დარჩენილი ან ჩაიწერე სვლის ქულა.</li>
+    <li>თუ გაგორებაში ქულიანი არაფერია — სვლის ყველა ქულა იკარგება.</li>
+    <li>თუ ყველა 6 კამათელი ქულიანია — ისევ 6-ით აგრძელებ.</li>
+    <li>ვინც პირველად მიაღწევს მიზანს, იგებს.</li>
+  </ul>
+  <button class="b-gold" style="width:100%" id="closehelp">გასაგებია</button>
+</div></div>
+<script>
+let id; try { id = localStorage.getItem('dice_id'); } catch (e) {}
+if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('dice_id', id); } catch (e) {} }
+let myName = ''; try { myName = localStorage.getItem('dice_name') || ''; } catch (e) {}
+let muted = false; try { muted = localStorage.getItem('dice_mute') === '1'; } catch (e) {}
+const $ = i => document.getElementById(i);
+const nameEl = $('name'), main = $('main'), sndBtn = $('snd');
+nameEl.value = myName;
+sndBtn.textContent = muted ? '🔇' : '🔊';
+nameEl.onchange = () => {
+  const n = nameEl.value.trim(); if (!n) return;
+  try { localStorage.setItem('dice_name', n); } catch (e) {}
+  post({ type: 'setName', name: n });
+};
+sndBtn.onclick = () => { muted = !muted; try { localStorage.setItem('dice_mute', muted ? '1' : '0'); } catch (e) {} sndBtn.textContent = muted ? '🔇' : '🔊'; if (!muted) sClick(); };
+$('help').onclick = () => $('modal').classList.add('on');
+$('closehelp').onclick = () => $('modal').classList.remove('on');
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('on'); };
+
+let S = null, sel = new Set(), lastSeq = -1, lastRoom = null, P = null;
+let level = 'medium', target = 2000;
+
+function post(m) { fetch('/api', { method: 'POST', body: JSON.stringify({ id, ...m }) }).catch(() => toast('კავშირი გაწყდა')); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2500); sErr(); }
+
+const es = new EventSource('/events?id=' + id + '&name=' + encodeURIComponent(myName));
+es.onmessage = e => { S = JSON.parse(e.data); if (!nameEl.value || document.activeElement !== nameEl) nameEl.value = S.me.name; render(); };
+es.addEventListener('err', e => toast(e.data));
+
+// ================= ხმები (WebAudio, ფაილები არ სჭირდება) =================
+let AC = null;
+function ac() {
+  if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+['pointerdown', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, ac, { passive: true }));
+function tone(f, t0, dur, type, vol, fEnd) {
+  if (muted || !ac()) return;
+  const a = AC, t = a.currentTime + t0, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  if (fEnd) o.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+function click(t0, vol) {
+  if (muted || !ac()) return;
+  const a = AC, n = Math.floor(a.sampleRate * 0.05), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1200 + Math.random() * 2800; f.Q.value = 1.2; g.gain.value = vol || 0.5;
+  s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0);
+}
+const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+function sRoll() { for (let i = 0; i < 9; i++) click(i * 0.055 + Math.random() * 0.03, 0.55); tone(110, 0.5, 0.12, 'sine', 0.25, 70); vib(30); }
+function sClick() { tone(620, 0, 0.05, 'square', 0.06); }
+function sKeep() { tone(880, 0, 0.12, 'triangle', 0.18); tone(1320, 0.08, 0.16, 'triangle', 0.16); }
+function sBank() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.07, 0.25, 'triangle', 0.17)); click(0.2, 0.4); click(0.28, 0.4); vib(40); }
+function sBust() { tone(330, 0, 0.5, 'sawtooth', 0.14, 70); tone(220, 0.2, 0.5, 'square', 0.08, 55); vib([120, 60, 200]); }
+function sHot() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.18, 'square', 0.1)); }
+function sTurn() { tone(520, 0, 0.1, 'sine', 0.2); tone(780, 0.1, 0.18, 'sine', 0.2); vib(60); }
+function sChat() { tone(990, 0, 0.07, 'sine', 0.12); tone(1320, 0.07, 0.09, 'sine', 0.1); }
+function sErr() { tone(180, 0, 0.18, 'square', 0.1); }
+function sWin() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle', 0.2)); vib([80, 40, 80, 40, 200]); }
+function sLose() { [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.2, 0.35, 'sine', 0.2)); }
+
+function floatText(t) { const el = document.createElement('div'); el.className = 'float'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1400); }
+function confetti() {
+  const cols = ['#e8c36a', '#5be07a', '#ff6b5a', '#5ab0ff', '#fff'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div'); c.className = 'conf';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.random() * 1.2 + 's'; c.style.animationDuration = 2.5 + Math.random() * 2 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 6000);
+  }
+}
+// ხმები და ეფექტები მდგომარეობის ცვლილებით
+function diffFx(R) {
+  const prev = P;
+  P = { room: R.id, seq: R.seq, phase: R.phase, turn: R.turn, ts: R.turnScore, state: R.state, scores: R.players.map(p => p.score), hot: R.hot };
+  if (!prev || prev.room !== R.id) return;
+  if (R.state === 'over' && prev.state !== 'over') {
+    if (R.winner === S.me.id) { sWin(); confetti(); } else sLose();
+    return;
+  }
+  if (R.state !== 'playing') return;
+  if (R.seq !== prev.seq) { sRoll(); if (R.phase === 'bust') { setTimeout(sBust, 650); setTimeout(() => floatText('💥'), 650); } }
+  else if (R.phase === 'decide' && prev.phase === 'pick') {
+    sKeep(); floatText('+' + (R.turnScore - prev.ts)); if (R.hot) setTimeout(sHot, 300);
+  }
+  if (prev.scores.some((s, i) => s !== R.players[i].score)) sBank();
+  if (R.turn !== prev.turn && R.players[R.turn].id === S.me.id) setTimeout(sTurn, 350);
+}
+
+// ================= ქულები (იგივე რაც სერვერზე) =================
+function multiScore(c) {
+  let t = 0;
+  for (let f = 1; f <= 6; f++) {
+    const n = c[f]; if (!n) continue;
+    if (n >= 3) t += (f === 1 ? 1000 : f * 100) * Math.pow(2, n - 3);
+    else if (f === 1) t += 100 * n; else if (f === 5) t += 50 * n; else return -1;
+  }
+  return t;
+}
+function scoreSel(vals) {
+  const c = [0, 0, 0, 0, 0, 0, 0]; vals.forEach(v => c[v]++);
+  let best = multiScore(c);
+  const ts = (a, b, p) => {
+    for (let f = a; f <= b; f++) if (!c[f]) return;
+    const d = c.slice(); for (let f = a; f <= b; f++) d[f]--;
+    const r = multiScore(d); if (r >= 0) best = Math.max(best, p + r);
+  };
+  ts(1, 6, 1500); ts(1, 5, 500); ts(2, 6, 750);
+  return best;
+}
+
+// ================= ხატვა =================
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const COLS = ['#c0392b', '#2e86c1', '#8e44ad', '#d68910'];
+function pips(v) {
+  let h = '';
+  if (v) for (const k of PIPS[v]) h += `<circle cx="${25 + (k % 3) * 25}" cy="${25 + Math.floor(k / 3) * 25}" r="9.5" fill="${v === 1 ? '#c0281e' : '#2a1f14'}"/>`;
+  return h;
+}
+function dieHtml(v, cls, i) { return `<div class="d ${v ? '' : 'e'} ${cls}" data-i="${i}"><svg viewBox="0 0 100 100">${pips(v)}</svg></div>`; }
+function flicker(R) {
+  R.rolled.forEach(i => {
+    const el = main.querySelector(`.d[data-i="${i}"] svg`); if (!el) return;
+    let n = 0;
+    const iv = setInterval(() => {
+      if (!el.isConnected) return clearInterval(iv);
+      if (++n > 8) { clearInterval(iv); el.innerHTML = pips(R.dice[i]); return; }
+      el.innerHTML = pips(1 + Math.floor(Math.random() * 6));
+    }, 60);
+  });
+}
+const LV = { easy: 'მარტივი', medium: 'საშუალო', hard: 'რთული' };
+const TG = { 1000: '1000 ქულა', 2000: '2000 ქულა', 3000: '3000 ქულა', 4000: '4000 ქულა' };
+const opts = (obj, v) => Object.entries(obj).map(([k, t]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${t}</option>`).join('');
+function q(i) { return document.getElementById(i); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+const av = (p, i) => `<div class="av" style="background:${p.bot ? '#5d6d7e' : COLS[i % 4]}">${p.bot ? '🤖' : esc([...p.name][0] || '?').toUpperCase()}</div>`;
+
+let lastChat = 0, chatRoom = null;
+function updateChat(R) {
+  const box = $('chat');
+  $('wrap').classList.toggle('withchat', !!R);
+  if (!R) { box.style.display = 'none'; chatRoom = null; return; }
+  box.style.display = '';
+  if (chatRoom !== R.id) { chatRoom = R.id; lastChat = 0; $('msgs').innerHTML = ''; }
+  const last = R.chat.length ? R.chat[R.chat.length - 1].id : 0;
+  if (last === lastChat) return;
+  const fresh = R.chat.filter(m => m.id > lastChat && m.pid !== S.me.id);
+  lastChat = last;
+  const el = $('msgs');
+  el.innerHTML = R.chat.map(m => `<div class="m ${m.pid === S.me.id ? 'me' : ''}"><b>${esc(m.name)}</b>${esc(m.text)}</div>`).join('');
+  el.scrollTop = el.scrollHeight;
+  if (fresh.length) sChat();
+}
+function sendChat() { const i = $('cin'), t = i.value.trim(); if (!t) return; post({ type: 'chat', text: t }); i.value = ''; i.focus(); }
+const EMO = '😀😂🤣😊😍😎😏😅😢😭😡🤔😱🥳😴🙄😜🤪😬😇👍👎👏🙌🙏💪🤝🤞🔥🎉🎲🍀💰🏆💀❤️💔'.match(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/gu);
+$('emo').innerHTML = EMO.map(e => `<button type="button">${e}</button>`).join('');
+$('emo').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('cin').value += b.textContent; sClick(); };
+$('cemo').onclick = () => { const el = $('emo'); el.style.display = el.style.display === 'none' ? 'flex' : 'none'; };
+$('csend').onclick = sendChat;
+$('cin').onkeydown = e => { if (e.key === 'Enter') sendChat(); };
+
+function render() {
+  if (!S) return;
+  updateChat(S.room);
+  const R = S.room;
+  if (!R) { sel.clear(); lastSeq = -1; P = null; return renderLobby(); }
+  if (R.id !== lastRoom) { lastRoom = R.id; lastSeq = -1; sel.clear(); P = null; }
+  diffFx(R);
+  if (R.state === 'lobby') return renderRoomLobby(R);
+  renderGame(R);
+}
+
+function renderLobby() {
+  main.innerHTML = `
+  <div class="hero"><div class="big">🎲</div><p>ექვსი კამათლის თამაში — ბედი და გამბედაობა</p></div>
+  <div class="card"><h2>🤖 კომპიუტერთან თამაში</h2>
+    <div class="row"><select id="lv">${opts(LV, level)}</select><select id="tg">${opts(TG, target)}</select></div>
+    <button class="b-green" style="width:100%;font-size:18px" id="solo">▶ დაწყება</button></div>
+  <div class="card"><h2>👥 თამაში ლანში <span class="muted">(პაროლის გარეშე)</span></h2>
+    <div class="row"><select id="tg2">${opts(TG, target)}</select><button class="b-gold" id="mk">+ ახალი მაგიდა</button></div>
+    ${S.rooms.length ? S.rooms.map(r => `<div class="table"><span><b>${esc(r.name)}</b><span class="muted">${r.count} მოთამაშე · ${r.target} ქულა</span></span><button class="b-green" data-join="${r.id}">შესვლა</button></div>`).join('') : '<div class="muted" style="padding:10px 0;border-top:1px dashed #c9a96a">ღია მაგიდები ჯერ არ არის — შექმენი ახალი</div>'}
+  </div>`;
+  const lv = q('lv'), tg = q('tg'), tg2 = q('tg2');
+  lv.onchange = () => level = lv.value;
+  tg.onchange = () => { target = +tg.value; tg2.value = tg.value; };
+  tg2.onchange = () => { target = +tg2.value; tg.value = tg2.value; };
+  q('solo').onclick = () => { sClick(); post({ type: 'create', solo: true, level, target }); };
+  q('mk').onclick = () => { sClick(); post({ type: 'create', target }); };
+  main.querySelectorAll('[data-join]').forEach(b => b.onclick = () => { sClick(); post({ type: 'join', roomId: b.dataset.join }); });
+}
+
+function renderRoomLobby(R) {
+  const host = R.hostId === S.me.id;
+  main.innerHTML = `
+  <div class="card"><h2>${esc(R.name)}</h2>
+    <div class="players">${R.players.map((p, i) => `<div class="pl">${av(p, i)}<div class="n">${esc(p.name)}</div><div class="muted" style="font-size:12px">${p.bot ? LV[p.level] : (p.id === R.hostId ? 'მასპინძელი' : 'მოთამაშე')}</div>
+      ${host && p.bot ? `<button class="x" data-rm="${p.id}">✕</button>` : ''}</div>`).join('')}</div>
+    ${host ? `<div class="row"><select id="tg">${opts(TG, R.target)}</select><select id="lv">${opts(LV, level)}</select><button class="b-gray" id="ab">+ ბოტი</button></div>
+      <button class="b-green" style="width:100%;font-size:18px" id="st" ${R.players.length < 2 ? 'disabled' : ''}>▶ თამაშის დაწყება</button>
+      ${R.players.length < 2 ? '<div class="muted" style="margin-top:8px;text-align:center">ელოდები მეორე მოთამაშეს ან დაამატე ბოტი</div>' : ''}`
+      : `<div class="muted" style="text-align:center">მიზანი: ${R.target} ქულა. ველოდებით მასპინძელს...</div>`}
+  </div>
+  <button class="b-gray" id="lf">← გასვლა</button>`;
+  q('lf').onclick = () => post({ type: 'leave' });
+  main.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => post({ type: 'removeBot', botId: b.dataset.rm }));
+  if (host) {
+    q('tg').onchange = e => post({ type: 'setTarget', target: +e.target.value });
+    q('lv').onchange = e => level = e.target.value;
+    q('ab').onclick = () => { sClick(); post({ type: 'addBot', level }); };
+    q('st').onclick = () => post({ type: 'start' });
+  }
+}
+
+function renderGame(R) {
+  const me = S.me.id, cp = R.players[R.turn], mine = R.state === 'playing' && cp.id === me;
+  const fresh = R.seq !== lastSeq; lastSeq = R.seq;
+  if (fresh || R.phase !== 'pick' || !mine) sel.clear();
+  const pickable = mine && R.phase === 'pick';
+  const sc = sel.size ? scoreSel([...sel].map(i => R.dice[i])) : 0;
+
+  let banner = '', status = '', btns = '';
+  if (R.state === 'over') {
+    const w = R.players.find(p => p.id === R.winner);
+    banner = '';
+    status = `<div class="win">${w && w.id === me ? '🏆 გაიმარჯვე!' : '🏆 ' + (w ? esc(w.name) : '') + ' გაიმარჯვა'}</div>`;
+    btns = `<div class="row"><button class="b-gray" id="lf">← გასვლა</button><button class="b-gold" id="rm">🔄 ისევ თამაში</button></div>`;
+  } else if (R.phase === 'bust') {
+    banner = `<div class="banner">${esc(cp.name)}</div>`;
+    status = `<div class="bust">💥 არაფერი მოვიდა!</div>`;
+  } else if (!mine) {
+    banner = `<div class="banner">⏳ ${esc(cp.name)}-ის სვლაა</div>`;
+    status = cp.connected === false ? 'გათიშულია — ავტომატურად თამაშობს' : (cp.bot ? 'ბოტი ფიქრობს...' : '');
+  } else if (R.phase === 'roll') {
+    banner = `<div class="banner me">შენი სვლაა!</div>`;
+    btns = `<button class="b-gold full" id="roll">🎲 გააგორე 6 კამათელი</button>`;
+  } else if (R.phase === 'pick') {
+    banner = `<div class="banner me">აირჩიე ქულიანი კამათლები</div>`;
+    status = sel.size ? (sc > 0 ? `არჩეული: <b style="color:#ffe08a;font-size:20px">+${sc}</b>` : '<span style="color:#ffb0a4">ყველა არჩეული ქულიანი უნდა იყოს</span>') : 'შეეხე კამათლებს';
+    btns = `<div class="row"><button class="b-gray" id="auto">✨ ყველა ქულიანი</button><button class="b-green" id="keep" ${sc > 0 ? '' : 'disabled'}>✔ აიღე${sc > 0 ? ' +' + sc : ''}</button></div>`;
+  } else if (R.phase === 'decide') {
+    const n = R.locked.every(x => x) ? 6 : R.locked.filter(x => !x).length;
+    banner = `<div class="banner me">${R.hot ? '🔥 ყველა კამათელი ქულიანია!' : 'გააგრძელე თუ ჩაიწერე?'}</div>`;
+    btns = `<div class="row"><button class="b-gold" id="roll">🎲 გააგორე ${n}</button><button class="b-green" id="bank">💾 ჩაიწერე ${R.turnScore}</button></div>`;
+  }
+
+  main.innerHTML = `
+  <div class="players">${R.players.map((p, i) => `<div class="pl ${i === R.turn && R.state === 'playing' ? 'on' : ''}">
+    ${i === R.turn && R.state === 'playing' && R.turnScore > 0 ? `<div class="chip">+${R.turnScore}</div>` : ''}
+    ${av(p, i)}<div class="n">${esc(p.name)}${p.id === me ? ' (შენ)' : ''}</div><div class="s">${p.score}</div>
+    <div class="bar"><i style="width:${Math.min(100, p.score / R.target * 100)}%"></i></div></div>`).join('')}</div>
+  <div class="board">
+    ${banner}
+    <div class="score">სვლის ქულა <b>${R.state === 'over' ? 0 : R.turnScore}</b> <span style="opacity:.7">· მიზანი ${R.target}</span></div>
+    <div class="dice">${[0, 1, 2, 3, 4, 5].map(i => {
+      let c = '';
+      if (R.locked[i]) c += 'lock ';
+      if (sel.has(i)) c += 'sel ';
+      if (pickable && !R.locked[i]) c += 'can ';
+      if (fresh && R.rolled.includes(i) && R.state === 'playing') c += 'roll ';
+      return dieHtml(R.dice[i], c, i);
+    }).join('')}</div>
+    <div class="status">${status}</div>
+  </div>
+  <div class="actions">${btns}</div>
+  <div class="card"><div class="log">${R.log.slice().reverse().map(l => `<div>${esc(l)}</div>`).join('')}</div></div>
+  ${R.state === 'playing' ? '<button class="b-gray" id="lf" style="width:100%">← გასვლა მაგიდიდან</button>' : ''}`;
+
+  const on = (i, fn) => { const el = q(i); if (el) el.onclick = fn; };
+  on('roll', () => post({ type: 'roll' }));
+  on('bank', () => post({ type: 'bank' }));
+  on('keep', () => post({ type: 'keep', idx: [...sel] }));
+  on('rm', () => post({ type: 'rematch' }));
+  on('lf', () => { if (R.state !== 'playing' || confirm('დარწმუნებული ხარ?')) post({ type: 'leave' }); });
+  on('auto', () => {
+    const u = [0, 1, 2, 3, 4, 5].filter(i => !R.locked[i]);
+    let best = null, bs = 0;
+    for (let m = 1; m < (1 << u.length); m++) {
+      const idx = u.filter((_, k) => m & (1 << k));
+      const s = scoreSel(idx.map(i => R.dice[i]));
+      if (s > bs) { bs = s; best = idx; }
+    }
+    sel = new Set(best || []); sClick(); render();
+  });
+  if (pickable) main.querySelectorAll('.d.can').forEach(el => el.onclick = () => {
+    const i = +el.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); sClick(); render();
+  });
+  if (fresh && R.state === 'playing' && R.rolled.length) flicker(R);
+}
+</script>
+</body>
+</html>

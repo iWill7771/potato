@@ -1,0 +1,87 @@
+// გაშვება: node server.js   (დამოკიდებულებები არ სჭირდება)
+const http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const PORT=process.env.PORT||3000,DB=path.join(__dirname,'ratings.json'),TCS=[60,180,300,600],rooms={};
+let pl={};try{pl=JSON.parse(fs.readFileSync(DB,'utf8'))}catch{}
+const save=()=>{try{fs.writeFileSync(DB,JSON.stringify(pl))}catch(e){console.log('ratings.json ვერ ჩაიწერა:',e.message)}};
+const send=(res,o,c=200)=>{res.writeHead(c,{'Content-Type':'application/json'});res.end(JSON.stringify(o))};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const PK=x=>'p'+String(x||uid()).replace(/\W/g,'').slice(0,40);
+const touch=(pid,n)=>{const k=PK(pid),nn=String(n||'').replace(/[<>&"]/g,'').trim().slice(0,16)||'მოთამაშე';
+ (pl[k]=pl[k]||{n:nn,r:1000,g:0}).n=nn;save();return k};
+const info=(r,c)=>r[c]?{n:pl[r[c+'p']].n,r:pl[r[c+'p']].r}:null;
+const state=r=>({moves:r.moves,joined:!!(r.w&&r.b),over:r.over,tc:r.tc,now:Date.now(),p:{w:info(r,'w'),b:info(r,'b')},rd:r.rd||null});
+const push=r=>{const d='data: '+JSON.stringify(state(r))+'\n\n';r.cl.forEach(c=>c.write(d))};
+
+// საათი: პირველი ორი სვლა (თითო-თითო) დროში არ ითვლება, შემდეგ მუშაობს მიმდინარე მოთამაშის საათი
+function clock(r){const c={w:r.tc*1e3,b:r.tc*1e3},m=r.moves,n=m.length;
+ for(let i=2;i<n;i++)c[i%2?'b':'w']-=m[i].ts-m[i-1].ts;
+ if(n>=2&&!r.over)c[n%2?'b':'w']-=Date.now()-m[n-1].ts;return c}
+function arm(r){clearTimeout(r.tm);const n=r.moves.length;if(r.over||n<2)return;
+ r.tm=setTimeout(()=>timeout(r),Math.max(0,clock(r)[n%2?'b':'w'])+30)}
+function timeout(r){if(r.over)return;const t=r.moves.length%2?'b':'w';if(clock(r)[t]>0)return arm(r);
+ finish(r,t==='w'?'b':'w','დრო ამოიწურა — '+(t==='w'?'შავმა':'თეთრმა')+' გაიმარჯვა')}
+// თამაშის დასრულება + Elo რეიტინგი (K=32). იგივე pid-ით ორივე მხარე = ურეიტინგო (ტესტისთვის)
+function finish(r,res,msg){if(r.over)return;clearTimeout(r.tm);r.over=msg;
+ if(r.w&&r.b&&r.wp!==r.bp){const a=pl[r.wp],b=pl[r.bp],ea=1/(1+Math.pow(10,(b.r-a.r)/400)),
+  sa=res==='w'?1:res==='b'?0:.5,d=Math.round(32*(sa-ea));a.r+=d;b.r-=d;a.g++;b.g++;r.rd={w:d,b:-d};save()}
+ push(r)}
+
+function api(p,b,res){
+ if(p==='/api/create'){
+  let code;do code=Math.random().toString(36).slice(2,6).toUpperCase();while(rooms[code]||code.length<4);
+  const col=b.color==='w'||b.color==='b'?b.color:Math.random()<.5?'w':'b',id=uid(),tc=TCS.includes(+b.tc)?+b.tc:300;
+  rooms[code]={moves:[],cl:new Set(),w:null,b:null,wp:null,bp:null,over:null,rd:null,tm:null,tc,t:Date.now()};
+  rooms[code][col]=id;rooms[code][col+'p']=touch(b.pid,b.name);
+  return send(res,{code,id,color:col,tc});
+ }
+ const r=rooms[b.code];if(!r)return send(res,{err:'ოთახი ვერ მოიძებნა'});
+ if(p==='/api/join'){
+  const col=!r.w?'w':!r.b?'b':null;if(!col)return send(res,{err:'ოთახი სავსეა'});
+  const id=uid();r[col]=id;r[col+'p']=touch(b.pid,b.name);push(r);return send(res,{code:b.code,id,color:col,tc:r.tc});
+ }
+ if(p==='/api/move'){
+  const turn=r.moves.length%2?'b':'w';
+  if(r[turn]!==b.id||r.over||!(r.w&&r.b))return send(res,{err:'არასწორი სვლა'});
+  if(r.moves.length>=2&&clock(r)[turn]<=0){timeout(r);return send(res,{err:'დრო ამოიწურა'})}
+  r.moves.push({f:b.f,t:b.t,pr:b.pr||'',ts:Date.now()});arm(r);push(r);return send(res,{ok:1});
+ }
+ if(p==='/api/resign'){
+  const col=r.w===b.id?'w':r.b===b.id?'b':null;
+  if(col&&!r.over)finish(r,col==='w'?'b':'w',(col==='w'?'თეთრმა დანებდა — შავმა':'შავმა დანებდა — თეთრმა')+' გაიმარჯვა');
+  return send(res,{ok:1});
+ }
+ // მატი / პატი / ფრე — ამას კლიენტი (ჭადრაკის ძრავი) აფიქსირებს
+ if(p==='/api/end'){
+  if((r.w===b.id||r.b===b.id)&&r.w&&r.b&&['w','b','d'].includes(b.res))finish(r,b.res,String(b.msg||'').slice(0,80));
+  return send(res,{ok:1});
+ }
+ send(res,{err:'?'},404);
+}
+
+http.createServer((req,res)=>{
+ const u=new URL(req.url,'http://x');
+ if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,n:p.n,r:p.r}}));
+ if(req.method==='GET'&&u.pathname==='/api/player'){const p=pl[PK(u.searchParams.get('pid'))];return send(res,{r:p?p.r:1000,g:p?p.g:0})}
+ if(req.method==='GET'&&u.pathname==='/api/events'){
+  const r=rooms[u.searchParams.get('code')];if(!r){res.writeHead(404);return res.end()}
+  res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache',Connection:'keep-alive'});
+  r.cl.add(res);res.write('data: '+JSON.stringify(state(r))+'\n\n');
+  const hb=setInterval(()=>res.write(':\n\n'),20000);
+  const k=u.searchParams.get('code');
+  req.on('close',()=>{r.cl.delete(res);clearInterval(hb);setTimeout(()=>{if(!r.cl.size&&!(r.w&&r.b)&&rooms[k]===r)delete rooms[k]},10000)});
+  return;
+ }
+ if(req.method==='POST'){
+  let body='';req.on('data',d=>body+=d);
+  req.on('end',()=>{let b={};try{b=JSON.parse(body)}catch{}api(u.pathname,b,res)});
+  return;
+ }
+ fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{
+  if(e){res.writeHead(500);return res.end('index.html not found')}
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(d);
+ });
+}).listen(PORT,'0.0.0.0',()=>{
+ console.log('http://localhost:'+PORT);
+ for(const l of Object.values(os.networkInterfaces()))for(const i of l)if(i.family==='IPv4'&&!i.internal)console.log('LAN: http://'+i.address+':'+PORT);
+});
+setInterval(()=>{for(const k in rooms)if(Date.now()-rooms[k].t>6*36e5&&!rooms[k].cl.size){clearTimeout(rooms[k].tm);delete rooms[k]}},36e5);
