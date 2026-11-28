@@ -11,5 +11,6 @@
     "id": "qalaqobana", "title": "ქალაქობანა",  "desc": "სიტყვების თამაში ოთახებით",        "dir": "qalaqobana", "glyph": "ქ",
     "patch": [["location.origin + '/?room='", "location.origin + location.pathname + '?room='"]]
   },
-  { "id": "draw",       "title": "ხატვა",       "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎" }
+  { "id": "draw",       "title": "ხატვა",       "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎" },
+  { "id": "blackjack", "title": "ბლექჯეკი", "desc": "21-ზე თამაში დილერთან, მარტო ან მეგობრებთან", "dir": "blackjack", "glyph": "21" }
 ]
