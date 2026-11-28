@@ -1,13 +1,10 @@
 {
-  "name": "qalaqobana",
-  "version": "1.0.0",
-  "description": "ქალაქობანა — მრავალმოთამაშიანი ბრაუზერული თამაში",
-  "main": "server.js",
+  "name": "games-hub",
+  "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node hub.js"
   },
   "engines": {
     "node": ">=18"
-  },
-  "license": "MIT"
+  }
 }
