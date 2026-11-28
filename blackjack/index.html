@@ -11,7 +11,7 @@
 <style>
 :root{--wine:#1c0911;--ivory:#f6eedb;--ink:#2a0f1a;--muted:#bba3ab;--gold:#e8b23a;--red:#c8283f;--green:#2fae6a;
  --serif:"Noto Serif Georgian","Sylfaen",Georgia,serif;--sans:"Noto Sans Georgian","Sylfaen",system-ui,sans-serif;
- --cw:clamp(30px,min(8vw,8vh),64px)}
+ --cw:clamp(46px,min(10vw,12.5vh),100px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{height:100dvh;overflow:hidden;color:var(--ivory);font-family:var(--sans);
@@ -50,42 +50,53 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #tbl{height:100%;display:flex;flex-direction:column;gap:10px;max-width:1300px;margin:0 auto}
 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bar .tn{font-family:var(--serif);font-weight:900;font-size:clamp(16px,3vh,24px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .r2{display:flex;gap:8px}
 .bar button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ivory);border-radius:999px;padding:7px 14px;font-size:13px}
 .felt{flex:1;min-height:0;overflow:auto;border-radius:26px;padding:clamp(10px,2vh,22px);display:flex;flex-direction:column;gap:clamp(8px,2vh,22px);
- background:radial-gradient(120% 90% at 50% 0%,#1d7d5a,#0f4a36 62%,#0a3326);
+ position:relative;background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(120% 90% at 50% 0%,#23906a,#0f4a36 62%,#0a3326);
  box-shadow:inset 0 0 0 3px rgba(232,178,58,.55),inset 0 0 0 9px rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.5)}
 .dealer{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
-.lbl{font-family:var(--serif);font-weight:900;font-size:15px;display:flex;gap:8px;align-items:center;color:#e9f4ec}
+.lbl{font-family:var(--serif);font-weight:900;font-size:16px;display:flex;gap:8px;align-items:center;color:#e9f4ec}
 .pill{display:inline-block;min-width:1.9em;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);font-size:13px;font-weight:600;color:var(--ivory)}
 .pill:empty{display:none}
-.rule{text-align:center;font-size:12px;color:rgba(233,244,236,.6);flex:none}
+.rule{display:flex;align-items:center;gap:14px;font-family:var(--serif);font-weight:700;font-size:clamp(11px,1.8vh,14px);color:rgba(243,210,122,.85);flex:none}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(232,178,58,.6))}.rule::after{transform:scaleX(-1)}
 .cards{display:flex;min-height:calc(var(--cw)*1.4)}
-.seats{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:10px}
-.seat{flex:1 1 150px;max-width:270px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.2)}
-.seat.you{border-color:rgba(232,178,58,.7);background:rgba(0,0,0,.28)}
-.seat.on{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(232,178,58,.5)}
+.dealer .cards{--cw:clamp(54px,min(11.5vw,14.5vh),116px)}
+.seats{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:12px}
+.seat{flex:1 1 170px;max-width:300px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(0,0,0,.25));backdrop-filter:blur(2px);transition:box-shadow .25s,border-color .25s}
+.seat.you{border-color:rgba(232,178,58,.75)}
+.seat.on{box-shadow:0 0 0 2px var(--gold),0 0 30px rgba(232,178,58,.55)}
 .seat.gone{opacity:.45}
 .sh{display:flex;gap:8px;align-items:center;max-width:100%}
 .nm{font-family:var(--serif);font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch{font-size:13px;font-weight:600;color:var(--gold);display:flex;align-items:center;gap:4px}
-.ch::before{content:"";width:11px;height:11px;border-radius:50%;background:radial-gradient(circle,#f3d27a 45%,#c48d17 46%);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.ch::before{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#f3d27a 45%,#c48d17 46%);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
 .tag{font-size:12px;color:rgba(233,244,236,.75);min-height:1.2em}
-.hands{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-.hand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border-radius:12px;border:1px solid transparent}
-.hand.on{border-color:var(--gold);background:rgba(232,178,58,.12)}
+.hands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.hand{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 8px;border-radius:14px;border:1px solid transparent}
+.hand.on{border-color:var(--gold);background:rgba(232,178,58,.13)}
 .meta{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
-.pill.bt::before{content:"● ";color:var(--gold);font-size:.8em}
+.pill.bt::before{content:"";display:inline-block;width:.75em;height:.75em;margin-right:5px;border-radius:50%;background:radial-gradient(circle,#f3d27a 45%,#c48d17 46%)}
 .pill.win,.pill.bj{background:#1f8f58}.pill.lose,.pill.bust{background:#8a2335}.pill.push{background:#5d6b72}
+.pill.rs:not(:empty){animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.shoe{position:absolute;right:clamp(14px,3vw,40px);top:clamp(10px,2vh,22px);width:calc(var(--cw)*.9);height:calc(var(--cw)*1.25);border-radius:calc(var(--cw)*.1);border:2px solid var(--ivory);background:repeating-linear-gradient(45deg,#7a2038 0 5px,#5a1529 5px 10px);box-shadow:3px 3px 0 -1px #5a1529,6px 6px 0 -2px #7a2038,9px 9px 14px rgba(0,0,0,.5);opacity:.9}
 
-.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.12);position:relative;flex:none;background:linear-gradient(170deg,#fffaf0,#efe4cb);color:#1a0910;box-shadow:0 3px 8px rgba(0,0,0,.45);font-family:var(--serif);font-weight:900;animation:cdeal .45s cubic-bezier(.2,.8,.2,1) both}
+.card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.11);position:relative;flex:none;background:linear-gradient(165deg,#fffdf6,#f1e7cf);color:#1a0910;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.1);font-family:var(--serif);font-weight:900;animation:cdeal .5s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.6),transparent 42%);pointer-events:none}
 .card+.card{margin-left:calc(var(--cw)*-.4)}
 .card.r{color:var(--red)}
-.card .i{position:absolute;left:11%;top:5%;font-size:calc(var(--cw)*.3);line-height:1;text-align:center}
-.card .i small{display:block;font-size:.85em}
-.card .c{position:absolute;right:9%;bottom:4%;font-size:calc(var(--cw)*.55);line-height:1;opacity:.92}
-.card.b{background:repeating-linear-gradient(45deg,#7a2038 0 5px,#5a1529 5px 10px);border:2px solid var(--ivory)}
+.card .i{position:absolute;left:9%;top:5%;font-size:calc(var(--cw)*.31);line-height:1;text-align:center}
+.card .i small{display:block;font-size:.82em;margin-top:1px}
+.card .i.z{left:auto;right:9%;top:auto;bottom:5%;transform:rotate(180deg)}
+.card .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--cw)*.58);line-height:1}
+.card .c.f{font-size:calc(var(--cw)*.5)}
+.card .c.f small{font-size:.5em;margin-top:.05em}
+.card.b{background:radial-gradient(circle,var(--gold) 0 6%,transparent 7%),repeating-linear-gradient(45deg,#7a2038 0 5px,#5a1529 5px 10px);border:calc(var(--cw)*.055) solid var(--ivory)}
+.card.b::before{content:"";position:absolute;inset:calc(var(--cw)*.05);border:1px solid rgba(232,178,58,.8);border-radius:calc(var(--cw)*.06)}
 .card.flip{animation:cflip .4s both}
-@keyframes cdeal{from{opacity:0;transform:translate(26vw,-30vh) rotate(24deg)}}
+@keyframes cdeal{from{opacity:0;transform:translate(30vw,-34vh) rotate(26deg)}}
 @keyframes cflip{from{transform:rotateY(90deg)}}
 
 /* ---------- მართვა ---------- */
@@ -93,6 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .msg{font-size:15px;min-height:1.4em;text-align:center}
 .msg.pos{color:#7fe3a8;font-weight:600}.msg.neg{color:#ff8da0;font-weight:600}
 .tm{width:min(420px,80%);height:5px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}
+.brow input{width:130px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:var(--ivory);border-radius:999px;padding:10px 14px;font-size:16px}
 .tm i{display:block;height:100%;background:var(--gold)}
 .brow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .chip{width:clamp(44px,7vh,58px);height:clamp(44px,7vh,58px);border-radius:50%;border:3px dashed rgba(255,255,255,.85);color:#fff;font-weight:900;font-family:var(--serif);font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 4px rgba(0,0,0,.15);transition:transform .15s}
@@ -121,13 +133,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       </div>
     </div>
     <div class="panel"><h2>ღია მაგიდები</h2><div id="tl"></div></div>
-    <p class="rules">6 დასტა · დილერი ჩერდება 17-ზე · ბლექჯეკი იხდის 3:2 · გაორმაგება და გაყოფა შესაძლებელია · ფსონი 10–500</p>
+    <p class="rules">6 დასტა · დილერი ჩერდება 17-ზე · ბლექჯეკი იხდის 3:2 · გაორმაგება და გაყოფა შესაძლებელია · ფსონი ნებისმიერი თანხა 10-დან</p>
   </div>
 </section>
 
 <section id="tbl" hidden>
-  <div class="bar"><div class="tn" id="tn"></div><button id="lv">მაგიდის დატოვება</button></div>
-  <div class="felt">
+  <div class="bar"><div class="tn" id="tn"></div><div class="r2"><button id="snd" aria-label="ხმა">🔊</button><button id="lv">მაგიდის დატოვება</button></div></div>
+  <div class="felt"><div class="shoe" aria-hidden="true"></div>
     <div class="dealer"><div class="lbl">დილერი <span class="pill" id="ds"></span></div><div class="cards" id="dc"></div></div>
     <div class="rule">ბლექჯეკი იხდის 3:2 · დილერი ჩერდება 17-ზე</div>
     <div class="seats" id="seats"></div>
@@ -141,6 +153,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="chip" data-a="50" style="background:#3f6fd0">50</button>
       <button class="chip" data-a="100" style="background:#2a0f1a">100</button>
       <button class="chip" data-a="500" style="background:#7d4bc2">500</button>
+      <button class="chip" data-a="1000" style="background:#b8860b">1000</button>
+      <input id="amt" type="number" inputmode="numeric" min="10" step="1" placeholder="სხვა თანხა">
+      <button class="act alt" id="setb">დადება</button>
+      <button class="act alt" id="all">ყველა</button>
       <button class="act alt" id="clr">გასუფთავება</button>
       <button class="act alt" id="reb">იგივე ფსონი</button>
       <button class="act" id="go">დაიწყე</button>
@@ -194,13 +210,15 @@ function mk(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.c
 function fit(p, n, make) { while (p.children.length < n) p.append(make()); while (p.children.length > n) p.lastChild.remove(); return [...p.children]; }
 function paint(e, v) {
   e.dataset.v = v; e.className = 'card' + (v < 0 ? ' b' : (((v / 13) | 0) % 2 ? ' r' : ''));
-  e.innerHTML = v < 0 ? '' : '<div class="i">' + RK[v % 13] + '<small>' + ST[(v / 13) | 0] + '</small></div><div class="c">' + ST[(v / 13) | 0] + '</div>';
+  if (v < 0) { e.innerHTML = ''; return; }
+  const r = RK[v % 13], su = ST[(v / 13) | 0], ix = '<span>' + r + '</span><small>' + su + '</small>';
+  e.innerHTML = '<div class="i">' + ix + '</div><div class="i z">' + ix + '</div>' + (v % 13 > 9 ? '<div class="c f">' + r + '<small>' + su + '</small></div>' : '<div class="c">' + su + '</div>');
 }
 function syncCards(box, cards) {
   cards.forEach((v, i) => {
     const e = box.children[i];
-    if (!e) { const n = mk('div'); paint(n, v); box.append(n); }
-    else if (+e.dataset.v !== v) { const was = +e.dataset.v; paint(e, v); if (was < 0) { void e.offsetWidth; e.classList.add('flip'); } }
+    if (!e) { const n = mk('div'); paint(n, v); box.append(n); fx.card++; }
+    else if (+e.dataset.v !== v) { const was = +e.dataset.v; paint(e, v); if (was < 0) { void e.offsetWidth; e.classList.add('flip'); fx.flip++; } }
   });
   while (box.children.length > cards.length) box.lastChild.remove();
 }
@@ -208,7 +226,9 @@ const mkSeat = () => { const s = mk('div', 'seat'), h = mk('div', 'sh'); h.appen
 const mkHand = () => { const h = mk('div', 'hand'), m = mk('div', 'meta'); m.append(mk('span', 'sc pill'), mk('span', 'bt pill'), mk('span', 'rs pill')); h.append(mk('div', 'cards'), m); return h; };
 
 // ---------- გამოსახვა
+const fx = { card: 0, flip: 0 };
 function render() {
+  fx.card = fx.flip = 0;
   const S = st, me = S.you >= 0 ? S.seats[S.you] : null;
   $('#tn').textContent = S.name;
   syncCards($('#dc'), S.dealer.cards);
@@ -238,13 +258,15 @@ function render() {
     });
   });
   controls(S, me);
+  if (fx.flip) SFX.flip(); else if (fx.card) SFX.card();
 }
 function controls(S, me) {
   const betting = S.phase === 'bet' && me && !me.rdy;
   const myTurn = S.phase === 'play' && S.turn && S.turn.p === S.you;
   $('#betrow').hidden = !betting; $('#actrow').hidden = !myTurn;
   if (betting) {
-    document.querySelectorAll('.chip').forEach((b) => (b.disabled = +b.dataset.a > me.chips || me.bet + +b.dataset.a > S.max));
+    document.querySelectorAll('.chip').forEach((b) => (b.disabled = +b.dataset.a > me.chips));
+    $('#all').disabled = me.chips + me.bet < S.min; $('#amt').max = me.chips + me.bet;
     $('#clr').disabled = !me.bet; $('#reb').disabled = !(me.last > 0 && !me.bet && me.chips >= S.min);
     $('#go').textContent = me.bet ? 'დაიწყე' : 'გამოტოვება';
   }
@@ -255,7 +277,7 @@ function controls(S, me) {
   }
   let m = '', cls = '';
   if (!me) m = '';
-  else if (S.phase === 'bet') m = me.rdy ? 'ველოდებით დანარჩენებს…' : S.msg || 'დადე ფსონი (' + S.min + '–' + S.max + ') და დააჭირე „დაიწყე“';
+  else if (S.phase === 'bet') m = me.rdy ? 'ველოდებით დანარჩენებს…' : S.msg || (me.bet ? 'ფსონი: ' + me.bet + ' — დააჭირე „დაიწყე“' : 'დადე ფსონი (მინ. ' + S.min + ') ან ჩაწერე სხვა თანხა');
   else if (S.phase === 'deal') m = 'კარტები არიგდება…';
   else if (S.phase === 'play') m = myTurn ? 'შენი ჯერია' : S.turn ? S.seats[S.turn.p].name + ' ფიქრობს…' : '';
   else if (S.phase === 'dealer') m = 'დილერი თამაშობს…';
@@ -266,6 +288,15 @@ function controls(S, me) {
   const e = $('#msg'); e.textContent = m; e.className = 'msg ' + cls;
 }
 document.querySelectorAll('.chip').forEach((b) => (b.onclick = () => api({ t: 'bet', amt: +b.dataset.a })));
+function setBet(v) {
+  const me = st && st.you >= 0 && st.seats[st.you], max = me ? me.chips + me.bet : 0, a = Math.min(Math.floor(+v), max);
+  if (!(a >= st.min)) return toast('მინიმალური ფსონია ' + st.min);
+  if (a < Math.floor(+v)) toast('ფსონი შეიზღუდა შენი ჟეტონებით: ' + max);
+  api({ t: 'setbet', amt: a });
+}
+$('#setb').onclick = () => { setBet($('#amt').value); $('#amt').value = ''; };
+$('#amt').onkeydown = (e) => { if (e.key === 'Enter') $('#setb').click(); };
+$('#all').onclick = () => { const me = st.seats[st.you]; setBet(me.chips + me.bet); };
 $('#clr').onclick = () => api({ t: 'clear' }); $('#reb').onclick = () => api({ t: 'rebet' }); $('#go').onclick = () => api({ t: 'rdy' });
 $('#hit').onclick = () => api({ t: 'hit' }); $('#stand').onclick = () => api({ t: 'stand' });
 $('#dbl').onclick = () => api({ t: 'double' }); $('#spl').onclick = () => api({ t: 'split' });
@@ -280,6 +311,57 @@ addEventListener('keydown', (e) => {
   requestAnimationFrame(tick);
 })();
 
+
+// ---------- ხმა (Web Audio, ფაილები არ სჭირდება)
+let AC = null, muted = localStorage.getItem('bj_mute') === '1';
+function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, ac, { passive: true }));
+function tone(f, t0, d, type, g, f2) {
+  const a = ac(); if (!a || muted) return;
+  const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.12, t + 0.012); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(v).connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+}
+function noise(t0, d, freq, g, q) {
+  const a = ac(); if (!a || muted) return;
+  const n = Math.floor(a.sampleRate * d), b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
+  s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1; v.gain.value = g || 0.3;
+  s.connect(f).connect(v).connect(a.destination); s.start(a.currentTime + t0);
+}
+const SFX = {
+  card() { noise(0, 0.07, 3200, 0.55, 0.8); noise(0, 0.05, 1100, 0.25); },
+  flip() { noise(0, 0.1, 2200, 0.45, 0.7); tone(520, 0, 0.07, 'triangle', 0.05); },
+  chip() { noise(0, 0.03, 5000, 0.4, 2); tone(2400, 0, 0.09, 'triangle', 0.08); tone(3300, 0.045, 0.1, 'triangle', 0.06); },
+  turn() { tone(880, 0, 0.12, 'sine', 0.12); tone(1320, 0.1, 0.18, 'sine', 0.1); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.1, 0.24, 'triangle', 0.14)); },
+  bj() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * 0.09, 0.34, 'triangle', 0.13)); tone(1047, 0.55, 0.6, 'sine', 0.1); },
+  lose() { tone(330, 0, 0.3, 'sawtooth', 0.06, 200); tone(220, 0.18, 0.4, 'sawtooth', 0.06, 140); },
+  bust() { tone(220, 0, 0.35, 'square', 0.05, 90); },
+  push() { tone(520, 0, 0.15, 'sine', 0.1); tone(520, 0.2, 0.15, 'sine', 0.08); },
+  btn() { tone(700, 0, 0.04, 'square', 0.03); },
+};
+function sounds(pv, m) {
+  const me = m.you >= 0 ? m.seats[m.you] : null; if (!me) return;
+  const same = pv && pv.id === m.id, pme = same && pv.you >= 0 ? pv.seats[pv.you] : null;
+  if (pme && m.phase === 'bet' && pme.bet !== me.bet) SFX.chip();
+  const bust = (x) => x ? x.hands.filter((h) => sc(h.cards) > 21).length : 0;
+  if (bust(me) > bust(pme) && m.phase !== 'bet') SFX.bust();
+  if (same && pv.phase !== 'result' && m.phase === 'result' && me.hands.length) {
+    const net = me.hands.reduce((a, h) => a + h.pay - h.bet, 0);
+    if (me.hands.some((h) => h.res === 'bj')) SFX.bj();
+    else if (net > 0) SFX.win();
+    else if (net < 0) { if (!me.hands.every((h) => h.res === 'bust')) SFX.lose(); }
+    else SFX.push();
+  }
+  if (m.phase === 'play' && m.turn && m.turn.p === m.you && !(same && pv.phase === 'play' && pv.turn && pv.turn.p === m.turn.p && pv.turn.h === m.turn.h)) SFX.turn();
+}
+const snd = $('#snd'); snd.textContent = muted ? '🔇' : '🔊';
+snd.onclick = () => { muted = !muted; localStorage.setItem('bj_mute', muted ? '1' : '0'); snd.textContent = muted ? '🔇' : '🔊'; SFX.btn(); };
+document.addEventListener('click', (e) => { if (e.target.closest('.act,.btn,.chip') && !e.target.closest('.chip')) SFX.btn(); });
+
 // ---------- კავშირი
 const es = new EventSource('/ev?tok=' + tok);
 es.onopen = () => ($('#conn').hidden = true);
@@ -287,7 +369,7 @@ es.onerror = () => ($('#conn').hidden = false);
 es.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.t === 'tables') { tables = m.l; renderTables(); }
-  else if (m.t === 'st') { st = m; tmEnd = performance.now() + m.left; show(true); render(); }
+  else if (m.t === 'st') { sounds(st, m); st = m; tmEnd = performance.now() + m.left; show(true); render(); }
   else if (m.t === 'hi') { if (!m.ing) { st = null; show(false); } }
   else if (m.t === 'nojoin') toast('მაგიდა სავსეა ან აღარ არსებობს');
   else if (m.t === 'badpw') toast('პაროლი არასწორია');

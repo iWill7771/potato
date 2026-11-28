@@ -1,13 +1,13 @@
 // ბლექჯეკი — გაშვება: node server.js   (PORT გარემოს ცვლადით შეიძლება პორტის შეცვლა)
 // სერვერი არის ავტორიტეტი: ინახავს ქარხანას (6 დასტა), ამოწმებს ყველა მოქმედებას და თამაშობს დილერის მაგივრად.
-// წესები: დილერი ჩერდება ყველა 17-ზე, ბლექჯეკი იხდის 3:2, გაორმაგება პირველ ორ კარტზე, გაყოფა (სულ 4 ხელამდე),
+// წესები: დილერი ჩერდება ყველა 17-ზე, ბლექჯეკი იხდის 3:2, ფსონი ნებისმიერია (მინ. 10, მაქს. შენი ჟეტონები); გაორმაგება პირველ ორ კარტზე, გაყოფა (სულ 4 ხელამდე),
 // გაყოფილ ტუზებზე თითო კარტია; გაყოფილი 21 ბლექჯეკად არ ითვლება. დილერი ბლექჯეკს ამოწმებს დარიგებისთანავე.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 const PORT = +process.env.PORT || 3000;
 const GRACE = +process.env.GRACE_MS || 30000;
-const START = 1000, MINB = 10, MAXB = 500, SEATS = 5, DECKS = 6;
+const START = 1000, MINB = 10, SEATS = 5, DECKS = 6;
 const BET_MS = 20000, TURN_MS = 25000, DEAL_MS = +process.env.DEAL_MS || 650, NEXT_MS = +process.env.NEXT_MS || 7000;
-const AMTS = [10, 20, 50, 100, 500];
+const AMTS = [10, 20, 50, 100, 500, 1000];
 const MIME = { '.html': 'text/html;charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg' };
 const clean = (x) => String(x || '').replace(/[<>&"'`]/g, '').trim().slice(0, 20);
 const rnd = (n) => Math.floor(Math.random() * n);
@@ -29,7 +29,7 @@ function clearT(r) { clearTimeout(r.timer); r.timer = null; r.dl = 0; }
 function view(r, me) {
   const hid = (i) => i === 1 && r.hide;
   return {
-    t: 'st', id: r.id, name: r.name, phase: r.phase, you: r.seats.indexOf(me), min: MINB, max: MAXB, msg: r.msg,
+    t: 'st', id: r.id, name: r.name, phase: r.phase, you: r.seats.indexOf(me), min: MINB, msg: r.msg,
     turn: r.turn, left: r.timer ? Math.max(0, r.dl - Date.now()) : 0, tot: r.tot || 1,
     dealer: { cards: r.dealer.map((c, i) => (hid(i) ? -1 : c)) },
     seats: r.seats.map((p) => ({
@@ -122,7 +122,7 @@ function settle(r) {
   for (const p of r.seats) {
     for (const h of p.hands) {
       const s = score(h.cards); let res, pay = 0;
-      if (isBJ(h)) { if (dbj) { res = 'push'; pay = h.bet; } else { res = 'bj'; pay = h.bet * 2.5; } }
+      if (isBJ(h)) { if (dbj) { res = 'push'; pay = h.bet; } else { res = 'bj'; pay = Math.floor(h.bet * 2.5); } }
       else if (s > 21) res = 'bust';
       else if (dbj) res = 'lose';
       else if (ds > 21 || s > ds) { res = 'win'; pay = h.bet * 2; }
@@ -191,13 +191,18 @@ function handle(tok, m) {
   if (r.phase !== 'bet' || p.rdy) return;
   if (m.t === 'bet') {
     const a = +m.amt;
-    if (!AMTS.includes(a) || a > p.chips || p.bet + a > MAXB) return;
+    if (!AMTS.includes(a) || a > p.chips) return;
     p.chips -= a; p.bet += a;
+    if (!r.timer) setT(r, BET_MS, () => deal(r));
+  } else if (m.t === 'setbet') { // ნებისმიერი თანხა (მთელი რიცხვი) ან „ყველა ჟეტონი“
+    const a = Math.floor(+m.amt);
+    if (!Number.isFinite(a) || a < MINB || a > p.chips + p.bet) return;
+    p.chips += p.bet - a; p.bet = a;
     if (!r.timer) setT(r, BET_MS, () => deal(r));
   } else if (m.t === 'clear') { p.chips += p.bet; p.bet = 0; }
   else if (m.t === 'rebet') {
     p.chips += p.bet; p.bet = 0;
-    const a = Math.floor(Math.min(p.last, p.chips, MAXB) / 10) * 10;
+    const a = Math.min(p.last, p.chips);
     if (a >= MINB) { p.chips -= a; p.bet = a; if (!r.timer) setT(r, BET_MS, () => deal(r)); }
   } else if (m.t === 'rdy') { p.rdy = true; push(r); return checkReady(r); }
   else return;

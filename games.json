@@ -1,16 +1,13 @@
 [
-  { "id": "bura",       "title": "ბურა",        "desc": "კარტი ბოტთან ან მეგობართან",      "dir": "bura/bura",  "glyph": "♠" },
-  { "id": "nardi",      "title": "ნარდი",       "desc": "კლასიკური ნარდი",                 "dir": "nardi/mp",   "glyph": "⚃" },
-  { "id": "chess",      "title": "ჭადრაკი",     "desc": "რეიტინგით, ბოტთან ან მეგობართან", "dir": "chess",      "glyph": "♞" },
-  { "id": "erudit",     "title": "სიტყვობანა",  "desc": "ქართული სკრაბლი",                 "dir": "erudit",     "glyph": "ს" },
-  { "id": "domino",    "title": "დომინო",      "desc": "კლასიკური დომინო კომპიუტერთან",   "dir": "domino",     "glyph": "დ" },
-  { "id": "kamateli",   "title": "კამათელი",    "desc": "კამათლით თამაში მეგობრებთან",     "dir": "kamateli",   "glyph": "⚄" },
-  { "id": "chadzirobana", "title": "ჩაძირობანა", "desc": "საზღვაო ბრძოლა ბოტთან ან მეგობართან", "dir": "chadzirobana", "glyph": "⚓" },
-  { "id": "phurty",     "title": "ფურთი",       "desc": "კარტი, ოთახებით",                 "dir": "phurty",     "glyph": "♥" },
-  {
-    "id": "qalaqobana", "title": "ქალაქობანა",  "desc": "სიტყვების თამაში ოთახებით",        "dir": "qalaqobana", "glyph": "ქ",
-    "patch": [["location.origin + '/?room='", "location.origin + location.pathname + '?room='"]]
-  },
-  { "id": "draw",       "title": "ხატვა",       "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎" },
-  { "id": "blackjack", "title": "ბლექჯეკი", "desc": "21-ზე თამაში დილერთან, მარტო ან მეგობრებთან", "dir": "blackjack", "glyph": "21" }
+  {"id": "blackjack", "title": "ბლექჯეკი", "desc": "21-ზე თამაში დილერთან, მარტო ან მეგობრებთან", "dir": "blackjack", "glyph": "21"},
+  {"id": "bura", "title": "ბურა", "desc": "კარტი ბოტთან ან მეგობართან", "dir": "bura/bura", "glyph": "♠"},
+  {"id": "domino", "title": "დომინო", "desc": "კლასიკური დომინო კომპიუტერთან", "dir": "domino", "glyph": "დ"},
+  {"id": "kamateli", "title": "კამათელი", "desc": "კამათლით თამაში მეგობრებთან", "dir": "kamateli", "glyph": "⚄"},
+  {"id": "nardi", "title": "ნარდი", "desc": "კლასიკური ნარდი", "dir": "nardi/mp", "glyph": "⚃"},
+  {"id": "erudit", "title": "სიტყვობანა", "desc": "ქართული სკრაბლი", "dir": "erudit", "glyph": "ს"},
+  {"id": "phurty", "title": "ფურთი", "desc": "კარტი, ოთახებით", "dir": "phurty", "glyph": "♥"},
+  {"id": "qalaqobana", "title": "ქალაქობანა", "desc": "სიტყვების თამაში ოთახებით", "dir": "qalaqobana", "glyph": "ქ", "patch": [["location.origin + '/?room='", "location.origin + location.pathname + '?room='"]]},
+  {"id": "chadzirobana", "title": "ჩაძირობანა", "desc": "საზღვაო ბრძოლა ბოტთან ან მეგობართან", "dir": "chadzirobana", "glyph": "⚓"},
+  {"id": "chess", "title": "ჭადრაკი", "desc": "რეიტინგით, ბოტთან ან მეგობართან", "dir": "chess", "glyph": "♞"},
+  {"id": "draw", "title": "ხატვა", "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎"}
 ]
