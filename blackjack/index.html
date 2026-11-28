@@ -50,7 +50,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #tbl{height:100%;display:flex;flex-direction:column;gap:10px;max-width:1300px;margin:0 auto}
 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bar .tn{font-family:var(--serif);font-weight:900;font-size:clamp(16px,3vh,24px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .r2{display:flex;gap:8px}
+.bar .r2{display:flex;gap:8px;align-items:center}
+.vol{display:flex;align-items:center;gap:6px}
+#vol{width:clamp(60px,12vw,110px);accent-color:var(--gold);cursor:pointer}
 .bar button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--ivory);border-radius:999px;padding:7px 14px;font-size:13px}
 .felt{flex:1;min-height:0;overflow:auto;border-radius:26px;padding:clamp(10px,2vh,22px);display:flex;flex-direction:column;gap:clamp(8px,2vh,22px);
  position:relative;background:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(120% 90% at 50% 0%,#23906a,#0f4a36 62%,#0a3326);
@@ -139,7 +141,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </section>
 
 <section id="tbl" hidden>
-  <div class="bar"><div class="tn" id="tn"></div><div class="r2"><button id="snd" aria-label="ხმა">🔊</button><button id="lv">მაგიდის დატოვება</button></div></div>
+  <div class="bar"><div class="tn" id="tn"></div><div class="r2"><div class="vol"><button id="snd" aria-label="ხმის გამორთვა">🔊</button><input id="vol" type="range" min="0" max="100" step="5" aria-label="ხმის სიძლიერე"></div><button id="lv">მაგიდის დატოვება</button></div></div>
   <div class="felt"><div class="shoe" aria-hidden="true"></div>
     <div class="dealer"><div class="lbl">დილერი <span class="pill" id="ds"></span></div><div class="cards" id="dc"></div></div>
     <div class="rule">ბლექჯეკი იხდის 3:2 · დილერი ჩერდება 17-ზე</div>
@@ -327,7 +329,9 @@ addEventListener('keydown', (e) => {
 
 
 // ---------- ხმა (Web Audio, ფაილები არ სჭირდება)
-let AC = null, muted = localStorage.getItem('bj_mute') === '1';
+let AC = null, master = null, muted = localStorage.getItem('bj_mute') === '1';
+let vol = Math.min(1, Math.max(0, parseFloat(localStorage.getItem('bj_vol') ?? '1') || 0));
+function out(a) { if (!master) { master = a.createGain(); master.connect(a.destination); master.gain.value = muted ? 0 : vol * vol; } return master; }
 function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
 ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, ac, { passive: true }));
 function tone(f, t0, d, type, g, f2) {
@@ -335,7 +339,7 @@ function tone(f, t0, d, type, g, f2) {
   const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + t0;
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g || 0.12, t + 0.012); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(v).connect(a.destination); o.start(t); o.stop(t + d + 0.03);
+  o.connect(v).connect(out(a)); o.start(t); o.stop(t + d + 0.03);
 }
 function noise(t0, d, freq, g, q) {
   const a = ac(); if (!a || muted) return;
@@ -343,7 +347,7 @@ function noise(t0, d, freq, g, q) {
   for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), v = a.createGain();
   s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1; v.gain.value = g || 0.3;
-  s.connect(f).connect(v).connect(a.destination); s.start(a.currentTime + t0);
+  s.connect(f).connect(v).connect(out(a)); s.start(a.currentTime + t0);
 }
 const SFX = {
   card() { noise(0, 0.07, 3200, 0.55, 0.8); noise(0, 0.05, 1100, 0.25); },
@@ -371,8 +375,14 @@ function sounds(pv, m) {
   }
   if (m.phase === 'play' && m.turn && m.turn.p === m.you && !(same && pv.phase === 'play' && pv.turn && pv.turn.p === m.turn.p && pv.turn.h === m.turn.h)) SFX.turn();
 }
-const snd = $('#snd'); snd.textContent = muted ? '🔇' : '🔊';
-snd.onclick = () => { muted = !muted; localStorage.setItem('bj_mute', muted ? '1' : '0'); snd.textContent = muted ? '🔇' : '🔊'; SFX.btn(); };
+const snd = $('#snd'), vs = $('#vol');
+vs.value = Math.round(vol * 100);
+const icon = () => { snd.textContent = muted || vol === 0 ? '🔇' : vol < 0.5 ? '🔉' : '🔊'; };
+function applyVol() { if (master) master.gain.value = muted ? 0 : vol * vol; icon(); }
+vs.oninput = () => { vol = vs.value / 100; if (vol > 0 && muted) { muted = false; localStorage.setItem('bj_mute', '0'); } localStorage.setItem('bj_vol', vol); applyVol(); };
+vs.onchange = () => SFX.card(); // გაზომვისთვის: ხმის გამოსაცდელი ეფექტი
+snd.onclick = () => { muted = !muted; if (!muted && vol === 0) { vol = 0.5; vs.value = 50; localStorage.setItem('bj_vol', vol); } localStorage.setItem('bj_mute', muted ? '1' : '0'); applyVol(); SFX.btn(); };
+icon();
 document.addEventListener('click', (e) => { if (e.target.closest('.act,.btn,.chip') && !e.target.closest('.chip')) SFX.btn(); });
 
 // ---------- კავშირი
