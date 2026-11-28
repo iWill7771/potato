@@ -27,7 +27,7 @@
   h1 { margin: 0; font-family: var(--serif); font-weight: 900; font-size: clamp(24px, 5vh, 44px); line-height: 1.1; }
   #lan { color: var(--muted); font-size: clamp(11px, 1.8vh, 14px); text-align: right; }
   #lan:empty { display: none; }
-  #grid { flex: 1; min-height: 0; display: grid; gap: 10px; grid-template-columns: repeat(var(--c, 1), minmax(0, 1fr)); grid-template-rows: repeat(var(--r, 1), minmax(0, 1fr)); }
+  #grid { flex: 1; min-height: 0; display: grid; gap: 10px; justify-content: center; align-content: center; grid-template-columns: repeat(var(--c, 1), var(--tw, 1fr)); grid-template-rows: repeat(var(--r, 1), var(--th, 1fr)); }
   a.game {
     --t: 140px; min-width: 0; min-height: 0; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -102,21 +102,21 @@
   // ირჩევს სვეტების რაოდენობას ისე, რომ ყველა თამაში ეკრანზე ეტეოდეს და უჯრები რაც შეიძლება დიდი იყოს
   function layout() {
     if (!count) return;
-    const gap = 10, W = grid.clientWidth, H = grid.clientHeight;
-    let best = 1, bs = -1;
+    // უჯრის მაქსიმალური ზომა — დიდ ეკრანზე თამაშები არ იჭიმება
+    const gap = 10, CW = 190, CH = 155, W = grid.clientWidth, H = grid.clientHeight;
+    let best = null;
     for (let c = 1; c <= count; c++) {
       const r = Math.ceil(count / c);
-      const w = (W - gap * (c - 1)) / c, h = (H - gap * (r - 1)) / r;
-      const s = Math.min(w, h * 1.25);
-      if (s > bs) { bs = s; best = c; }
+      const w = Math.min(CW, (W - gap * (c - 1)) / c), h = Math.min(CH, (H - gap * (r - 1)) / r);
+      const sc = Math.min(w, h * 1.2), empty = c * r - count;
+      if (!best || sc > best.sc + 1 || (Math.abs(sc - best.sc) <= 1 && (empty < best.empty || (empty === best.empty && c > best.c)))) best = { c, r, w, h, sc, empty };
     }
-    const r = Math.ceil(count / best);
-    const w = (W - gap * (best - 1)) / best, h = (H - gap * (r - 1)) / r;
-    const t = Math.max(60, Math.min(w, h));
-    grid.style.setProperty('--c', best);
-    grid.style.setProperty('--r', r);
-    grid.style.setProperty('--t', t + 'px');
-    for (const a of grid.children) { a.style.setProperty('--t', t + 'px'); a.classList.toggle('small', t < 125); }
+    const t = Math.max(56, Math.min(best.w, best.h));
+    grid.style.setProperty('--c', best.c);
+    grid.style.setProperty('--r', best.r);
+    grid.style.setProperty('--tw', best.w + 'px');
+    grid.style.setProperty('--th', best.h + 'px');
+    for (const a of grid.children) { a.style.setProperty('--t', t + 'px'); a.classList.toggle('small', t < 105); }
   }
 
   function paint(games) {
