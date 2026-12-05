@@ -133,7 +133,7 @@ function join(role) {
   const name = $('name').value.trim(), crew = $('crew').value.trim();
   try { localStorage.setItem('rr_name', name); localStorage.setItem('rr_crew', crew); } catch {}
   initAudio();
-  ws = new WebSocket(`ws://${location.host}`);
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + location.pathname);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, role, crew }));
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
