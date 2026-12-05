@@ -9,5 +9,6 @@
   {"id": "qalaqobana", "title": "ქალაქობანა", "desc": "სიტყვების თამაში ოთახებით", "dir": "qalaqobana", "glyph": "ქ", "patch": [["location.origin + '/?room='", "location.origin + location.pathname + '?room='"]]},
   {"id": "chadzirobana", "title": "ჩაძირობანა", "desc": "საზღვაო ბრძოლა ბოტთან ან მეგობართან", "dir": "chadzirobana", "glyph": "⚓"},
   {"id": "chess", "title": "ჭადრაკი", "desc": "რეიტინგით, ბოტთან ან მეგობართან", "dir": "chess", "glyph": "♞"},
-  {"id": "draw", "title": "ხატვა", "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎"}
+  {"id": "draw", "title": "ხატვა", "desc": "დახატე ქართული სიტყვა, მეგობრებმა გამოიცნონ", "dir": "draw", "glyph": "✎"},
+  {"id": "robrun", "title": "ყაჩაღობანა", "desc": "ყაჩაღები და პოლიცია ონლაინში, ძარცვა და გათეთრება", "dir": "robrun", "glyph": "$"}
 ]

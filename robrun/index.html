@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ყაჩაღობანა</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#14161a;color:#eee;font:15px system-ui,sans-serif}
+  canvas{display:block}
+  #menu{position:fixed;inset:0;display:flex;background:radial-gradient(circle at 50% 30%,#33293a,#101216);overflow:auto}
+  .box{width:min(520px,92vw);background:#20242bee;border-radius:16px;padding:24px;margin:auto}
+  h1{margin:0 0 6px;font-size:32px;text-align:center;color:#ffd24a}
+  input,button{box-sizing:border-box;padding:11px;border-radius:8px;border:0;font:inherit}
+  input{width:100%;background:#14161a;color:#eee;margin-top:10px}
+  button{cursor:pointer;color:#fff;font-weight:600;background:#3a414d}
+  button:disabled{opacity:.4;cursor:default}
+  .roles{display:flex;gap:10px;margin-top:10px} .roles button{flex:1}
+  #rob{background:#c0562f} #cop{background:#2f6bc0}
+  p{font-size:13px;line-height:1.65;color:#aab;margin:14px 0 0}
+  #shop{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px;background:#000c;padding:10px;border-radius:12px;width:min(620px,90vw)}
+  #shop b{width:100%;text-align:center;color:#ffd24a}
+  #shop button{padding:8px 12px;font-size:13px}
+  #chat{position:fixed;left:170px;bottom:10px;width:280px;display:none;margin:0}
+  #help{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#000a;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="shop"></div>
+<input id="chat" maxlength="80" placeholder="შეტყობინება... (Enter)">
+<div id="help"><div class="box" id="helpbox"></div></div>
+<div id="menu"><div class="box">
+  <h1>ყაჩაღობანა</h1>
+  <input id="name" maxlength="14" placeholder="სახელი">
+  <input id="crew" maxlength="10" placeholder="ბანდის სახელი (არასავალდებულო)">
+  <div class="roles"><button id="rob">ყაჩაღი</button><button id="cop">პოლიციელი</button></div>
+  <div id="guide">
+  <p><b>ყაჩაღი:</b> სამოქალაქოდ დაზვერე <b>Looty Bay</b> (სამოქალაქოს სიკვდილი არაფერს გაკარგვინებს), გამორთე სიგნალიზაციის პანელი, ჩაიცვი ნიღაბი (<b>X</b>), მაღაზიაში/ბანკში პერსონალი დაიჭირე დამიზნებით (<b>მარჯვენა ღილაკი</b>), გამოდი კარიბჭიდან → ნადავლი ჩააბარე <b>ფენსთან</b>, ფული დახლიდან აიღე; ბანკის ანგარიში გახსენი, <b>ლენის მოტელში</b> სეიფი, გათეთრება და Land Plot Title →
+  ჭუჭყიანი ფული გაათეთრე საკუთარ ბაზაზე (უფასოდ), მოტელში ან ლენთან (საკომისიოთი, ლენის ფასი იცვლება). უდაბნოში ძებნა 4-ჯერ სწრაფად ქრება და პოლიცია უძლურია.
+  ბურღით საცავს გახსნი (ბანდის წევრები აჩქარებენ), დეკოდერით სხვის ბაზას გატეხავ.<br>
+  <b>პოლიციელი:</b> გააშეშე შოკერით, დააკავე, <b>ჩხრიკე ჩანთიანები კარიბჭესთან</b>, <b>გააუქმე ბურღი</b> საცავთან, გამოეხმაურე განგაშს (წითელი წერტილი რუკაზე).
+  ლენი ნერვიულობს, როცა პოლიციელი ახლოსაა და არ იბარებს ნაქურდალს.<br>
+  <b>ორივე როლი:</b> პოლიციის განყოფილებასთან (ან სიკვდილის შემდეგ) დააჭირე <b>T</b> და როლს შეიცვლი. ბაზის მფლობელი ბაზაზე ცოცხლდება.<br>
+  იგებს ვინც პირველი მიაგროვებს <b>$30000 სუფთა ფულს</b>, ან 20 წუთის ბოლოს ყველაზე მდიდარი.</p>
+  <p><b>WASD</b> სიარული/ტარება · <b>მაუსი</b> სროლა · <b>მარჯვენა ღილაკი</b> შოკერი (პოლიცია)<br>
+  <b>E</b> (გეჭიროს) მოქმედება · <b>Space</b> ზუსტი დარტყმა / ხელის მუხრუჭი · <b>F</b> მანქანა · <b>T</b> როლის შეცვლა<br>
+  <b>1-4</b> იარაღი · <b>R</b> გადატენვა · <b>H</b> აფთიაქი · <b>Q</b> ჩაბარება / სირენა<br>
+  <b>G</b> ქრთამი / გირაო · <b>Y</b> ქრთამის აღება · <b>U</b> ბაზის გაძლიერება<br>
+  <b>X</b> ნიღაბი · <b>Enter</b> ჩატი · <b>Tab</b> რუკა და დახმარება · <b>M</b> ხმა</p>
+  </div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('c'), g = cv.getContext('2d');
+let ws, map, me = 0, S = null, msgs = [], parts = [], floats = [], beams = [], shake = 0, muted = false, bigMap = false, shopKey = '';
+const keys = {}, mouse = { x: 0, y: 0, fire: false, aim: false };
+const cam = { x: 0, y: 0 };
+const smooth = new Map();
+$('helpbox').innerHTML = $('guide').innerHTML;
+
+try { $('name').value = localStorage.getItem('rr_name') || ''; $('crew').value = localStorage.getItem('rr_crew') || ''; } catch {}
+
+// ---------- ხმები (სინთეზი, ფაილების გარეშე) ----------
+let ac, noiseBuf;
+function initAudio() {
+  try {
+    ac = new AudioContext();
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  } catch { ac = null; }
+}
+function tone(f, dur, vol, type = 'square', to = f, delay = 0) {
+  const t = ac.currentTime + delay, o = ac.createOscillator(), a = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(a).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, freq) {
+  const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), a = ac.createGain();
+  s.buffer = noiseBuf; f.type = 'lowpass'; f.frequency.value = freq;
+  a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(a).connect(ac.destination); s.start(t); s.stop(t + dur);
+}
+function sound(k, v) {
+  if (!ac || muted || v <= 0.02) return;
+  if (k === 'shot') noise(0.12, 0.25 * v, 2500);
+  else if (k === 'bigshot') noise(0.25, 0.4 * v, 1400);
+  else if (k === 'boom') { noise(0.9, 0.6 * v, 500); tone(90, 0.6, 0.3 * v, 'sine', 30); }
+  else if (k === 'crash') noise(0.25, 0.3 * v, 800);
+  else if (k === 'cash') { tone(880, 0.08, 0.1 * v); tone(1320, 0.14, 0.1 * v, 'square', 1320, 0.07); }
+  else if (k === 'buy' || k === 'good') tone(600, 0.15, 0.12 * v, 'triangle', 1100);
+  else if (k === 'bad') tone(220, 0.3, 0.15 * v, 'sawtooth', 110);
+  else if (k === 'alarm') for (let i = 0; i < 4; i++) tone(900, 0.18, 0.08 * v, 'square', 600, i * 0.22);
+  else if (k === 'zap') tone(1500, 0.2, 0.12 * v, 'sawtooth', 200);
+  else if (k === 'cuff' || k === 'reload') tone(300, 0.07, 0.1 * v, 'square', 200);
+  else if (k === 'hit') noise(0.06, 0.15 * v, 900);
+  else if (k === 'event') { tone(523, 0.2, 0.1, 'triangle'); tone(784, 0.3, 0.1, 'triangle', 784, 0.18); }
+}
+
+function burst(x, y, color, n, speed, life = 0.5) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 7, v = speed * (0.3 + Math.random());
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, color, r: 2 + Math.random() * 3 });
+  }
+}
+function effects(list) {
+  const p = S.players.find(p => p.id === me);
+  if (!p) return;
+  for (const f of list) {
+    if (f.k === 'beam') { beams.push({ ...f, life: 0.18 }); continue; }
+    const d = Math.hypot(f.x - p.x, f.y - p.y);
+    const vol = f.k === 'event' ? 1 : f.id === me ? 1 : Math.max(0, 1 - d / 900);
+    sound(f.k, vol);
+    if (f.text) floats.push({ x: f.x, y: f.y - 30, text: f.text, life: 1.4, color: f.k === 'bad' ? '#ff6b6b' : '#8dff9a' });
+    if (f.k === 'hit') burst(f.x, f.y, '#c4302b', 6, 90);
+    if (f.k === 'die') burst(f.x, f.y, '#8e1f1c', 18, 120, 0.9);
+    if (f.k === 'spark' || f.k === 'crash') burst(f.x, f.y, '#ffd98a', 5, 140, 0.25);
+    if (f.k === 'cash') burst(f.x, f.y, '#6fe07f', 8, 80);
+    if (f.k === 'shot' || f.k === 'bigshot') burst(f.x, f.y, '#fff3b0', 3, 60, 0.1);
+    if (f.k === 'boom') { burst(f.x, f.y, '#ff8a2a', 40, 260, 0.8); burst(f.x, f.y, '#555', 25, 90, 1.4); if (d < 700) shake = 14; }
+    if (f.k === 'hit' && f.x === p.x && f.y === p.y) shake = Math.max(shake, 6);
+    if (f.id === me && f.k === 'bigshot') shake = Math.max(shake, 5);
+  }
+}
+
+// ---------- კავშირი და მართვა ----------
+const send = o => ws && ws.readyState === 1 && map && ws.send(JSON.stringify(o));
+let lastRole, retries = 0;
+function join(role) {
+  if (ws) return;
+  lastRole = role;
+  const name = $('name').value.trim(), crew = $('crew').value.trim();
+  try { localStorage.setItem('rr_name', name); localStorage.setItem('rr_crew', crew); } catch {}
+  initAudio();
+  ws = new WebSocket(`ws://${location.host}`);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, role, crew }));
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'init') { retries = 0; map = m; me = m.id; $('menu').style.display = 'none'; document.activeElement.blur(); }
+    else if (m.t === 's') { S = m; effects(m.fx); shopPanel(); }
+    else if (m.t === 'msg') { msgs.push({ text: m.text, c: m.c || '#fff', until: Date.now() + 5500 }); msgs = msgs.slice(-7); }
+  };
+  ws.onclose = () => {
+    ws = null; map = null; S = null;
+    if (retries++ < 4) setTimeout(() => join(lastRole), 1000);   // ავტომატურად თავიდან ვუერთდებით
+    else { alert('სერვერთან კავშირი გაწყდა'); location.reload(); }
+  };
+}
+$('rob').onclick = () => join('robber');
+$('cop').onclick = () => join('cop');
+
+const SHOP_TITLE = { gun: 'იარაღის მაღაზია', garage: 'ავტოსალონი', motel: 'ლენის მოტელი — შავი ბაზარი', bank: 'ცენტრალური ბანკი', lenny: 'ფენსი' };
+function shopPanel() {
+  const shop = S.me.shop, el = $('shop');
+  const key = shop ? JSON.stringify(shop) : '';
+  if (key === shopKey) return;
+  shopKey = key;
+  el.textContent = '';
+  el.style.display = shop ? 'flex' : 'none';
+  if (!shop) return;
+  const title = document.createElement('b'); title.textContent = SHOP_TITLE[shop.where]; el.append(title);
+  for (const it of shop.items) {
+    const b = document.createElement('button');
+    b.textContent = it.name + (it.price ? ` — $${it.price}` : '');
+    b.disabled = it.off;
+    b.onmousedown = e => { e.preventDefault(); send({ t: 'buy', item: it.id }); };
+    el.append(b);
+  }
+}
+
+// e.code — ქართულ კლავიატურაზეც მუშაობს
+const HOLD = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r',
+  KeyE: 'use', Space: 'brake' };
+const PRESS = { KeyF: 'f', KeyR: 'r', KeyQ: 'q', KeyG: 'g', KeyY: 'y', KeyU: 'u', KeyH: 'med', KeyT: 'role', KeyX: 'mask', Space: 'sk' };
+function release() { for (const k in keys) keys[k] = false; mouse.fire = false; mouse.aim = false; }
+addEventListener('keydown', e => {
+  if (!map) return;
+  const chat = $('chat');
+  if (document.activeElement === chat) {
+    if (e.key === 'Enter') { if (chat.value.trim()) send({ t: 'chat', text: chat.value }); }
+    if (e.key === 'Enter' || e.key === 'Escape') { chat.value = ''; chat.style.display = 'none'; chat.blur(); }
+    return;
+  }
+  if (e.key === 'Enter') { release(); chat.style.display = 'block'; chat.focus(); e.preventDefault(); return; }
+  if (e.code === 'Tab') { bigMap = true; $('help').style.display = 'flex'; e.preventDefault(); return; }
+  if (HOLD[e.code]) { keys[HOLD[e.code]] = true; e.preventDefault(); }
+  if (e.repeat) return;
+  if (PRESS[e.code]) send({ t: PRESS[e.code] });
+  if (e.code === 'KeyM') muted = !muted;
+  const n = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+  if (n >= 0 && S && S.me.guns[n]) send({ t: 'weapon', w: S.me.guns[n] });
+});
+addEventListener('keyup', e => {
+  if (HOLD[e.code]) keys[HOLD[e.code]] = false;
+  if (e.code === 'Tab') { bigMap = false; $('help').style.display = 'none'; }
+});
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+cv.addEventListener('mousedown', e => { if (e.button === 0) mouse.fire = true; if (e.button === 2) { mouse.aim = true; send({ t: 'taser' }); } });
+addEventListener('mouseup', e => { if (e.button === 0) mouse.fire = false; if (e.button === 2) mouse.aim = false; });
+addEventListener('wheel', e => {
+  if (!S) return;
+  const p = S.players.find(p => p.id === me), list = S.me.guns;
+  if (p) send({ t: 'weapon', w: list[(list.indexOf(p.weapon) + (e.deltaY > 0 ? 1 : list.length - 1)) % list.length] });
+});
+addEventListener('blur', () => { release(); bigMap = false; $('help').style.display = 'none'; });
+addEventListener('contextmenu', e => e.preventDefault());
+
+setInterval(() => {
+  const p = S && S.players.find(p => p.id === me);
+  if (!p) return;
+  const a = Math.atan2(mouse.y + cam.y - p.y, mouse.x + cam.x - p.x);
+  send({ t: 'in', k: { ...keys, fire: mouse.fire, aim: mouse.aim }, a });
+}, 33);
+
+// ---------- ხატვა ----------
+const ROOF = { house: ['#8a5f48', 'სახლი'], store: ['#775a92', 'მაღაზია'], bank: ['#b0903a', 'ბანკი'], station: ['#33598f', 'პოლიცია'],
+  fence: ['#9aa0aa', ''], gunshop: ['#6b3b3b', 'იარაღი'], garage: ['#46606b', 'ავტოსალონი'], motel: ['#9a6a3a', 'მოტელი'] };
+const GUNNAME = { pistol: 'პისტოლეტი', smg: 'ავტომატი', shotgun: 'თოფი', rifle: 'კარაბინი' };
+const CARCOLOR = { old: '#9aa06a', truck: '#7a6552', sport: '#d83a3a', police: '#e8ecf2' };
+
+function circle(x, y, r, color) { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function rect(x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); }
+function text(t, x, y, color = '#fff', size = 13, align = 'center') {
+  g.font = `600 ${size}px system-ui,sans-serif`; g.textAlign = align;
+  g.lineWidth = 3; g.strokeStyle = '#000b'; g.strokeText(t, x, y);
+  g.fillStyle = color; g.fillText(t, x, y);
+}
+function bar(x, y, w, h, v, color) { rect(x, y, w, h, '#000a'); rect(x, y, w * Math.max(0, Math.min(1, v)), h, color); }
+function diamond(x, y, r, color) {
+  g.fillStyle = color; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.fill();
+}
+
+function ground() {
+  rect(0, 0, map.CITY, map.H, '#6d7358');
+  rect(map.CITY, 0, map.W - map.CITY, map.H, '#c2a46b');
+  for (let i = 0; i < 260; i++) circle(map.CITY + 30 + (i * 397) % (map.W - map.CITY - 60), (i * 761) % map.H, 2 + (i % 4), i % 9 ? '#ad8f58' : '#5f7a45');
+  for (const x of [100, 700, 1300, 1900, 2400]) rect(x - 70, 0, 140, map.H, '#3b3e45');
+  for (const y of [100, 700, 1300, 1900, 2330]) rect(0, y - 70, map.CITY, 140, '#3b3e45');
+  g.strokeStyle = '#d8c46a88'; g.lineWidth = 3; g.setLineDash([26, 22]); g.beginPath();
+  for (const x of [100, 700, 1300, 1900, 2400]) { g.moveTo(x, 0); g.lineTo(x, map.H); }
+  for (const y of [100, 700, 1300, 1900, 2330]) { g.moveTo(0, y); g.lineTo(map.CITY, y); }
+  g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < 14; i++) { const x = 1420 + (i * 137) % 360, y = 820 + (i * 89) % 280; circle(x + 5, y + 7, 22, '#0004'); circle(x, y, 22, '#4f7a3d'); circle(x - 6, y - 6, 10, '#689a50'); }
+  for (const [y, h] of [[950, 100], [1850, 100]]) { g.strokeStyle = '#00000022'; g.strokeRect(2600, y, 900, h); }
+}
+function gateDraw() {
+  rect(map.CITY, 0, map.LAW - map.CITY, map.H, '#00000016');
+  g.strokeStyle = '#ffffff44'; g.lineWidth = 2; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(map.LAW, 0); g.lineTo(map.LAW, map.H); g.stroke(); g.setLineDash([]);
+  for (const gy of map.gates) {
+    rect(map.CITY - 12, gy - 96, 24, 12, '#d6453a'); rect(map.CITY - 12, gy + 84, 24, 12, '#d6453a');
+    text('კარიბჭე', map.CITY - 60, gy - 100, '#ffd0c8', 12);
+  }
+  text('Looty Bay ←', map.CITY - 80, map.gates[1] - 124, '#ffb08a', 18);
+  text('უდაბნო →', map.CITY + 80, map.gates[1] - 124, '#bfe8a6', 18);
+}
+function lennyDraw() {
+  const f = map.fence, L = S.lenny || {};
+  rect(f.x - 38, f.y - 28, 76, 56, '#6b4a2f'); rect(f.x - 44, f.y - 34, 88, 12, '#a9733c'); rect(f.x - 10, f.y + 6, 20, 22, '#2b1d12');
+  circle(f.x, f.y - 6, 9, '#e0b48c');
+  g.strokeStyle = L.nervous ? '#ff6b6b55' : '#ffd24a33'; g.lineWidth = 2; g.beginPath(); g.arc(f.x, f.y, 130, 0, 7); g.stroke();
+  text('ფენსი $', f.x, f.y - 46, '#ffd24a', 15);
+  text(L.nervous ? 'ნერვიულობს! პოლიციელი ახლოსაა' : 'ნადავლის ჩაბარება · ფულს დახლიდან აიღებ', f.x, f.y + 52, L.nervous ? '#ff6b6b' : '#bfe8c6', 11);
+}
+function buildings() {
+  for (const w of map.walls) {
+    if (w.type === 'fence') { rect(w.x, w.y, w.w, w.h, '#9aa0aa'); continue; }
+    rect(w.x + 12, w.y + 14, w.w, w.h, '#0005');
+    rect(w.x, w.y, w.w, w.h, ROOF[w.type][0]);
+    rect(w.x + 10, w.y + 10, w.w - 20, w.h - 20, '#ffffff18');
+    rect(w.x + w.w - 56, w.y + 22, 30, 24, '#0003');
+    rect(w.x + w.w / 2 - 17, w.y + w.h - 12, 34, 12, '#2b1d12');
+    text(ROOF[w.type][1], w.x + w.w / 2, w.y + w.h / 2 + 6, '#fff', w.type === 'house' ? 14 : 22);
+  }
+}
+function drawSpot(s, t) {
+  if (s.type === 'bin') { rect(s.x - 12, s.y - 12, 24, 24, s.cd ? '#555' : '#3f7d4a'); rect(s.x - 14, s.y - 15, 28, 5, '#222'); }
+  else if (s.type === 'atm') { rect(s.x - 15, s.y - 19, 30, 38, '#2d6cdf'); rect(s.x - 10, s.y - 13, 20, 13, '#bfe3ff'); text('ATM', s.x, s.y + 14, '#fff', 11); }
+  else if (s.type === 'crate') { rect(s.x - 18, s.y - 18, 36, 36, '#9c6b2f'); g.strokeStyle = '#4a3113'; g.lineWidth = 3; g.strokeRect(s.x - 18, s.y - 18, 36, 36); text('$', s.x, s.y + 7, '#ffd24a', 20); }
+  else if (s.type === 'panel') {
+    if (s.off) {   // გამორთულია: მუქი პანელი, ეკრანზე ✓, ქვემოთ აღდგენამდე დრო
+      rect(s.x - 9, s.y - 12, 18, 24, '#27402f'); rect(s.x - 5, s.y - 8, 10, 6, '#16231a');
+      text('✓', s.x, s.y + 4, '#9dffb5', 16);
+      text('გამორთულია ' + s.off + 'წ', s.x, s.y + 26, '#9dffb5', 10);
+    } else {
+      rect(s.x - 9, s.y - 12, 18, 24, '#8a2f2f'); rect(s.x - 5, s.y - 8, 10, 6, '#ff8a8a');
+      text('პანელი', s.x, s.y + 26, '#ffb0b0', 10);
+    }
+  }
+  else {
+    const pulse = s.cd ? 0 : Math.sin(t / 250) * 2;
+    circle(s.x, s.y, 13 + pulse, s.cd ? '#5558' : '#f2c14ecc');
+    text('E', s.x, s.y + 5, s.cd ? '#999' : '#3a2a00', 13);
+  }
+  if (s.cd && s.cd < 900) text(s.cd + 'წ', s.x, s.y + 30, '#ddd', 12);
+}
+function drawCar(x, y, a, type, hp, siren, t) {
+  g.save(); g.translate(x, y); g.rotate(a);
+  rect(-24, -9, 52, 26, '#0004');
+  for (const [wx, wy] of [[-19, -18], [11, -18], [-19, 12], [11, 12]]) rect(wx, wy, 11, 6, '#111');
+  const len = type === 'sport' ? 56 : type === 'truck' ? 58 : 52;
+  rect(-len / 2, -15, len, 30, CARCOLOR[type]);
+  rect(-8, -12, 24, 24, type === 'police' ? '#1f3f7a' : '#0005');
+  rect(8, -11, 9, 22, '#a8d8ff');
+  rect(len / 2 - 4, -13, 4, 7, '#fff6b0'); rect(len / 2 - 4, 6, 4, 7, '#fff6b0');
+  rect(-len / 2, -13, 3, 7, '#ff4040'); rect(-len / 2, 6, 3, 7, '#ff4040');
+  if (type === 'police') {
+    const on = siren && Math.floor(t / 160) % 2;
+    rect(-4, -11, 7, 10, siren ? (on ? '#ff2d2d' : '#611') : '#b33');
+    rect(-4, 1, 7, 10, siren ? (on ? '#124' : '#2d7bff') : '#36a');
+  }
+  g.restore();
+  if (siren) circle(x, y, 60, Math.floor(t / 160) % 2 ? '#ff2d2d22' : '#2d7bff22');
+  if (hp < 1) bar(x - 20, y - 30, 40, 4, hp, hp < 0.35 ? '#ff5a4a' : '#ffd24a');
+  if (hp < 0.35 && Math.random() < 0.3) burst(x, y, '#444', 1, 20, 0.9);
+}
+function drawPlayer(o, t, mine) {
+  const color = o.role === 'cop' ? '#3f86f0' : mine.id === o.id ? '#ff8a3c' : mine.crew && o.crew === mine.crew ? '#58c46a' : '#cf4a3a';
+  circle(o.x + 4, o.y + 6, 14, '#0005');
+  g.save(); g.translate(o.x, o.y); g.rotate(o.a);
+  const long = o.weapon === 'rifle' || o.weapon === 'shotgun';
+  rect(4, 3, long ? 28 : o.weapon === 'smg' ? 22 : 17, 5, '#14161a');
+  circle(2, -11, 5, '#e0b48c'); circle(8, 7, 5, '#e0b48c');
+  g.restore();
+  g.globalAlpha = o.safe ? 0.55 : 1;
+  circle(o.x, o.y, 14, color);
+  if (o.armor > 0) { g.strokeStyle = '#dfe6ee'; g.lineWidth = 2.5; g.beginPath(); g.arc(o.x, o.y, 14, 0, 7); g.stroke(); }
+  circle(o.x, o.y, 7, o.role === 'cop' ? '#16305c' : o.mask ? '#181818' : '#e0b48c');   // ძებნილს ნიღაბი აქვს
+  g.globalAlpha = 1;
+  if (o.stun) { g.strokeStyle = '#7fd8ff'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < 9; i++) { const a = i * 0.7 + t / 90, r = 17 + (i % 2) * 8; g.lineTo(o.x + Math.cos(a) * r, o.y + Math.sin(a) * r); } g.stroke(); }
+}
+
+function minimap(x, y, w, mine) {
+  const k = w / map.W;
+  rect(x, y, w, map.H * k, '#000c');
+  rect(x + map.CITY * k, y, w - map.CITY * k, map.H * k, '#6b592f88');
+  for (const b of map.walls) rect(x + b.x * k, y + b.y * k, b.w * k, b.h * k, ROOF[b.type][0]);
+  const dot = (o, r, c) => circle(x + o.x * k, y + o.y * k, r, c);
+  dot(map.fence, 4, '#2eff7b'); dot(map.launderer, 3, '#ffb03c'); dot(map.gunshop, 3, '#ff5a5a'); dot(map.garage, 3, '#7fe0ff');
+  if (S.vault) diamond(x + map.vault.x * k, y + map.vault.y * k, 4, '#ffd24a');
+  for (const q of S.plots) { g.strokeStyle = q.owner === mine.id ? '#2eff7b' : q.owner ? '#ff7a5a' : '#aaa'; g.lineWidth = 1.5; g.strokeRect(x + q.x * k - 4, y + q.y * k - 3, 8, 6); }
+  if (S.event) dot(S.event, 5 + Math.sin(Date.now() / 150) * 2, '#ffd24a');
+  for (const c of S.me.calls || []) dot(c, 4 + Math.sin(Date.now() / 120) * 2, '#ff5a4a');
+  for (const o of S.players) {
+    if (o.dead || o.jail) continue;
+    const friend = mine.role === 'cop' ? o.role === 'cop' : mine.crew && o.crew === mine.crew;
+    const seen = o.id === mine.id || friend || o.stars === 3 || (mine.role === 'cop' && o.wanted);
+    if (seen) dot(o, o.stars === 3 ? 4.5 : 3, o.id === mine.id ? '#fff' : o.role === 'cop' ? '#4a90ff' : friend ? '#58c46a' : '#ff3a3a');
+  }
+}
+function arrow(mine, to, color, label, W, H) {
+  const dx = to.x - mine.x, dy = to.y - mine.y, d = Math.hypot(dx, dy);
+  if (d < 220) return;
+  const a = Math.atan2(dy, dx), x = W / 2 + Math.cos(a) * 130, y = H / 2 + Math.sin(a) * 130;
+  g.save(); g.translate(x, y); g.rotate(a);
+  g.fillStyle = color; g.beginPath(); g.moveTo(14, 0); g.lineTo(-7, -9); g.lineTo(-7, 9); g.fill(); g.restore();
+  text(`${label} ${Math.round(d / 20)}მ`, x, y + 24, color, 12);
+}
+
+let lastT = 0;
+function draw(t) {
+  requestAnimationFrame(draw);
+  const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+  const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  rect(0, 0, W, H, '#14161a');
+  if (!map || !S) return;
+  const raw = S.players.find(p => p.id === me);
+  if (!raw) return;
+
+  // პოზიციების გლუვი მოძრაობა
+  const lerp = o => {
+    let s = smooth.get(o.id);
+    if (!s || Math.hypot(s.x - o.x, s.y - o.y) > 150) smooth.set(o.id, s = { x: o.x, y: o.y });
+    const k = Math.min(1, dt * 22);
+    s.x += (o.x - s.x) * k; s.y += (o.y - s.y) * k;
+    return { ...o, x: s.x, y: s.y };
+  };
+  const players = S.players.map(lerp), cars = S.cars.map(lerp);
+  const p = players.find(p => p.id === me), my = S.me;
+  const myCar = cars.find(c => c.id === p.car);
+
+  const ahead = myCar ? myCar.s * 0.3 : 0;
+  const tx = p.x + (myCar ? Math.cos(myCar.a) * ahead : 0), ty = p.y + (myCar ? Math.sin(myCar.a) * ahead : 0);
+  cam.x = map.W > W ? Math.max(0, Math.min(map.W - W, tx - W / 2)) : (map.W - W) / 2;
+  cam.y = map.H > H ? Math.max(0, Math.min(map.H - H, ty - H / 2)) : (map.H - H) / 2;
+  shake *= Math.pow(0.002, dt);
+
+  g.save();
+  g.translate(-cam.x + (Math.random() - 0.5) * shake, -cam.y + (Math.random() - 0.5) * shake);
+  ground(); gateDraw();
+
+  for (const q of S.plots) {
+    const mine = q.owner === me;
+    rect(q.x - 85, q.y - 65, 170, 130, q.owner ? '#7a6a52' : '#00000018');
+    g.strokeStyle = mine ? '#2eff7b' : q.owner ? '#ff7a5a' : '#fff8'; g.lineWidth = q.owner ? 3 + q.sec * 2 : 2;
+    if (!q.owner) g.setLineDash([10, 8]);
+    g.strokeRect(q.x - 85, q.y - 65, 170, 130); g.setLineDash([]);
+    if (q.owner) {
+      rect(q.x - 45, q.y - 30, 90, 60, '#9a9384'); rect(q.x + 18, q.y + 2, 20, 20, '#333');
+      text(q.name, q.x, q.y - 40, mine ? '#8dff9a' : '#ffc0b0', 14);
+      text(`დაცვა ${q.sec}` + (q.desk ? ` · $${q.desk}` : ''), q.x, q.y + 52, '#fff', 12);
+    } else { const so = S.setts[q.st]; text(so.owner ? 'ქირავდება' : 'უპატრონო დასახლება', q.x, q.y + 5, so.owner ? '#bfe8a6' : '#ff9a8a', 13); }
+  }
+
+  lennyDraw();
+  circle(map.launderer.x, map.launderer.y, 30, '#d88a2acc'); text(`ლენის მოტელი · საკომისიო ${Math.round(((S.lenny || {}).fee || 0.3) * 100)}% · სეიფი · შავი ბაზარი`, map.launderer.x, map.launderer.y + 50);
+  circle(map.gunshop.x, map.gunshop.y, 24, '#c24a4acc'); circle(map.garage.x, map.garage.y, 24, '#3a9ab8cc');
+  circle(map.teller.x, map.teller.y, 20, '#e8c34acc'); text('ბანკის კასა', map.teller.x, map.teller.y + 38, '#ffe9a8', 12);
+  g.strokeStyle = '#7fe08a66'; g.lineWidth = 3; g.setLineDash([16, 12]); g.strokeRect(2500, 0, map.W - 2500, 660); g.setLineDash([]);
+  text('უსაფრთხო ზონა — იარაღი არ მუშაობს', 3000, 40, '#7fe08a', 15);
+  buildings();
+  diamond(map.vault.x, map.vault.y, 17, S.vault ? '#ffd24a' : '#666');
+  text('საცავი', map.vault.x, map.vault.y + 34, '#ffd24a', 12);
+  if (S.drill) { circle(map.vault.x, map.vault.y, 24 + Math.random() * 4, '#ff8a2a66'); text(`ბურღვა ${S.drill}წ`, map.vault.x, map.vault.y - 26, '#ffd24a', 17); }
+  for (const s of S.spots) drawSpot(s, t);
+  for (const b of S.bags) {
+    if (b.kind === 'gold') { rect(b.x - 11, b.y - 6, 22, 12, '#ffd24a'); rect(b.x - 8, b.y - 4, 16, 3, '#fff2b0'); }
+    else if (b.kind === 'cash') { rect(b.x - 10, b.y - 7, 20, 14, '#4fbf63'); text('$', b.x, b.y + 5, '#083', 12); }
+    else { circle(b.x, b.y, 11, '#7a5a34'); text('$', b.x, b.y + 5, '#ffd24a', 13); }
+  }
+
+  for (const c of cars) drawCar(c.x, c.y, c.a, c.type, c.hp, c.siren, t);
+  for (const o of players) {
+    if (o.dead || o.jail) continue;
+    if (!o.car) {
+      if (o.bot && o.driving) {
+        let s = smooth.get(o.id);
+        if (s.px !== undefined && Math.hypot(o.x - s.px, o.y - s.py) > 2) s.ang = Math.atan2(o.y - s.py, o.x - s.px);
+        s.px = o.x; s.py = o.y;
+        drawCar(o.x, o.y, s.ang || 0, 'police', 1, true, t);
+      } else drawPlayer(o, t, p);
+    }
+    const label = (o.crew ? `[${o.crew}] ` : '') + o.name;
+    text(label, o.x, o.y - 32, o.id === me ? '#ffe9a8' : '#fff', 12);
+    if (o.stars) text('★'.repeat(o.stars), o.x, o.y - 46, '#ffe14a', 14);
+    if (o.hp < 100) bar(o.x - 18, o.y - 26, 36, 4, o.hp / 100, '#5fd35f');
+    if (o.prog) bar(o.x - 28, o.y + 24, 56, 7, o.prog, '#fff');
+  }
+  g.lineWidth = 2.5; g.strokeStyle = '#ffeb99'; g.beginPath();
+  for (const b of S.bullets) { g.moveTo(b.x, b.y); g.lineTo(b.x - b.vx * 0.018, b.y - b.vy * 0.018); }
+  g.stroke();
+  beams = beams.filter(b => (b.life -= dt) > 0);
+  for (const b of beams) { g.strokeStyle = '#7fd8ff'; g.lineWidth = 2; g.beginPath(); g.moveTo(b.x, b.y); for (let i = 1; i <= 6; i++) g.lineTo(b.x + (b.x2 - b.x) * i / 6 + (Math.random() - 0.5) * 12, b.y + (b.y2 - b.y) * i / 6 + (Math.random() - 0.5) * 12); g.stroke(); }
+  parts = parts.filter(q => (q.life -= dt) > 0);
+  for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; g.globalAlpha = q.life / q.max; circle(q.x, q.y, q.r, q.color); }
+  g.globalAlpha = 1;
+  floats = floats.filter(f => (f.life -= dt) > 0);
+  for (const f of floats) { f.y -= 35 * dt; text(f.text, f.x, f.y, f.color, 17); }
+  g.restore();
+
+  // ---------- HUD ----------
+  if (p.hp < 35 && !p.dead) { g.strokeStyle = `rgba(220,30,30,${0.35 + Math.sin(t / 200) * 0.15})`; g.lineWidth = 26; g.strokeRect(0, 0, W, H); }
+  const cop = p.role === 'cop';
+  rect(10, 10, 270, cop ? 122 : 208, '#000b');
+  text(`სუფთა: $${p.money} / ${map.GOAL}`, 20, 31, '#7fe08a', 15, 'left');
+  let y = 53;
+  if (!cop) {
+    text(`ჭუჭყიანი: $${my.cash}`, 20, y, '#d9c27a', 14, 'left'); y += 21;
+    text(`ჩანთა: $${my.bag} / ${my.cap}`, 20, y, '#f2c14e', 14, 'left'); y += 8;
+    bar(20, y, 250, 5, my.bag / my.cap, '#f2c14e'); y += 16;
+    text(`სეიფი $${my.stash} · ${p.mask ? 'კრიმინალი ★' + my.notor : 'სამოქალაქო'} · ციხე ${my.jt}წ${my.acct ? '' : ' · ანგარიში არ გაქვს'}`, 20, y, p.mask ? '#ff8a7a' : '#9fd8ff', 11, 'left'); y += 16;
+    if (my.cargo) { text('ტვირთი ხელშია: ნელა დადიხარ, ვერ ისვრი', 20, y, '#ffd24a', 12, 'left'); y += 16; }
+  }
+  bar(20, y, 250, 9, p.hp / 100, '#5fd35f'); y += 12;
+  bar(20, y, 250, 5, p.armor / 100, '#cfd8e3'); y += 22;
+  text(`${GUNNAME[p.weapon]}  ${my.reload ? 'იტენება…' : my.ammo}`, 20, y, '#fff', 15, 'left'); y += 21;
+  text(`H აფთიაქი ${my.med}` + (cop ? ` · შოკერი ${my.taser || 'მზადაა'}` : ` · დეკოდერი ${my.decoder} · ბურღი ${my.drill} · ტიტულები ${my.title}/${my.stitle}`), 20, y, '#bcd', 12, 'left');
+
+  const mm = Math.floor(S.time / 60), ss = String(S.time % 60).padStart(2, '0');
+  text(`${mm}:${ss}`, W / 2, 30, S.time < 60 ? '#ff6b6b' : '#fff', 20);
+  const inCity = p.x < map.CITY, inGate = !inCity && p.x < map.LAW;
+  text(inCity ? 'Looty Bay' : inGate ? 'კარიბჭის მოედანი' : (cop ? 'უდაბნო (უფლებამოსილების გარეშე)' : 'უდაბნო'), W / 2, 50, inCity ? '#ffb08a' : inGate ? '#ffd24a' : '#7fe08a', 13);
+  if (p.stars) text('★'.repeat(p.stars) + '☆'.repeat(3 - p.stars) + `  ${p.wanted}წ`, W / 2, 74, '#ffe14a', 20);
+  if (S.event) text(`ივენთი: ${S.event.left}წ`, W / 2, 96, '#ffd24a', 13);
+
+  players.filter(o => !o.bot).sort((a, b) => b.money - a.money).slice(0, 8)
+    .forEach((o, i) => text(`${o.name}  $${o.money}`, W - 14, 28 + i * 20, o.role === 'cop' ? '#8bbcff' : '#ffb08a', 14, 'right'));
+
+  msgs = msgs.filter(m => m.until > Date.now());
+  const mbase = H - 56 - msgs.length * 19;
+  msgs.forEach((m, i) => text(m.text, 14, mbase + i * 19, m.c, 13, 'left'));
+
+  if (!p.dead && !p.jail) {
+    if (!cop && my.bag > 0) arrow(p, map.fence, '#6fe07f', 'ლენი', W, H);
+    else if (!cop && my.cash > 0) {
+      const base = S.plots.find(q => q.owner === me);
+      arrow(p, base || map.launderer, '#ffb03c', base ? 'ბაზა' : 'გათეთრება', W, H);
+    }
+    if (S.event) arrow(p, S.event, '#ffd24a', 'ივენთი', W, H);
+    if (cop) {
+      const wanted = players.filter(o => o.stars === 3 && !o.dead && !o.jail)[0];
+      if (wanted) arrow(p, wanted, '#ff5a4a', wanted.name, W, H);
+      let best = null;
+      for (const c of my.calls || []) if (!best || Math.hypot(c.x - p.x, c.y - p.y) < Math.hypot(best.x - p.x, best.y - p.y)) best = c;
+      if (best) arrow(p, best, '#ff8a5a', 'განგაში', W, H);
+    }
+  }
+
+  let hint = '';
+  if (my.action) hint = `E — ${my.action}`;
+  else if (myCar) hint = 'F — გადმოსვლა' + (cop && myCar.type === 'police' ? ' · Q — სირენა' : '');
+  else if (cars.some(c => !c.driver && Math.hypot(c.x - p.x, c.y - p.y) < 55)) hint = 'F — ჩაჯდომა';
+  else if (!cop && S.plots.some(q => q.owner === me && Math.hypot(q.x - p.x, q.y - p.y) < 80)) hint = 'U — დაცვის გაძლიერება';
+  else if (!cop && !p.mask && p.x < map.CITY) hint = 'X — ნიღაბი (ძარცვისთვის; სტატუსი ქალაქიდან გასვლამდე გრჩება)';
+  if (!cop && p.wanted && players.some(o => o.role === 'cop' && !o.dead && Math.hypot(o.x - p.x, o.y - p.y) < 220)) hint += (hint ? ' · ' : '') + 'Q — ჩაბარება · G — ქრთამი';
+  if (my.atStation && !hint) hint = `T — გახდი ${cop ? 'ყაჩაღი' : 'პოლიციელი'}` + (my.roleCd ? ` (${my.roleCd}წ)` : '');
+  if (my.offer) hint = `Y — ქრთამის აღება $${my.offer}`;
+  if (hint && !my.shop) text(hint, W / 2, H - 30, '#ffe9a8', 16);
+
+  const c = my.check;
+  if (c) {
+    const bx = W / 2 - 130, by = H / 2 + 70;
+    rect(bx, by, 260, 18, '#000c');
+    rect(bx + c.z * 260, by, c.w * 260, 18, c.used ? '#666' : '#3fcf62');
+    rect(bx + c.pos * 260 - 2, by - 4, 4, 26, '#fff');
+    text('Space — მწვანეზე (აჩქარებს; აცდენა = განგაში)', W / 2, by + 38, '#ddd', 12);
+  }
+
+  const mw = bigMap ? Math.min(W - 40, (H - 40) * map.W / map.H) : Math.min(220, W * 0.28);
+  if (!bigMap) minimap(W - mw - 10, H - mw * map.H / map.W - 10, mw, p);
+  else minimap((W - mw) / 2, (H - mw * map.H / map.W) / 2, mw, p);
+
+  if (p.dead) { text(`მოგკლეს — ${p.dead}წ`, W / 2, H / 2, '#ff6b6b', 36); text(`T — გახდი ${cop ? 'ყაჩაღი' : 'პოლიციელი'} (რესპაუნზე)`, W / 2, H / 2 + 32, '#fff', 15); }
+  if (p.jail) { text(`ციხეში ხარ — ${p.jail}წ`, W / 2, H / 2, '#8bbcff', 36); text('G — გირაო $1000', W / 2, H / 2 + 34, '#fff', 16); }
+  if (S.winner) text(`გამარჯვებული: ${S.winner}`, W / 2, H / 2 - 60, '#ffe14a', 40);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
