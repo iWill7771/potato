@@ -1,7 +1,6 @@
 {
-  "name": "joker",
-  "version": "1.0.0",
+  "name": "hub",
   "private": true,
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node hub.js" },
   "engines": { "node": ">=18" }
 }
