@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cf button{border:0;border-radius:999px;background:var(--gold);color:var(--ink);padding:0 14px;font-weight:700}
 .chb{display:none}
 @media(max-width:600px){.tinfo{padding:4px 8px;gap:2px;white-space:nowrap}.tinfo .row2 span{display:none}.tinfo .tz{font-size:36px}.tinfo .card{--cw:34px}}
-@media(max-width:760px){.side{display:none}.chb{display:inline-block!important}}
+@media(max-width:900px){.side{display:none}.chb{display:inline-block!important}}
 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bar .tn{font-family:var(--serif);font-weight:900;font-size:clamp(15px,2.6vh,22px);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .tn small{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:.7em;margin-left:8px}
@@ -98,9 +98,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .dl{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--gold);color:var(--ink);font-size:.78em;font-family:var(--sans);font-weight:700}
 .pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
 .pill{display:inline-block;min-width:1.9em;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.35);font-size:12px;font-weight:600}
-.pill:empty{display:none}.pill.ok{background:#1f8f58}.pill.bad{background:#8a2335}.pill.bd{background:var(--gold);color:var(--ink)}.pills{min-height:22px}.op.top{min-height:calc(var(--cw)*.55 + 64px)}.slot{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center}
-@media(max-width:600px){.slot{min-height:92px}#bidrow .act{padding:8px 14px;font-size:15px}.msg{height:2.7em}}
-.pill.sc{background:rgba(232,178,58,.25);color:#f3d27a}
+.pill:empty{display:none}.pill.ok{background:#1f8f58}.pill.bad{background:#8a2335}.pill.sc{background:rgba(232,178,58,.25);color:#f3d27a}
 .backs{display:flex;height:calc(var(--cw)*.55)}
 .mini{width:calc(var(--cw)*.38);height:calc(var(--cw)*.55);border-radius:3px;border:1px solid var(--ivory);background:repeating-linear-gradient(45deg,#7a2038 0 3px,#5a1529 3px 6px);flex:none}
 .mini+.mini{margin-left:calc(var(--cw)*-.24)}
@@ -108,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tinfo .tz{font-family:var(--serif);font-weight:900;font-size:clamp(44px,9vh,78px);line-height:1;color:var(--ivory);text-shadow:0 2px 0 rgba(0,0,0,.4)}
 .tinfo .tz.r{color:#ff8da0}
 .tinfo .row2{display:flex;align-items:center;gap:6px}
-.tinfo .card{--cw:clamp(52px,9vh,86px);animation:none}
+.tinfo .card{--cw:clamp(40px,6vh,56px);animation:none}
 .tkbox{position:relative;flex:1;height:100%;min-height:0;--cw:clamp(38px,min(9vw,8vh),74px)}
 .sl{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:2px}
 .sl.p0{transform:translate(-50%,-50%) translate(0,calc(var(--cw)*.72))}
@@ -146,7 +144,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .act.alt{background:rgba(255,255,255,.1);color:var(--ivory);border:1px solid rgba(255,255,255,.25);box-shadow:none}
 .act:disabled{opacity:.3;cursor:default}
 .act.s{font-size:20px;padding:8px 18px}.act.s.r{color:var(--red)}
-.hand{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4 + 8px);padding-top:8px;--cw:clamp(42px,min(10.8vw,9.5vh),84px)}
+.hand{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4);padding-top:8px;--cw:clamp(42px,min(10.8vw,9.5vh),84px)}
 .hand .card+.card{margin-left:calc(var(--cw)*-.42)}
 .hand.n1 .card+.card,.hand.n2 .card+.card,.hand.n3 .card+.card,.hand.n4 .card+.card{margin-left:calc(var(--cw)*-.12)}
 .hand.n5 .card+.card,.hand.n6 .card+.card{margin-left:calc(var(--cw)*-.28)}
@@ -154,7 +152,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hand .card.ok:hover,.hand .card.ok:focus-visible{transform:translateY(-14px);z-index:2;box-shadow:0 0 0 3px var(--gold),0 10px 20px rgba(0,0,0,.5)}
 .hand .card.dim{filter:brightness(.55) saturate(.6)}
 @media(max-width:900px){.ctl{padding-bottom:56px}}
-@media(min-width:761px){.chb{display:none!important}}
 
 /* ---------- ფანჯრები ---------- */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -194,13 +191,13 @@ table.sb{border-collapse:collapse;width:100%;font-size:13px}
         <h2>ახალი მაგიდა</h2>
         <label>მაგიდის სახელი<input id="tname" maxlength="20" autocomplete="off"></label>
         <label>პაროლი (არასავალდებულო)<input id="tpw" maxlength="12" autocomplete="off"></label>
-        <label>თამაშების რაოდენობა (პულკა)
-          <select id="kk"><option value="1">1 პულკა — 8 ხელი</option><option value="2" selected>2 პულკა — 12 ხელი</option><option value="3">3 პულკა — 20 ხელი</option><option value="4">4 პულკა — 24 ხელი (სრული)</option></select></label>
+        <label>თამაშების რაოდენობა (ფულკა)
+          <select id="kk"><option value="1">1 ფულკა — 8 ხელი</option><option value="2" selected>2 ფულკა — 12 ხელი</option><option value="3">3 ფულკა — 20 ხელი</option><option value="4">4 ფულკა — 24 ხელი (სრული)</option></select></label>
         <div class="row"><button class="btn gold" id="mk">შექმნა</button><button class="btn" id="solo">ბოტებთან თამაში</button></div>
       </div>
     </div>
     <div class="panel"><h2>ღია მაგიდები</h2><div id="tl"></div></div>
-    <p class="rules">36 კარტი: ♠6 და ♣6 ამოღებულია, ემატება 2 ჯოკერი · პულკა: 1–8 · ოთხი ხელი 9-ით · 8–1 · ოთხი ხელი 9-ით · დილერს ეკრძალება დაკვეთა, რომლითაც ჯამი ხელების რაოდენობას გაუტოლდება · შესრულებული დაკვეთა: 50 + 50·დაკვეთა (პასი — 50) · ვერშესრულებული: 10 ქულა თითო აღებულ ხელზე, 0 აღებულზე −50 · პულკაში ყველა დაკვეთის შესრულებისას ემატება საუკეთესო ხელის ქულა.</p>
+    <p class="rules">36 კარტი: ♠6 და ♣6 ამოღებულია, ემატება 2 ჯოკერი · ფულკა: 1–8 · ოთხი ხელი 9-ით · 8–1 · ოთხი ხელი 9-ით · დილერს ეკრძალება დაკვეთა, რომლითაც ჯამი ხელების რაოდენობას გაუტოლდება · შესრულებული დაკვეთა: 50 + 50·დაკვეთა (პასი — 50) · ვერშესრულებული: 10 ქულა თითო აღებულ ხელზე, 0 აღებულზე −50 · ფულკაში ყველა დაკვეთის შესრულებისას ემატება საუკეთესო ხელის ქულა.</p>
   </div>
 </section>
 
@@ -226,9 +223,9 @@ table.sb{border-collapse:collapse;width:100%;font-size:13px}
   <div class="ctl">
     <div class="msg" id="msg"></div>
     <div class="tm" id="tm"><i id="tmb"></i></div>
-    <div class="slot"><div id="res" hidden></div>
+    <div id="res" hidden></div>
     <div class="brow" id="trumprow" hidden></div>
-    <div class="brow" id="bidrow" hidden></div></div>
+    <div class="brow" id="bidrow" hidden></div>
     <div class="hand" id="hand"></div>
   </div>
   </div>
@@ -289,7 +286,7 @@ function renderTables() {
   const box = $('#tl'); box.textContent = '';
   if (!tables.length) { box.append(mk('p', 'empty', 'ღია მაგიდები ჯერ არ არის. შექმენი შენი და მეგობრებს დაუძახე.')); return; }
   for (const t of tables) {
-    const r = mk('div', 'tr'), b = mk('b', '', (t.lock ? '🔒 ' : '') + t.name), n = mk('span', '', t.n + '/' + t.max + ' · ' + t.k + ' პულკა'), j = mk('button', 'btn gold', 'შესვლა');
+    const r = mk('div', 'tr'), b = mk('b', '', (t.lock ? '🔒 ' : '') + t.name), n = mk('span', '', t.n + '/' + t.max + ' · ' + t.k + ' ფულკა'), j = mk('button', 'btn gold', 'შესვლა');
     j.onclick = () => { const pw = t.lock ? prompt('პაროლი') : ''; if (t.lock && pw === null) return; api({ t: 'join', tid: t.id, pw }); };
     r.append(b, n, j); box.append(r);
   }
@@ -302,7 +299,7 @@ $('#wgo').onclick = () => api({ t: 'go' });
 $('#again').onclick = () => { $('#fin').hidden = true; api({ t: 'again' }); };
 
 function renderWait(S) {
-  $('#wn').textContent = S.name; $('#wsub').textContent = S.k + ' პულკა' + (S.lock ? ' · პაროლით' : '');
+  $('#wn').textContent = S.name; $('#wsub').textContent = S.k + ' ფულკა' + (S.lock ? ' · პაროლით' : '');
   const box = $('#wl'); box.textContent = '';
   S.names.forEach((n, i) => { const e = mk('div', 'ws' + (n ? '' : ' empty2')); e.append(mk('small', '', i === 0 ? 'მასპინძელი' : 'ადგილი ' + (i + 1)), mk('b', '', n ? n + (i === S.seat ? ' (შენ)' : '') : 'ცარიელია')); box.append(e); });
   $('#wgo').hidden = !S.host;
@@ -325,20 +322,15 @@ let hk = '', tkKey = '', tkn = 0, seatsKey = '';
 function render() {
   const S = st, me = S.seat, g = S;
   $('#tn').textContent = S.name;
-  $('#hinfo').textContent = 'ხელი ' + (S.i + 1) + '/' + S.hn + ' · ' + S.n + ' კარტი · პულკა ' + (S.p + 1) + '/' + S.k;
+  $('#hinfo').textContent = 'ხელი ' + (S.i + 1) + '/' + S.hn + ' · ' + S.n + ' კარტი · ფულკა ' + (S.p + 1) + '/' + S.k;
   const myTurn = S.phase === 'play' && S.turn === me;
-  // კოზირი: პირდაპირ ბანქოს ქვეშ ამოდებული კარტი (9 კარტიან ხელზე — არჩეული კოზირის ფირფიტა)
+  // კოზირი
   const ti = $('#tinfo'); ti.textContent = '';
   ti.append(mk('span', '', 'კოზირი'));
-  let tc;
-  if (S.tcard >= 0) tc = mkCard(S.tcard);
-  else {
-    tc = mk('div', 'card' + (S.trump >= 0 && redS(S.trump) ? ' r' : ''));
-    if (S.ph === 'trump') { tc.className = 'card b'; }
-    else tc.append(mk('div', 'c', S.trump < 0 ? '—' : ST[S.trump]));
-  }
-  tc.classList.remove('nw'); ti.append(tc);
-  if (S.ls >= 0 && S.trick.length) ti.append(mk('span', '', 'მასტი: ' + ST[S.ls]));
+  if (S.ph === 'trump') ti.append(mk('span', 'tz', '?'));
+  else { const z = mk('span', 'tz' + (S.trump >= 0 && redS(S.trump) ? ' r' : ''), S.trump < 0 ? 'უკოზირო' : ST[S.trump]); if (S.trump < 0) z.style.fontSize = 'clamp(18px,3vh,26px)'; ti.append(z); }
+  if (S.tcard >= 0) { const r2 = mk('div', 'row2'); r2.append(mkCard(S.tcard), mk('span', '', isJ(S.tcard) ? 'ჯოკერი' : 'ბანქოს ბოლო')); ti.append(r2); }
+  if (S.ls >= 0 && S.trick.length) ti.append(mk('span', '', 'ხელის მასტი: ' + ST[S.ls]));
   // ადგილები
   const bidsDone = S.bids.every((b) => b >= 0);
   for (let o = 0; o < 4; o++) {
@@ -351,12 +343,12 @@ function render() {
     const nm = mk('div', 'nm'); nm.append(mk('span', '', S.names[i] + (i === me ? ' (შენ)' : S.bots[i] ? ' 🤖' : '')));
     if (S.dealer === i) nm.append(mk('span', 'dl', 'D'));
     const pills = mk('div', 'pills');
-    if (S.bids[i] >= 0) pills.append(mk('span', 'pill bd', 'დაკვეთა ' + S.bids[i]));
-    if (bidsDone && S.ph !== 'bid') { const tp = mk('span', 'pill', 'აიღო ' + S.took[i]); if (S.took[i] === S.bids[i]) tp.classList.add('ok'); else if (S.took[i] > S.bids[i]) tp.classList.add('bad'); pills.append(tp); }
-    pills.append(mk('span', 'pill sc', S.tot[i] + ' ქ.'));
+    const bp = mk('span', 'pill', S.bids[i] < 0 ? '' : bidsDone ? S.took[i] + ' / ' + S.bids[i] : 'დაკვეთა ' + S.bids[i]);
+    if (bidsDone && S.ph !== 'bid') { if (S.took[i] === S.bids[i]) bp.classList.add('ok'); else if (S.took[i] > S.bids[i]) bp.classList.add('bad'); }
+    pills.append(bp, mk('span', 'pill sc', S.tot[i] + ' ქ.'));
     if (S.off[i]) pills.append(mk('span', 'pill bad', 'გაწყდა'));
     el.append(nm, pills);
-    if (o) { const b = mk('div', 'backs'); for (let k = 0; k < S.cnt[i]; k++) b.append(mk('div', 'mini')); el.append(b); }
+    if (o && S.cnt[i]) { const b = mk('div', 'backs'); for (let k = 0; k < S.cnt[i]; k++) b.append(mk('div', 'mini')); el.append(b); }
   }
   renderTrick(S);
   renderHand(S);
@@ -428,7 +420,7 @@ function results(S) {
   S.names.forEach((n, i) => { const d = mk('div'); d.append(mk('b', '', n), mk('span', '', S.last.bids[i] + ' → ' + S.last.took[i] + ' · '), mk('b', '', (S.last.pts[i] > 0 ? '+' : '') + S.last.pts[i])); d.lastChild.style.display = 'inline'; d.lastChild.style.color = S.last.pts[i] > 0 ? '#7fe3a8' : '#ff8da0'; box.append(d); });
 }
 
-// ---------- გვერდითი ცხრილი (როგორც ჯოკერის ფურცელზე): ჩაკეცილი — მხოლოდ მიმდინარე პულკა, მაუსზე — სრული
+// ---------- გვერდითი ცხრილი (როგორც ჯოკერის ფურცელზე): ჩაკეცილი — მხოლოდ მიმდინარე ფულკა, მაუსზე — სრული
 function renderSheet(S) {
   const box = $('#sheet'), key = JSON.stringify([S.hist, S.i, S.phase, S.bids, S.took, S.names, S.seat, S.tot, S.p]);
   if (box.dataset.k === key) return; box.dataset.k = key;
@@ -437,7 +429,7 @@ function renderSheet(S) {
   const rows = S.hist.filter((x) => x.n), bon = S.hist.filter((x) => x.bonus);
   for (let p = 0; p < S.k; p++) {
     const oc = (c) => c + (p === S.p ? '' : ' old'), sum = [0, 0, 0, 0];
-    const hd = mk('tr', oc('ph')), td0 = mk('td', '', 'პულკა ' + (p + 1)); td0.colSpan = 5; hd.append(td0); t.append(hd);
+    const hd = mk('tr', oc('ph')), td0 = mk('td', '', 'ფულკა ' + (p + 1)); td0.colSpan = 5; hd.append(td0); t.append(hd);
     S.plan.forEach((pl, j) => {
       if (pl.p !== p) return;
       const tr = mk('tr', oc(j === S.i && S.phase === 'play' ? 'cur' : '')), r = j < rows.length ? rows[j] : null;
@@ -459,7 +451,7 @@ function renderSheet(S) {
 }
 // ---------- ჩატი
 function renderChat(S) {
-  
+  $('#chatw').hidden = !!S.solo; $('#chb').style.display = S.solo ? 'none' : '';
   const key = S.chat.length + '|' + (S.chat.length ? S.chat[S.chat.length - 1].x : '');
   if (renderChat.k === key) return; renderChat.k = key;
   for (const box of [$('#cl'), $('#cl2')]) {
@@ -494,7 +486,7 @@ function scoreboard(S) {
   let lastP = -1;
   const num = (v) => { const s = mk('span', v < 0 ? 'neg' : 'pos', (v > 0 ? '+' : '') + v); return s; };
   for (const x of S.hist) {
-    if (x.p !== lastP) { lastP = x.p; const r = mk('tr', 'ph'), td = mk('td', '', 'პულკა ' + (x.p + 1)); td.colSpan = 5; r.append(td); t.append(r); }
+    if (x.p !== lastP) { lastP = x.p; const r = mk('tr', 'ph'), td = mk('td', '', 'ფულკა ' + (x.p + 1)); td.colSpan = 5; r.append(td); t.append(r); }
     const r = mk('tr', x.bonus ? 'bn' : '');
     if (x.bonus) { r.append(mk('td', '', 'პრემია')); x.bonus.forEach((v) => r.append(mk('td', '', v ? '+' + v : '—'))); }
     else { r.append(mk('td', '', x.n + (x.trump < 0 ? ' · უკ.' : ' · ' + ST[x.trump]))); x.pts.forEach((v, i) => { const td = mk('td'); td.append(num(v), mk('small', '', x.bids[i] + ' → ' + x.took[i])); r.append(td); }); }
