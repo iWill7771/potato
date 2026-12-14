@@ -73,6 +73,7 @@ games.forEach((g, i) => {
   g.base = '/' + g.id;
   g.port = BASE_INNER + i;
   g.hasServer = fs.existsSync(path.join(g.dir, 'server.js'));
+  g.entry = g.entry || 'index.html'; // საწყისი ფაილი, თუ server.js არ აქვს
   g.ready = false;
   g.fails = 0;
 });
@@ -100,7 +101,7 @@ function start(g) {
 }
 function probe() {
   for (const g of games) {
-    if (!g.hasServer) { g.ready = fs.existsSync(path.join(g.dir, 'index.html')); continue; }
+    if (!g.hasServer) { g.ready = fs.existsSync(path.join(g.dir, g.entry)); continue; }
     const s = net.connect(g.port, '127.0.0.1');
     s.on('connect', () => { g.ready = true; s.destroy(); });
     s.on('error', () => { g.ready = false; });
@@ -155,7 +156,7 @@ function proxy(req, res, g, rest) {
 function serveStatic(req, res, g, rest) {
   let rel;
   try { rel = decodeURIComponent(rest.split('?')[0]); } catch (e) { res.writeHead(400); return res.end(); }
-  const f = path.join(g.dir, rel === '/' ? 'index.html' : rel);
+  const f = path.join(g.dir, rel === '/' ? g.entry : rel);
   const ct = MIME[path.extname(f).toLowerCase()];
   if (!ct || !f.startsWith(g.dir + path.sep)) { res.writeHead(404); return res.end(); }
   fs.readFile(f, (e, buf) => {
