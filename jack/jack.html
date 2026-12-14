@@ -1,0 +1,2926 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>გრდემლი და ნისლი</title>
+<meta name="description" content="ქართულენოვანი ბრაუზერის თამაში: მჭედელი მოგორავს ეტლი-სამჭედლოთი, ჭედავს იარაღს და ქარავანი ნისლის არსებებს ებრძვის.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@500;600;700;800&family=Noto+Serif+Georgian:wght@700;800&display=swap">
+<style>
+/* დიზაინის ტოკენები და მუქი ფოლკლორული სამჭედლოს ჩარჩო */
+:root {
+  --bg: #090706;
+  --wood-dark: #160f0b;
+  --wood: #261912;
+  --wood-hi: #3b271c;
+  --bronze: #c9944a;
+  --bronze-hi: #f2c372;
+  --gold: #f6c453;
+  --ember: #ff7a2e;
+  --mist-glow: #92c5d8;
+  --fg: #fbf3e6;
+  --mute: #c8b29b;
+  --ok: #7ee06a;
+  --danger: #f05d50;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -8%, rgba(255, 132, 46, 0.22), transparent 58%),
+    radial-gradient(ellipse 55% 45% at 15% 95%, rgba(112, 165, 185, 0.11), transparent 55%),
+    radial-gradient(ellipse 65% 45% at 88% 92%, rgba(126, 62, 138, 0.14), transparent 55%),
+    linear-gradient(180deg, #150e0a 0%, #0b0806 55%, #070504 100%);
+  color: var(--fg);
+  font: 600 14px/1.4 "Noto Sans Georgian", "DejaVu Sans", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#cabinet {
+  position: relative;
+  width: 100%;
+  max-width: min(1120px, calc((100vh - 16px) * 16 / 9.6));
+  background:
+    linear-gradient(160deg, rgba(255, 214, 145, 0.08) 0%, transparent 28%),
+    linear-gradient(165deg, #322117 0%, #1c130e 45%, #110b08 100%);
+  border: 2px solid #785437;
+  border-radius: 20px;
+  padding: 11px;
+  box-shadow:
+    0 32px 88px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(246, 196, 83, 0.14),
+    0 0 42px rgba(255, 122, 46, 0.08),
+    inset 0 1px 0 rgba(255, 232, 188, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+}
+
+/* კუთხის სპილენძის მოქლონები კარადის ჩარჩოზე */
+#cabinet::before, #cabinet::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe09e, #a36f32 70%, #3b230d);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), inset 0 0 1px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+#cabinet::before { top: 6px; left: 6px; }
+#cabinet::after { top: 6px; right: 6px; }
+
+#stage-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 13px;
+  overflow: hidden;
+  border: 2px solid #483223;
+  background: #0d0907;
+  box-shadow:
+    inset 0 0 48px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 212, 150, 0.12),
+    0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 10px 6px 4px;
+  min-height: 52px;
+}
+
+.hint-pill {
+  color: #f4e7d4;
+  font-size: 13px;
+  font-weight: 500;
+  background:
+    linear-gradient(180deg, rgba(52, 36, 25, 0.88), rgba(22, 15, 11, 0.94));
+  border: 1px solid rgba(224, 174, 108, 0.22);
+  padding: 6px 15px;
+  border-radius: 999px;
+  text-align: center;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 232, 192, 0.1);
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--fg);
+  background: linear-gradient(180deg, #4b3426 0%, #2d1e15 55%, #21150e 100%);
+  border: 1px solid #76563c;
+  border-top-color: #967252;
+  border-radius: 11px;
+  padding: 8px 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow:
+    0 3px 11px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 235, 200, 0.16);
+  transition: transform 0.1s ease, border-color 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+button:hover:not(:disabled) {
+  border-color: var(--gold);
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(246, 196, 83, 0.28);
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.primary {
+  background: linear-gradient(180deg, #ffa852 0%, #e5621e 52%, #c34712 100%);
+  border-color: #ffd6a3;
+  border-bottom-color: #7d2c07;
+  color: #1c0b02;
+  text-shadow: 0 1px 0 rgba(255, 244, 216, 0.6);
+  box-shadow:
+    0 4px 20px rgba(244, 124, 50, 0.48),
+    inset 0 1px 0 rgba(255, 252, 235, 0.65);
+}
+button.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 24px rgba(244, 124, 50, 0.6), inset 0 1px 0 rgba(255, 252, 235, 0.75);
+}
+button.on {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #684226 0%, #3d2515 100%);
+  box-shadow: 0 0 0 1px var(--gold), 0 4px 16px rgba(246, 196, 83, 0.35);
+}
+button.cooling { opacity: 0.5; }
+button em { font-style: normal; margin-left: 5px; color: var(--gold); }
+button.big {
+  padding: 11px 30px;
+  font-size: 15px;
+  touch-action: none;
+}
+kbd {
+  font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 5px;
+  opacity: 0.92;
+}
+
+.rotate {
+  display: none;
+  color: var(--mute);
+  font-size: 12.5px;
+  margin: 6px 0 0;
+  text-align: center;
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .rotate { display: block; }
+}
+
+/* კომპაქტური და მობილური განლაგება */
+body.compact { padding: 0; min-height: 0; height: 100dvh; overflow: hidden; }
+body.compact #cabinet {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  max-width: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+}
+body.compact #cabinet::before, body.compact #cabinet::after { display: none; }
+body.compact.rotated #cabinet {
+  right: auto; bottom: auto;
+  left: calc(100vw - env(safe-area-inset-right, 0px));
+  width: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  transform-origin: 0 0;
+  transform: rotate(90deg);
+}
+body.compact #stage-wrap { flex: none; border-width: 0; border-radius: 8px; }
+body.compact #controls {
+  flex: none; width: 92px; max-height: 100%; min-height: 0;
+  overflow-y: auto; flex-direction: column; flex-wrap: nowrap;
+  justify-content: safe center; gap: 6px; padding: 0;
+}
+body.compact #controls button { width: 100%; flex: none; padding: 8px 4px; font-size: 12px; line-height: 1.25; }
+body.compact #controls button.big { padding: 22px 4px; font-size: 14px; }
+body.compact .hint-pill { font-size: 10.5px; line-height: 1.35; border-radius: 8px; padding: 6px; }
+body.compact kbd { display: none; }
+</style>
+</head>
+<body>
+<div id="cabinet">
+  <div id="stage-wrap">
+    <canvas id="cv" width="960" height="540"></canvas>
+  </div>
+  <div id="controls"></div>
+</div>
+
+<script>
+'use strict';
+/* ===== მონაცემები და ბალანსი ===== */
+const W = 960, H = 540;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const TYPES = {
+  axe: { name: 'ცული', icon: '🪓', dmg: 18, int: 1.2, range: 140, dur: 46, note: 'მძიმე დარტყმა' },
+  shield: { name: 'ფარი', icon: '🛡', dmg: 8, int: 1.1, range: 130, dur: 80, note: 'ძალიან გამძლე' },
+  sword: { name: 'ხმალი', icon: '🗡', dmg: 14, int: 0.9, range: 140, dur: 50, note: 'სწრაფი, დაბალანსებული' },
+  spear: { name: 'შუბი', icon: '🔱', dmg: 14, int: 1.05, range: 230, dur: 44, note: 'გრძელი, სწვდება მფრინავებს' },
+  mace:  { name: 'გურზი', icon: '🔨', dmg: 21, int: 1.4, range: 135, dur: 40, note: 'ამტვრევს ჯავშანს' },
+  bow:   { name: 'მშვილდი', icon: '🏹', dmg: 11, int: 1.1, range: 760, dur: 40, note: 'შორი, საუკეთესო მფრინავებზე' }
+};
+const METALS = {
+  copper: { name: 'სპილენძი', gen: 'სპილენძის', p: 1.0, d: 1.0, lo: 42, hi: 68, price: 0, col: '#d47c48' },
+  bronze: { name: 'ბრინჯაო', gen: 'ბრინჯაოს', p: 1.35, d: 1.2, lo: 49, hi: 71, price: 25, col: '#d4a644' },
+  iron:   { name: 'რკინა', gen: 'რკინის', p: 1.75, d: 1.45, lo: 57, hi: 77, price: 50, col: '#95a1b0' },
+  steel:  { name: 'ფოლადი', gen: 'ფოლადის', p: 2.25, d: 1.75, lo: 63, hi: 81, price: 85, col: '#cbe0f2' },
+  sky:    { name: 'ცისრკინა', gen: 'ცისრკინის', p: 2.9, d: 2.2, lo: 71, hi: 87, price: 150, col: '#9684ff' }
+};
+const GEMS = {
+  ruby:  { name: 'ლალი', el: 'fire', col: '#ff5242', price: 35, note: 'ცეცხლი: ძლიერია ყინულზე' },
+  saph:  { name: 'საფირონი', el: 'ice', col: '#45aaff', price: 35, note: 'ყინვა: ძლიერია ცეცხლზე' },
+  amber: { name: 'ქარვა', el: 'light', col: '#ffc936', price: 30, note: 'სინათლე: ძლიერია ნისლზე' }
+};
+const FIGHTERS = {
+  beka:  { name: 'ბექა', talent: 'sword', from: 1, tunic: '#b5463c', hat: '#2c2520' },
+  eleni: { name: 'ელენე', talent: 'bow', from: 1, tunic: '#3b825d', hat: '#336146' },
+  gio:   { name: 'გიო', talent: 'mace', from: 3, tunic: '#4364a8', hat: '#9aa5b4' },
+  maia:  { name: 'მაია', talent: 'spear', from: 5, tunic: '#944a8e', hat: '#c98842' },
+  r1: { name: 'ახალწვეული', talent: 'axe', from: 99, tunic: '#8a6a3a', hat: '#5a4a30' },
+  r2: { name: 'მოხალისე', talent: 'shield', from: 99, tunic: '#3f7f8c', hat: '#2d4f57' },
+  r3: { name: 'მეკომლე', talent: 'spear', from: 99, tunic: '#a0642f', hat: '#6b4a2a' },
+  r4: { name: 'მეომარი', talent: 'sword', from: 99, tunic: '#6a5a9c', hat: '#3a3256' }
+};
+const TALENT_BONUS = 1.2;
+
+const ENEMIES = {
+  wisp:  { name: 'ნისლუკა', hp: 34, dmg: 6, int: 1.2, spd: 40, r: 20, col: '#9fb0bd', tags: ['mist'], gold: 3, tip: 'სუსტია სინათლეზე (ქარვა)' },
+  thorn: { name: 'ეკალა', hp: 26, dmg: 5, int: 0.8, spd: 78, r: 18, col: '#7c8f3a', tags: [], gold: 3, tip: 'სწრაფია' },
+  moth:  { name: 'ღრუბელა', hp: 24, dmg: 5, int: 1.1, spd: 58, r: 18, col: '#c99ad6', tags: ['fly'], gold: 4, tip: 'დაფრინავს: მშვილდი ან შუბი' },
+  crag:  { name: 'ლოდზურგა', hp: 95, dmg: 11, int: 1.7, spd: 25, r: 30, col: '#8b7b68', tags: ['armor'], gold: 8, tip: 'ჯავშნიანია: გურზი' },
+  frost: { name: 'ყინულკბილა', hp: 56, dmg: 8, int: 1.3, spd: 36, r: 24, col: '#8fd6ea', tags: ['frost'], gold: 6, tip: 'სუსტია ცეცხლზე (ლალი)' },
+  ember: { name: 'ნაკვერჩხალა', hp: 50, dmg: 9, int: 1.1, spd: 46, r: 22, col: '#f07b32', tags: ['flame'], gold: 6, tip: 'სუსტია ყინვაზე (საფირონი)' },
+  boss1: { name: 'ლოდის პაპა', hp: 430, dmg: 17, int: 1.9, spd: 17, r: 62, col: '#77685a', tags: ['armor', 'boss'], gold: 60, tip: 'ბოსი. ჯავშნიანია' },
+  boss2: { name: 'რქაყინულა', hp: 480, dmg: 16, int: 1.6, spd: 22, r: 60, col: '#67b9da', tags: ['frost', 'boss'], gold: 90, tip: 'ბოსი. სუსტია ცეცხლზე' },
+  boss3: { name: 'ნისლის გული', hp: 520, dmg: 14, int: 1.7, spd: 15, r: 70, col: '#6d5f8c', tags: ['mist', 'boss'], gold: 150, tip: 'ბოსი. ნისლუკებს აჩენს, სუსტია სინათლეზე' }
+};
+
+const REGIONS = [
+  { name: 'ხეობა', sky: ['#152d3e', '#6da79a'], far: '#284a42', near: '#1c342d', ground: '#475c2e', sun: '#ffe69c', fog: 'rgba(186, 232, 218, 0.17)', accent: '#80d4b0' },
+  { name: 'უღელტეხილი', sky: ['#17243d', '#86a7ca'], far: '#415678', near: '#29364d', ground: '#738598', sun: '#eef8ff', fog: 'rgba(212, 234, 255, 0.19)', accent: '#a8ccf0' },
+  { name: 'მწვერვალი', sky: ['#170d24', '#8b465e'], far: '#392244', near: '#24142c', ground: '#45303c', sun: '#ffb082', fog: 'rgba(226, 158, 184, 0.16)', accent: '#e08ca2' }
+];
+
+const DAYS = [
+  [['wisp', 3], ['wisp', 4]],
+  [['wisp', 4, 'thorn', 2], ['thorn', 3, 'wisp', 3]],
+  [['wisp', 4, 'moth', 2], ['thorn', 4, 'moth', 3], ['wisp', 5, 'thorn', 3]],
+  [['thorn', 4, 'wisp', 4], ['crag', 1, 'moth', 3], ['boss1', 1]],
+  [['frost', 3, 'thorn', 3], ['moth', 4, 'frost', 2], ['crag', 2, 'wisp', 4]],
+  [['frost', 4, 'moth', 3], ['crag', 2, 'thorn', 5], ['frost', 4, 'wisp', 5]],
+  [['ember', 3, 'frost', 3], ['moth', 7], ['crag', 3, 'ember', 3]],
+  [['frost', 4, 'moth', 4], ['ember', 4, 'crag', 2], ['boss2', 1, 'frost', 2]],
+  [['ember', 5, 'thorn', 4], ['crag', 3, 'moth', 5], ['frost', 5, 'ember', 3]],
+  [['wisp', 6, 'moth', 4], ['ember', 4, 'crag', 2], ['frost', 5, 'thorn', 5]],
+  [['crag', 3, 'ember', 4], ['moth', 8, 'frost', 4], ['ember', 4, 'frost', 4, 'crag', 2]],
+  [['frost', 4, 'ember', 4], ['crag', 3, 'moth', 6], ['boss3', 1, 'moth', 3]]
+];
+const FINAL_DAY = DAYS.length;
+
+function dayWaves(day) {
+  let src = DAYS[day - 1];
+  if (!src) {
+    const pool = ['wisp', 'thorn', 'moth', 'crag', 'frost', 'ember'];
+    let seed = day * 7919;
+    const next = n => (seed = (seed * 48271) % 2147483647) % n;
+    src = [0, 1, 2].map(() => [pool[next(6)], 3 + next(4), pool[next(6)], 3 + next(4)]);
+    if (day % 4 === 0) src.push([['boss1', 'boss2', 'boss3'][next(3)], 1]);
+  }
+  return src.map(w => {
+    const list = [];
+    for (let i = 0; i < w.length; i += 2) for (let k = 0; k < w[i + 1]; k++) list.push(w[i]);
+    return list;
+  });
+}
+const regionOf = day => REGIONS[Math.floor((day - 1) / 4) % 3];
+const hpScale = day => 1 + 0.26 * (Math.min(day, FINAL_DAY) - 1) + Math.max(0, day - FINAL_DAY) * 0.12;
+const dmgScale = day => 1 + 0.2 * (Math.min(day, FINAL_DAY) - 1) + Math.max(0, day - FINAL_DAY) * 0.08;
+const LEVELS = { easy: { name: 'მარტივი', hp: 0.75, dmg: 0.65 }, normal: { name: 'ნორმალური', hp: 1, dmg: 1 }, hard: { name: 'რთული', hp: 1.3, dmg: 1.25 } };
+
+function makeWeapon(type, metal, gem, scores) {
+  const avg = keys => keys.reduce((s, k) => s + (scores[k] ?? 0.5), 0) / keys.length;
+  const qp = scores.hammer * 0.55 + scores.pour * 0.45;
+  const qd = avg(['smelt', 'assemble']);
+  const t = TYPES[type], m = METALS[metal];
+  const power = Math.round(t.dmg * m.p * (0.55 + 0.75 * qp) * 10) / 10;
+  const durMax = Math.round(t.dur * m.d * (0.5 + 0.8 * qd));
+  const quality = Math.round((qp * 0.55 + qd * 0.45) * 100);
+  return { type, metal, gem: gem || null, power, durMax, dur: durMax, quality };
+}
+const grade = q => q >= 92 ? 'ლეგენდარული' : q >= 80 ? 'შესანიშნავი' : q >= 65 ? 'კარგი' : q >= 45 ? 'საშუალო' : 'ხელმოცარული';
+
+function damageMods(type, gem, enemy) {
+  const tags = enemy.tags;
+  let m = 1;
+  if (tags.includes('fly')) m *= { axe: 0.3, shield: 0.2, sword: 0.3, mace: 0.2, spear: 0.9, bow: 1.4 }[type];
+  if (tags.includes('armor')) m *= { axe: 1.2, shield: 1, sword: 0.75, mace: 1.6, spear: 0.75, bow: 0.55 }[type];
+  const el = gem ? GEMS[gem].el : null;
+  if (el === 'fire') m *= tags.includes('frost') ? 1.7 : tags.includes('flame') ? 0.5 : 1.1;
+  if (el === 'ice') m *= tags.includes('flame') ? 1.7 : tags.includes('frost') ? 0.5 : 1.1;
+  if (el === 'light') m *= tags.includes('mist') ? 1.7 : 1.1;
+  return m;
+}
+
+/* ===== ბრძოლის ლოგიკა ===== */
+const GROUND = 442;
+class Battle {
+  constructor(day, party, up, level = 'normal') {
+    this.day = day;
+    this.level = LEVELS[level];
+    this.up = up;
+    this.waves = dayWaves(day);
+    this.wave = 0;
+    this.waveTimer = 1.2;
+    this.enemies = [];
+    this.loot = [];
+    this.events = [];
+    this.time = 0;
+    this.result = null;
+    this.gained = { coins: 0, ore: {}, gems: {} };
+    this.cd = { slag: 0, mend: 0, balm: 0 };
+    this.broke = 0;
+    this.fell = 0;
+    this.scroll = 0; this.running = false; this.adv = 2.2;
+    this.box = (day % 4 === 0 || Math.random() < 0.5) ? { x: W + 70, open: false } : null;
+    const order = { mace: 0, sword: 1, spear: 2, bow: 3, none: 1.5 };
+    const hpMax = 110 + up.armor * 30;
+    this.fighters = party
+      .map(p => ({ id: p.id, weapon: p.weapon ? { ...p.weapon } : null, hp: hpMax, hpMax, atk: rand(0.2, 0.8), swing: 0, hurt: 0 }))
+      .sort((a, b) => order[a.weapon?.type ?? 'none'] - order[b.weapon?.type ?? 'none']);
+    this.fighters.forEach((f, i) => { f.x = 395 - i * 62; f.y = GROUND; });
+  }
+  emit(name, data) { this.events.push({ name, ...data }); }
+  alive() { return this.fighters.filter(f => f.hp > 0); }
+  usable(f) { return f.weapon && f.weapon.dur > 0; }
+
+  spawnWave() {
+    const list = this.waves[this.wave].slice().sort(() => Math.random() - 0.5);
+    list.forEach((type, i) => this.spawn(type, W + 30 + i * rand(26, 42)));
+    this.wave++;
+    this.adv = 3.2;
+    this.emit('wave', { n: this.wave, total: this.waves.length });
+  }
+  spawn(type, x) {
+    const d = ENEMIES[type];
+    const boss = d.tags.includes('boss');
+    const hp = Math.round(d.hp * hpScale(this.day) * this.level.hp * (boss && this.day > FINAL_DAY ? 1.3 : 1));
+    const fly = d.tags.includes('fly');
+    this.enemies.push({
+      type, def: d, x, y: fly ? GROUND - rand(105, 150) : GROUND, hp, hpMax: hp,
+      atk: d.int * 0.6, hurt: 0, chill: 0, burn: 0, burnDps: 0, summon: 6,
+      second: Math.random() < 0.3, prey: Math.floor(Math.random() * 4), phase: rand(0, 6)
+    });
+  }
+  target(e) {
+    const live = this.alive();
+    if (!live.length) return null;
+    if (e.def.tags.includes('fly')) return live[e.prey % live.length];
+    const front = live.slice().sort((a, b) => b.x - a.x);
+    return e.second && front[1] ? front[1] : front[0];
+  }
+
+  update(dt) {
+    if (this.result) return;
+    this.time += dt;
+    for (const k in this.cd) this.cd[k] = Math.max(0, this.cd[k] - dt);
+
+    this.running = false;
+    const run = v => {
+      this.scroll += v * dt; this.running = true;
+      this.fighters.forEach((f, i) => { const b = 395 - i * 62; if (f.hp > 0) f.x += Math.sign(b - f.x) * Math.min(Math.abs(b - f.x), 90 * dt); });
+      for (const l of this.loot) if (!l.flying) l.x -= v * dt;
+    };
+    if (!this.enemies.length && this.alive().length) {
+      if (this.wave < this.waves.length) { run(150); this.adv -= dt; if (this.adv <= 0) this.spawnWave(); }
+      else if (this.box && !this.box.open) { run(150); this.box.x -= 150 * dt; if (this.box.x <= 600) this.openBox(); }
+    }
+
+    const front = Math.max(0, ...this.alive().map(f => f.x));
+    for (const e of this.enemies) {
+      e.hurt = Math.max(0, e.hurt - dt);
+      e.chill = Math.max(0, e.chill - dt);
+      if (e.burn > 0) { e.burn -= dt; e.hp -= e.burnDps * dt; }
+      const slow = e.chill > 0 ? 0.55 : 1;
+      const tgt = this.target(e);
+      if (!tgt) continue;
+      const fly = e.def.tags.includes('fly');
+      const stop = (fly ? tgt.x + 34 : Math.max(tgt.x, front) + 22 + e.def.r);
+      if (e.x > stop) {
+        e.x -= e.def.spd * slow * dt * (e.x > W ? 2 : 1);
+      } else {
+        if (fly) e.y += (GROUND - 62 - e.y) * Math.min(1, dt * 2);
+        e.atk -= dt * slow;
+        if (e.atk <= 0) {
+          e.atk = e.def.int;
+          const dmg = e.def.dmg * dmgScale(this.day) * this.level.dmg;
+          tgt.hp -= dmg;
+          tgt.hurt = 0.25;
+          this.emit('hurt', { x: tgt.x, y: tgt.y - 50, dmg: Math.round(dmg), boss: e.def.tags.includes('boss') });
+          if (tgt.hp <= 0) { tgt.hp = 0; this.fell++; this.emit('fall', { id: tgt.id }); }
+        }
+      }
+      if (e.type === 'boss3') {
+        e.summon -= dt;
+        if (e.summon <= 0 && e.x < W) { e.summon = 7; this.spawn('wisp', e.x + 30); }
+      }
+    }
+
+    for (const [fi, f] of this.fighters.entries()) {
+      f.swing = Math.max(0, f.swing - dt);
+      f.hurt = Math.max(0, f.hurt - dt);
+      if (f.hp <= 0) continue;
+      f.run = false;
+      const seen = this.enemies.filter(e => e.hp > 0 && e.x < W - 20);
+      if (seen.length) {
+        const ne = seen.reduce((a, b) => a.x < b.x ? a : b);
+        const rg = this.usable(f) ? TYPES[f.weapon.type].range : 130;
+        const slot = Math.min(660, ne.x - ne.def.r - (rg > 300 ? 320 : rg * 0.7)) - (rg > 300 ? 0 : fi * 38);
+        if (f.x < slot) { f.x = Math.min(slot, f.x + 175 * dt); f.run = true; }
+      }
+      if (f.run) continue;
+      f.atk -= dt;
+      if (f.atk > 0) continue;
+      const armed = this.usable(f);
+      const wt = armed ? TYPES[f.weapon.type] : null;
+      const range = wt ? wt.range : 130;
+      let best = null, bestScore = -1e9;
+      for (const e of this.enemies) {
+        if (e.x > W - 10 || e.hp <= 0) continue;
+        if (e.x - f.x - e.def.r > range) continue;
+        const mod = armed ? damageMods(f.weapon.type, f.weapon.gem, e.def) : (e.def.tags.includes('fly') ? 0.2 : 1);
+        const score = mod * 220 - (e.x - f.x);
+        if (score > bestScore) { best = e; bestScore = score; }
+      }
+      if (!best) continue;
+      f.atk = wt ? wt.int : 0.9;
+      f.swing = 0.22;
+      this.strike(f, best, armed);
+    }
+
+    for (const e of this.enemies) if (e.hp <= 0) this.kill(e);
+    this.enemies = this.enemies.filter(e => e.hp > 0);
+
+    for (const l of this.loot) {
+      l.t -= dt;
+      if (l.flying) {
+        l.x += (88 - l.x) * Math.min(1, dt * 9);
+        l.y += (340 - l.y) * Math.min(1, dt * 9);
+        if (Math.hypot(l.x - 88, l.y - 340) < 22) this.finishCollect(l);
+      } else {
+        l.vy += 500 * dt;
+        l.y = Math.min(GROUND - 8, l.y + l.vy * dt);
+        if (this.up.apprentice && l.t < 6.2) this.collect(l);
+      }
+    }
+    this.loot = this.loot.filter(l => l.t > 0 && !l.taken && l.x > 30);
+
+    if (!this.alive().length) this.finish('lose');
+    else if (this.wave >= this.waves.length && !this.enemies.length && (!this.box || this.box.open)) {
+      this.loot.forEach(l => this.up.apprentice && this.collect(l));
+      if (!this.loot.filter(l => !l.taken).length) this.finish('win');
+    }
+  }
+
+  strike(f, e, armed) {
+    let dmg = 4, type = 'fist', gem = null;
+    if (armed) {
+      const wp = f.weapon;
+      type = wp.type;
+      gem = wp.gem;
+      dmg = wp.power * damageMods(wp.type, wp.gem, e.def) * (FIGHTERS[f.id].talent === wp.type ? TALENT_BONUS : 1);
+      wp.dur -= e.def.tags.includes('armor') && wp.type !== 'mace' ? 2 : 1;
+      if (wp.dur <= 0) { wp.dur = 0; this.broke++; this.emit('break', { x: f.x, y: f.y - 70, id: f.id }); }
+      if (wp.gem === 'saph') e.chill = 1.5;
+      if (wp.gem === 'ruby' && !e.def.tags.includes('flame')) { e.burn = 2; e.burnDps = wp.power * 0.18; }
+    } else if (e.def.tags.includes('fly')) dmg = 1;
+    dmg *= rand(0.9, 1.1);
+    e.hp -= dmg;
+    e.hurt = 0.12;
+    this.emit('hit', { x: e.x, y: e.y - e.def.r, dmg: Math.round(dmg), type, gem, from: f.x, fy: f.y - 45 });
+  }
+
+  pools() {
+    const d = this.day;
+    return {
+      tier: d <= 2 ? ['bronze'] : d <= 4 ? ['bronze', 'iron'] : d <= 7 ? ['iron', 'steel'] : d <= 10 ? ['iron', 'steel', 'steel', 'sky'] : ['steel', 'sky'],
+      gems: d < 5 ? ['amber'] : ['amber', 'ruby', 'saph']
+    };
+  }
+  dropLoot(x, y, drops) {
+    drops.forEach((d, i) => this.loot.push({ ...d, x: clamp(x + (i - (drops.length - 1) / 2) * 30, 180, W - 40), y, vy: -180, t: 7 }));
+  }
+  kill(e) {
+    this.emit('die', { x: e.x, y: e.y - e.def.r, col: e.def.col, r: e.def.r });
+    const { tier, gems } = this.pools(), top = tier[tier.length - 1];
+    const drops = [{ kind: 'coin', amt: e.def.gold }];
+    if (e.def.tags.includes('boss')) drops.push({ kind: 'ore', id: top }, { kind: 'ore', id: top }, { kind: 'gem', id: pick(gems) });
+    else {
+      if (Math.random() < 0.3) drops.push({ kind: 'ore', id: pick(tier) });
+      if (Math.random() < 0.1) drops.push({ kind: 'gem', id: pick(gems) });
+    }
+    this.dropLoot(e.x, e.y - 40, drops);
+  }
+  openBox() {
+    this.box.open = true;
+    const { tier, gems } = this.pools(), amt = 12 + this.day * 3;
+    this.emit('chest', { x: this.box.x, y: GROUND - 40 });
+    this.dropLoot(this.box.x - 40, GROUND - 70, [
+      { kind: 'coin', amt }, { kind: 'coin', amt }, { kind: 'ore', id: pick(tier) }, { kind: 'ore', id: pick(tier) }, { kind: 'gem', id: pick(gems) }
+    ]);
+  }
+
+  collect(l) {
+    if (l.taken || l.flying) return;
+    l.flying = true;
+    l.t = 1.5;
+    this.emit('loot', { x: l.x, y: l.y, label: l.kind === 'coin' ? `+${l.amt} 🪙` : '+1 ' + (l.kind === 'ore' ? METALS[l.id].name : GEMS[l.id].name) });
+  }
+  finishCollect(l) {
+    if (l.taken) return;
+    l.taken = true;
+    if (l.kind === 'coin') { this.gained.coins += l.amt; return; }
+    const bag = l.kind === 'ore' ? this.gained.ore : this.gained.gems;
+    bag[l.id] = (bag[l.id] || 0) + 1;
+  }
+  collectAt(x, y) {
+    for (const l of this.loot) if (Math.hypot(l.x - x, l.y - y) < 46) this.collect(l);
+  }
+
+  slagDamage() { return 24 * (1 + 0.25 * this.up.ladle) * (1 + 0.08 * (Math.min(this.day, 20) - 1)); }
+  slag(x, y) {
+    if (this.cd.slag > 0 || this.result) return false;
+    this.cd.slag = 4;
+    for (const e of this.enemies) {
+      if (Math.hypot(e.x - x, (e.y - e.def.r) - y) < 90 + e.def.r) { e.hp -= this.slagDamage(); e.hurt = 0.3; }
+    }
+    this.emit('slag', { x, y });
+    return true;
+  }
+  fighterAt(x, y) { return this.fighters.find(f => Math.abs(f.x - x) < 34 && y > f.y - 110 && y < f.y + 20); }
+  mend(f) {
+    if (this.cd.mend > 0 || this.result || !f || !f.weapon || f.hp <= 0 || f.weapon.dur >= f.weapon.durMax) return false;
+    this.cd.mend = 11;
+    f.weapon.dur = Math.min(f.weapon.durMax, f.weapon.dur + Math.round(f.weapon.durMax * 0.4));
+    this.emit('mend', { x: f.x, y: f.y - 60 });
+    return true;
+  }
+  balm(f) {
+    if (this.cd.balm > 0 || this.result || !f || f.hp <= 0 || f.hp >= f.hpMax) return false;
+    this.cd.balm = 14;
+    f.hp = Math.min(f.hpMax, f.hp + f.hpMax * 0.45);
+    this.emit('balm', { x: f.x, y: f.y - 60 });
+    return true;
+  }
+
+  finish(r) {
+    this.result = r;
+    this.loot.forEach(l => l.flying && this.finishCollect(l));
+    this.stars = r !== 'win' ? 0 : this.fell === 0 && this.broke === 0 ? 3 : this.fell === 0 ? 2 : 1;
+    this.chest = r === 'win' ? 15 + this.day * 5 + this.stars * 10 : 0;
+    this.emit('end', { r });
+  }
+}
+
+/* ===== სამჭედლო: ხუთი ეტაპი ===== */
+const DESIGNS = [
+  { name: 'მსუბუქი', k: 0.75, p: 0.9, d: 1.2 },
+  { name: 'დაბალანსებული', k: 1, p: 1, d: 1 },
+  { name: 'მძიმე', k: 1.25, p: 1.15, d: 0.85 }
+];
+const STEPS = ['design', 'smelt', 'pour', 'hammer', 'assemble'];
+const STEP_NAMES = { design: 'დიზაინი', chop: 'მადანი', smelt: 'დნობა', pour: 'ჩამოსხმა', hammer: 'ჭედვა', quench: 'წრთობა', assemble: 'აწყობა' };
+const HINTS = {
+  design: 'აირჩიე ფორმა, რომლითაც იარაღი ჩამოისხმება.',
+  chop: 'დაამტვრიე ქანი: დააკარი ყველა ნათელ ნატეხს. აცდენა ხარისხს აკლებს.',
+  smelt: 'გეჭიროს საბერველი (ღილაკი, Space ან ეკრანი), რომ ისარი მწვანე ზონაში დარჩეს. გადახურება ლითონს აფუჭებს.',
+  pour: 'გეჭიროს, რომ ტიგელი გადაიხაროს. მარცხენა სვეტი წითელ ხაზს თუ გადასცდა, ლითონი იღვრება. 100%-ის ხაზთან გაჩერდი.',
+  hammer: 'ხმალი და სხვა: დაჰკარი პირის კიდის წერტილებს. ფარი: გეჭიროს და გადაუსვი საღებავი.',
+  quench: 'ჩააგდე ზეთში (ღილაკი ან Space), როცა ისარი ალუბლისფერ ზონაშია.',
+  assemble: 'გადმოათრიე ნაწილი მარჯვენა თაროდან და ზუსტად დასვი ნაჩვენებ ადგილზე.',
+  string: 'გადმოათრიე ნაწილი მარჯვენა თაროდან და ზუსტად დასვი ნაჩვენებ ადგილზე.'
+};
+
+const SHAPES = {
+  axe: { outline: [[220,252],[540,252],[560,180],[660,160],[720,270],[660,380],[560,360],[540,288],[220,288]], spots: [] },
+  shield: { outline: [[330,190],[630,190],[620,330],[480,430],[340,330]], spots: [] },
+  sword: {
+    outline: [[230, 250], [300, 222], [650, 222], [740, 270], [650, 318], [300, 318], [230, 290]],
+    spots: [[350, 222], [500, 222], [640, 224], [640, 316], [500, 318], [350, 318]]
+  },
+  spear: {
+    outline: [[220, 252], [520, 252], [570, 200], [750, 270], [570, 340], [520, 288], [220, 288]],
+    spots: [[572, 204], [665, 238], [736, 270], [665, 304], [572, 336]]
+  },
+  mace: {
+    outline: [[220, 252], [480, 252], [510, 190], [580, 215], [640, 180], [690, 230], [740, 270], [690, 312], [640, 362], [580, 326], [510, 350], [480, 288], [220, 288]],
+    spots: [[512, 194], [640, 184], [736, 270], [640, 358], [512, 346]]
+  },
+  bow: {
+    outline: [[220, 380], [260, 300], [340, 220], [480, 180], [620, 220], [700, 300], [740, 380], [690, 370], [640, 300], [560, 248], [480, 232], [400, 248], [320, 300], [270, 370]],
+    spots: [[265, 310], [340, 224], [480, 184], [620, 224], [696, 310], [480, 230]]
+  }
+};
+const PARTS = { axe: ['რგოლი', 'ტარი', 'ქუსლი'], shield: ['გერბი', 'სამაგრი', 'სახელური'], sword: ['მცველი', 'ტარი', 'ბურთულა'], spear: ['ყელი', 'ტარი', 'ქუსლი'], mace: ['რგოლი', 'ტარი', 'ქუსლი'] };
+
+class Forge {
+  constructor(type, metal, gem, up) {
+    this.type = type;
+    this.metal = metal;
+    this.gem = gem;
+    this.up = up;
+    this.scores = {};
+    this.i = -1;
+    this.done = false;
+    this.events = [];
+    this.pops = [];
+    this.sparks = [];
+    this.hammerAnim = null;
+    this.next();
+  }
+  get step() { return STEPS[this.i]; }
+  emit(name) { this.events.push(name); }
+  pop(text, x, y, col) { this.pops.push({ text, x, y, col: col || '#fff', t: 1 }); }
+  addSparks(x, y, col, n = 14) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2), spd = rand(80, 290);
+      this.sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 60, col, t: rand(0.28, 0.55), max: 0.55 });
+    }
+  }
+
+  next() {
+    this.i++;
+    this.hold = false;
+    this.wait = 0;
+    this.t = 0;
+    const m = METALS[this.metal];
+    if (this.step === 'design') this.shape = SHAPES[this.type];
+    else if (this.step === 'chop') {
+      this.miss = 0;
+      this.bits = [0, 1, 2, 3, 4, 5].map(i => ({ x: 480 + Math.cos(i * 1.05) * rand(55, 110), y: 310 + Math.sin(i * 1.05) * rand(40, 80), hp: 2 }));
+    } else if (this.step === 'smelt') {
+      const wide = this.up.bellows * 4;
+      Object.assign(this, { temp: 10, vel: 0, progress: 0, burn: 0, inBand: 0, started: 0, lo: m.lo - wide, hi: m.hi + wide });
+    } else if (this.step === 'pour') {
+      Object.assign(this, { tilt: 0, fill: 0, spill: 0, idle: 0, flow: 0, poured: false });
+    } else if (this.step === 'hammer') {
+      const o = this.shape.outline, spots = [];
+      if (this.type === 'shield') {
+        for (let x = 370; x <= 590; x += 44) for (let y = 215; y <= 370; y += 40)
+          if (Math.abs(x - 480) < (y < 320 ? 140 : (430 - y) * 1.3)) spots.push([x, y]);
+      } else o.forEach((a, i) => {
+        const b = o[(i + 1) % o.length];
+        if (Math.max(a[0], b[0]) <= 300) return;
+        const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 40);
+        for (let j = 0; j < n; j++) { const p = [lerp(a[0], b[0], j / n), lerp(a[1], b[1], j / n)]; if (p[0] > 300) spots.push(p); }
+      });
+      Object.assign(this, { spots: spots.map(p => ({ x: p[0], y: p[1], done: false })), strikes: Math.ceil(spots.length * 0.8) + this.up.hammer * 2 });
+    } else if (this.step === 'quench') {
+      Object.assign(this, { color: 0, rate: rand(0.17, 0.23), target: rand(0.56, 0.72), dunked: false });
+    } else if (this.step === 'assemble') {
+      if (this.type === 'bow') Object.assign(this, { tension: 0, round: 0, zone: rand(0.45, 0.8), results: [] });
+      else Object.assign(this, { part: 0, swing: rand(0, 6), falling: null, placed: [] });
+    }
+    if (!this.step) this.done = true;
+  }
+
+  after() { this.next(); }
+
+  score(value) {
+    const cold = this.cold ?? 1;
+    value = clamp(value) * (0.6 + 0.4 * Math.min(1, cold / 0.3));
+    this.cold = 1;
+    this.scores[this.step] = value;
+    this.pop(STEP_NAMES[this.step] + ': ' + Math.round(value * 100) + '%', W / 2, 118, value > 0.75 ? '#8ee07a' : value > 0.45 ? '#ffd36b' : '#ff7b6b');
+    this.emit(value > 0.6 ? 'good' : 'bad');
+    this.wait = 1.1;
+  }
+
+  press(x, y) {
+    if (this.wait > 0 || this.done) return;
+    this.hold = true;
+    if (this.step === 'design') this.choose(x, y);
+    else if (this.step === 'chop') this.chopAt(x, y);
+    else if (this.step === 'hammer') this.strikeAt(x, y);
+    else if (this.step === 'quench') this.dunk();
+    else if (this.step === 'assemble' && this.type !== 'bow') this.drop();
+  }
+  release() {
+    if (this.hold && this.wait <= 0 && this.step === 'assemble' && this.type === 'bow' && this.tension > 0.05) this.tie();
+    this.hold = false;
+  }
+
+  choose(x, y) {
+    const i = Math.floor((x - 60) / 280);
+    if (!(i >= 0 && i < 3) || y < 150 || y > 440) return;
+    const d = DESIGNS[i], base = SHAPES[this.type];
+    const fat = p => [p[0], 270 + (p[1] - 270) * d.k];
+    this.design = d;
+    this.shape = { outline: base.outline.map(fat), spots: base.spots.map(fat) };
+    this.scores.design = 1;
+    this.emit('clank');
+    this.next();
+  }
+  chopAt(x, y) {
+    if (x === undefined) return;
+    const b = this.bits.find(b => b.hp > 0 && Math.hypot(x - b.x, y - b.y) < 34);
+    this.emit('clank');
+    if (!b) { this.miss++; return; }
+    b.hp--;
+    this.addSparks(b.x, b.y, METALS[this.metal].col, 8);
+    if (this.bits.every(b => b.hp <= 0)) this.score(1 - this.miss * 0.08);
+  }
+  designTick() {}
+  chopTick() {}
+
+  strikeAt(x, y) {
+    if (x === undefined || this.wait > 0 || this.strikes <= 0) return;
+    const paint = this.type === 'shield';
+    let hit = 0;
+    for (const p of this.spots) if (!p.done && Math.hypot(x - p.x, y - p.y) < 36) { p.done = true; hit++; }
+    if (!paint) {
+      this.strikes--;
+      this.hammerAnim = { x, y, t: 0.28 };
+      this.emit('clank');
+    }
+    if (hit) this.addSparks(x, y, paint ? '#d9483b' : '#ffd36b', 6);
+    const k = this.spots.filter(p => p.done).length / this.spots.length;
+    if (k === 1 || this.strikes <= 0) this.score(k);
+  }
+  reheat() {
+    if (this.step !== 'hammer' || this.reheating > 0 || this.wait > 0) return;
+    this.reheating = 1.4;
+    this.emit('sizzle');
+  }
+  dunk() {
+    if (this.step !== 'quench' || this.dunked || this.wait > 0) return;
+    this.dunked = true;
+    this.emit('sizzle');
+    this.score(1 - Math.max(0, Math.abs(this.color - this.target) - 0.035) / 0.22);
+  }
+  drop() {
+    if (this.falling || this.part >= 3) return;
+    this.falling = { x: this.partX(), y: 90 };
+  }
+  partX() { return 480 + Math.sin(this.swing) * 170; }
+  tie() {
+    const d = Math.abs(this.tension - this.zone);
+    const q = clamp(1 - Math.max(0, d - 0.045) / 0.22);
+    this.results.push(q);
+    this.addSparks(480, 250, q > 0.85 ? '#ffe788' : '#ffb866', 14);
+    this.pop(q > 0.85 ? 'იდეალური!' : q > 0.5 ? 'კარგი' : 'სუსტი', 480, 200, q > 0.5 ? '#8ee07a' : '#ff9d6b');
+    this.emit('clank');
+    this.tension = 0;
+    this.round++;
+    this.zone = rand(0.4, 0.82);
+    if (this.round >= 3) this.score(this.results.reduce((a, b) => a + b, 0) / 3);
+  }
+
+  update(dt) {
+    this.t += dt;
+    for (const p of this.pops) { p.t -= dt; p.y -= 26 * dt; }
+    this.pops = this.pops.filter(p => p.t > 0);
+    for (const s of this.sparks) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; }
+    this.sparks = this.sparks.filter(s => s.t > 0);
+    if (this.hammerAnim) { this.hammerAnim.t -= dt; if (this.hammerAnim.t <= 0) this.hammerAnim = null; }
+    if (this.done) return;
+    if (this.wait > 0) {
+      this.wait -= dt;
+      if (this.wait <= 0) this.after();
+      return;
+    }
+    this[this.step + 'Tick'](dt);
+  }
+
+  smeltTick(dt) {
+    this.vel += ((this.hold ? 34 : -20) - this.vel) * Math.min(1, dt * 5);
+    this.temp = clamp(this.temp + this.vel * dt, 0, 100);
+    const inside = this.temp >= this.lo && this.temp <= this.hi;
+    if (inside) this.started = 1;
+    if (this.started) {
+      this.t2 = (this.t2 || 0) + dt;
+      if (inside) { this.inBand += dt; this.progress += dt / 4.5; }
+      if (this.temp > this.hi) this.burn += dt * (this.temp - this.hi) / 40;
+    }
+    if (this.progress >= 1) {
+      const steady = this.inBand / this.t2;
+      this.t2 = 0;
+      this.score(steady * 0.9 + 0.1 - this.burn);
+    }
+  }
+  pourTick(dt) {
+    this.tilt = clamp(this.tilt + (this.hold ? 0.4 : -0.8) * dt);
+    const flow = Math.max(0, this.tilt - 0.15) * 62;
+    const limit = 30 + this.up.mold * 7;
+    const into = Math.min(flow, limit);
+    this.flow = flow;
+    this.limit = limit;
+    if (flow > 0) {
+      this.poured = true;
+      this.fill += into * dt;
+      this.spill += (flow - into) * dt;
+      if (this.fill > 100) { this.spill += this.fill - 100 > 12 ? into * dt : 0; this.fill = Math.min(this.fill, 122); }
+      this.idle = 0;
+    } else if (this.poured) this.idle += dt;
+    if ((this.fill >= 88 && this.idle > 0.9) || this.fill >= 122) this.finishPour();
+  }
+  finishPour() {
+    if (this.step !== 'pour' || this.wait > 0 || !this.poured) return;
+    this.hold = false;
+    this.score(1 - Math.max(0, Math.abs(this.fill - 100) - 3) / 30 - this.spill / 70);
+  }
+  hammerTick() {}
+  quenchTick(dt) {
+    this.color += this.rate * dt;
+    if (this.color >= 1) { this.color = 1; this.dunk(); }
+  }
+  assembleTick(dt) {
+    if (this.type === 'bow') {
+      if (this.hold) this.tension = clamp(this.tension + dt * (0.5 + this.round * 0.14));
+      if (this.tension >= 1) { this.hold = false; this.tie(); }
+      return;
+    }
+    if (this.part >= 3) return;
+    this.swing += dt * (1.9 + this.part * 0.55);
+    const f = this.falling;
+    if (!f) return;
+    f.y += 620 * dt;
+    const restY = [280, 310, 358][this.part];
+    if (f.y >= restY) {
+      const off = f.x - 480;
+      this.placed.push({ off, y: restY });
+      const q = clamp(1 - Math.max(0, Math.abs(off) - 5) / 55);
+      this.addSparks(480 + off, restY, '#ffe285', q > 0.7 ? 14 : 6);
+      this.pop(q > 0.85 ? 'იდეალური!' : q > 0.5 ? 'კარგი' : 'მრუდეა', 630, restY, q > 0.5 ? '#8ee07a' : '#ff9d6b');
+      this.emit('clank');
+      this.falling = null;
+      this.part++;
+      if (this.part >= 3) this.score(this.placed.reduce((a, p) => a + clamp(1 - Math.max(0, Math.abs(p.off) - 5) / 55), 0) / 3);
+    }
+  }
+}
+
+/* ===== მდგომარეობა და შენახვა ===== */
+const SAVE_KEY = 'anvil-fog-save-v1';
+const UPGRADES = {
+  bellows: { name: 'დიდი საბერველი', desc: 'დნობის მწვანე ზონა ფართოვდება', max: 3, cost: 60 },
+  mold: { name: 'ღრმა ყალიბი', desc: 'ნაკადი ნაკლებად იღვრება', max: 3, cost: 60 },
+  hammer: { name: 'მსუბუქი ურო', desc: '+2 დარტყმა ჭედვისას', max: 3, cost: 55 },
+  ladle: { name: 'წიდის ციცხვი', desc: 'წიდა 30%-ით ძლიერია', max: 3, cost: 80 },
+  armor: { name: 'ტყავის აბჯარი', desc: 'მებრძოლებს +30 სიცოცხლე', max: 3, cost: 90 },
+  apprentice: { name: 'შეგირდი', desc: 'თვითონ აგროვებს ნადავლს', max: 1, cost: 160 }
+};
+const fresh = () => ({
+  day: 1, coins: 40,
+  ore: { bronze: 1, iron: 0, steel: 0, sky: 0 },
+  gems: { ruby: 0, saph: 0, amber: 1 },
+  up: { bellows: 0, mold: 0, hammer: 0, ladle: 0, armor: 0, apprentice: 0 },
+  weapons: {}, stars: {}, seenWin: false, level: 'normal'
+});
+let S = fresh();
+let hasSave = false;
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) { S = Object.assign(fresh(), JSON.parse(raw)); hasSave = true; }
+} catch (e) {}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); hasSave = true; } catch (e) {} }
+
+/* ===== ხმის სინთეზატორი ===== */
+let ac = null, muted = false;
+function tone(freq, dur, type = 'square', vol = 0.08, slide = 0) {
+  if (muted || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(freq, n);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), n + dur);
+  g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + dur);
+  o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + dur);
+}
+const SOUND = {
+  clank: () => { tone(880, 0.09, 'square', 0.07); tone(1320, 0.14, 'triangle', 0.06); },
+  sizzle: () => tone(2400, 0.45, 'sawtooth', 0.035, -2200),
+  good: () => { tone(523, 0.12, 'triangle', 0.1); setTimeout(() => tone(784, 0.2, 'triangle', 0.1), 90); },
+  bad: () => tone(200, 0.25, 'sawtooth', 0.07, -90),
+  hit: () => tone(rand(130, 190), 0.06, 'square', 0.035),
+  hurt: () => tone(95, 0.1, 'sawtooth', 0.05),
+  die: () => tone(420, 0.14, 'triangle', 0.06, -300),
+  loot: () => { tone(988, 0.08, 'triangle', 0.09); setTimeout(() => tone(1480, 0.14, 'triangle', 0.08), 60); },
+  break: () => tone(600, 0.35, 'sawtooth', 0.1, -500),
+  slag: () => tone(160, 0.5, 'sawtooth', 0.12, -120),
+  mend: () => tone(660, 0.3, 'sine', 0.12, 660),
+  balm: () => tone(440, 0.4, 'sine', 0.12, 220),
+  wave: () => tone(220, 0.5, 'triangle', 0.1, 110),
+  click: () => tone(520, 0.04, 'triangle', 0.05, 140)
+};
+const sfx = n => SOUND[n] && SOUND[n]();
+function unlockAudio() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+}
+
+/* ===== CANVAS გრაფიკის დამხმარეები ===== */
+const FONT = '"Noto Sans Georgian", "DejaVu Sans", sans-serif';
+const SERIF = '"Noto Serif Georgian", "DejaVu Serif", serif';
+const canvas = document.getElementById('cv');
+const controls = document.getElementById('controls');
+const cx = canvas.getContext('2d');
+
+function text(s, x, y, size = 18, col = '#fff', align = 'center', weight = 700, serif = false) {
+  cx.font = `${weight} ${size}px ${serif ? SERIF : FONT}`;
+  cx.textAlign = align;
+  cx.textBaseline = 'middle';
+  cx.lineWidth = Math.max(3, size * 0.22);
+  cx.strokeStyle = 'rgba(6, 4, 3, 0.82)';
+  cx.lineJoin = 'round';
+  cx.strokeText(s, x, y);
+  cx.fillStyle = col;
+  cx.fillText(s, x, y);
+}
+function textPlain(s, x, y, size = 14, col = '#2a1a10', align = 'center', weight = 700) {
+  cx.font = `${weight} ${size}px ${FONT}`;
+  cx.textAlign = align;
+  cx.textBaseline = 'middle';
+  cx.fillStyle = col;
+  cx.fillText(s, x, y);
+}
+function box(x, y, w, h, col, r = 8) {
+  cx.fillStyle = col;
+  cx.beginPath();
+  cx.roundRect(x, y, w, h, r);
+  cx.fill();
+}
+function strokeBox(x, y, w, h, col, lw = 2, r = 8) {
+  cx.strokeStyle = col;
+  cx.lineWidth = lw;
+  cx.beginPath();
+  cx.roundRect(x, y, w, h, r);
+  cx.stroke();
+}
+function panelBox(x, y, w, h, fill = '#241711', border = '#996d3f', r = 12) {
+  cx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+  cx.beginPath();
+  cx.roundRect(x + 2, y + 5, w, h, r);
+  cx.fill();
+
+  const pg = cx.createLinearGradient(x, y, x, y + h);
+  pg.addColorStop(0, mix('#382419', '#000000', 0.25));
+  pg.addColorStop(1, fill);
+  box(x, y, w, h, pg, r);
+  strokeBox(x, y, w, h, border, 2, r);
+
+  cx.strokeStyle = 'rgba(255, 228, 178, 0.14)';
+  cx.lineWidth = 1;
+  cx.beginPath();
+  cx.roundRect(x + 1, y + 1, w - 2, h * 0.45, [r - 1, r - 1, 0, 0]);
+  cx.stroke();
+}
+function circle(x, y, r, col) {
+  cx.fillStyle = col;
+  cx.beginPath();
+  cx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);
+  cx.fill();
+}
+function poly(pts, col, stroke, lw = 3) {
+  cx.beginPath();
+  pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1]));
+  cx.closePath();
+  if (col) { cx.fillStyle = col; cx.fill(); }
+  if (stroke) { cx.strokeStyle = stroke; cx.lineWidth = lw; cx.stroke(); }
+}
+function line(x1, y1, x2, y2, col, w = 3) {
+  cx.strokeStyle = col;
+  cx.lineWidth = w;
+  cx.lineCap = 'round';
+  cx.beginPath();
+  cx.moveTo(x1, y1);
+  cx.lineTo(x2, y2);
+  cx.stroke();
+}
+function mix(a, b, t) {
+  const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = n(a), B = n(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * clamp(t))).join(',')})`;
+}
+function heatColor(t) {
+  const stops = ['#fff6d0', '#ffd23c', '#ff8a1e', '#c92a2a', '#5a2330', '#3a3a42'];
+  const p = clamp(t) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(p));
+  return mix(stops[i], stops[i + 1], p - i);
+}
+
+/* ატმოსფერული ნაწილაკები: ნაპერწკლები და მთის ნისლი */
+const ambient = [];
+function spawnAmbient(n = 1) {
+  for (let i = 0; i < n; i++) {
+    const isMist = Math.random() < 0.35;
+    ambient.push({
+      x: rand(0, W),
+      y: isMist ? rand(210, GROUND + 10) : rand(60, H),
+      vx: isMist ? rand(10, 26) : rand(-10, 10),
+      vy: isMist ? rand(-2, 2) : rand(-22, -5),
+      r: isMist ? rand(22, 46) : rand(1.4, 3.6),
+      col: isMist ? 'rgba(215, 235, 245,' : (Math.random() < 0.65 ? 'rgba(255, 162, 62,' : 'rgba(210, 185, 255,'),
+      a: isMist ? rand(0.04, 0.09) : rand(0.18, 0.5),
+      t: rand(2.5, 5.5),
+      max: 5.5
+    });
+  }
+}
+function updateAmbient(dt) {
+  for (const p of ambient) {
+    p.t -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if (p.x > W + 60) p.x = -60;
+    if (p.r < 10) p.vy += 6 * dt;
+  }
+  while (ambient.length && ambient[0].t <= 0) ambient.shift();
+  if (ambient.length < 34 && Math.random() < 0.45) spawnAmbient(1);
+}
+function drawAmbient() {
+  for (const p of ambient) {
+    const life = clamp(p.t / p.max);
+    cx.globalAlpha = p.a * Math.sin(life * Math.PI);
+    circle(p.x, p.y, p.r * (0.75 + (1 - life) * 0.35), p.col + '0.9)');
+  }
+  cx.globalAlpha = 1;
+}
+
+/* ===== ინტერაქტიული ტილოს ღილაკები ===== */
+let hitboxes = [];
+let pointer = { x: 480, y: 270 };
+function isHover(x, y, w, h) {
+  return pointer.x >= x && pointer.x <= x + w && pointer.y >= y && pointer.y <= y + h;
+}
+function uiButton(id, x, y, w, h, label, opts = {}) {
+  const { primary = false, active = false, disabled = false, sub = '', size = 14, r = 10, onClick = null } = opts;
+  const hov = !disabled && isHover(x, y, w, h);
+  const dy = hov ? -1.5 : 0;
+
+  box(x, y + 3, w, h, 'rgba(0, 0, 0, 0.56)', r);
+  const g = cx.createLinearGradient(0, y + dy, 0, y + h + dy);
+  if (disabled) {
+    g.addColorStop(0, '#2b221e'); g.addColorStop(1, '#1c1512');
+  } else if (primary) {
+    g.addColorStop(0, hov ? '#ffb96e' : '#f89642');
+    g.addColorStop(1, hov ? '#e66924' : '#c74f16');
+  } else if (active) {
+    g.addColorStop(0, '#664126'); g.addColorStop(1, '#3e2615');
+  } else {
+    g.addColorStop(0, hov ? '#523a2b' : '#3d2a1e');
+    g.addColorStop(1, hov ? '#322319' : '#241811');
+  }
+  box(x, y + dy, w, h, g, r);
+  strokeBox(x, y + dy, w, h, disabled ? '#3d312a' : primary ? '#ffd9a8' : active ? '#f6c453' : hov ? '#e6ac60' : '#73543e', active ? 2.4 : 1.6, r);
+
+  cx.globalAlpha = disabled ? 0.45 : 1;
+  if (sub) {
+    text(label, x + w / 2, y + h * 0.37 + dy, size, '#fff', 'center', 800);
+    textPlain(sub, x + w / 2, y + h * 0.72 + dy, Math.max(10.5, size - 3), primary ? '#1d0a00' : '#d2bca4', 'center', primary ? 800 : 600);
+  } else {
+    text(label, x + w / 2, y + h / 2 + dy, size, '#fff', 'center', 800);
+  }
+  cx.globalAlpha = 1;
+
+  if (!disabled && onClick) hitboxes.push({ id, x, y, w, h, onClick });
+}
+
+/* ===== მთავარი პერსონაჟი: მჭედელი ===== */
+function drawBlacksmith(x, y, t, opts = {}) {
+  const { scale = 1, pose = 'idle', armAngle = 0, facing = 1, holdItem = null } = opts;
+  cx.save();
+  cx.translate(x, y);
+  cx.scale(scale * facing, scale);
+
+  const bob = pose === 'ride' ? Math.sin(t * 14) * 2.2 : Math.sin(t * 3.2) * 1.6;
+
+  if (pose !== 'ride' && pose !== 'wagon') {
+    cx.fillStyle = 'rgba(0, 0, 0, 0.44)';
+    cx.beginPath();
+    cx.ellipse(0, 3, 29, 8.5, 0, 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  if (pose !== 'ride') {
+    line(-10, -26, -12, -2, '#2a2018', 10);
+    line(10, -26, 12, -2, '#2a2018', 10);
+    box(-18, -10, 14, 10, '#18120c', 3);
+    box(4, -10, 14, 10, '#18120c', 3);
+  }
+
+  // ტორსი და ტყავის წინსაფარი დახვეწილი ჩრდილით
+  const shirtGrad = cx.createLinearGradient(-20, -66, 20, -20);
+  shirtGrad.addColorStop(0, '#e5d4b6');
+  shirtGrad.addColorStop(1, '#b8a280');
+  poly([[-20, -66 + bob], [20, -66 + bob], [23, -20], [-23, -20]], shirtGrad, '#221810', 2.4);
+
+  const apronGrad = cx.createLinearGradient(0, -64 + bob, 0, -12);
+  apronGrad.addColorStop(0, '#7c4928');
+  apronGrad.addColorStop(1, '#522e17');
+  poly([[-16, -64 + bob], [16, -64 + bob], [20, -12], [-20, -12]], apronGrad, '#1e1208', 2.2);
+
+  line(-13, -64 + bob, -16, -46 + bob, '#3a2010', 3.8);
+  line(13, -64 + bob, 16, -46 + bob, '#3a2010', 3.8);
+  circle(-14, -49 + bob, 2.5, '#f0c35e');
+  circle(14, -49 + bob, 2.5, '#f0c35e');
+  line(-18, -32 + bob, 18, -32 + bob, '#382010', 5.5);
+  box(-5, -35 + bob, 10, 7, '#f0c35e', 2);
+
+  line(-19, -58 + bob, -26, -38 + bob, '#d69c6e', 9);
+
+  circle(0, -80 + bob, 16, '#eab286');
+  cx.strokeStyle = '#221810';
+  cx.lineWidth = 2.2;
+  cx.stroke();
+
+  poly([[-15, -79 + bob], [15, -79 + bob], [13, -60 + bob], [0, -52 + bob], [-13, -60 + bob]], '#4f311e', '#1e1208', 2);
+  poly([[-10, -75 + bob], [0, -78 + bob], [10, -75 + bob], [7, -70 + bob], [-7, -70 + bob]], '#633e28');
+
+  circle(5.5, -82 + bob, 2.4, '#1a120d');
+  circle(6.1, -82.8 + bob, 0.9, '#fff');
+  line(1, -86 + bob, 11, -85 + bob, '#3a2214', 3);
+
+  poly([[-18, -89 + bob], [18, -89 + bob], [14, -102 + bob], [-14, -102 + bob]], '#382820', '#140e0a', 2.2);
+  box(-20, -91 + bob, 40, 6, '#563c2c', 2);
+  box(-13, -97 + bob, 11, 8, '#b5844b', 2.5);
+  box(2, -97 + bob, 11, 8, '#b5844b', 2.5);
+  const glow = 0.72 + 0.28 * Math.sin(t * 5);
+  circle(-7.5, -93 + bob, 3.3, `rgba(140, 224, 255, ${glow})`);
+  circle(7.5, -93 + bob, 3.3, `rgba(140, 224, 255, ${glow})`);
+  circle(-7.5, -93 + bob, 1.4, '#e8f8ff');
+  circle(7.5, -93 + bob, 1.4, '#e8f8ff');
+
+  cx.save();
+  cx.translate(16, -56 + bob);
+  cx.rotate(armAngle);
+  box(-6, -5, 12, 14, '#d8c6a8', 3.5);
+  line(0, 7, 0, 26, '#e0a878', 9);
+  circle(0, 27, 6, '#e0a878');
+
+  if (holdItem === 'hammer') {
+    line(0, 27, 38, 27, '#754b26', 5.5);
+    box(28, 15, 16, 24, '#444754', 3.5);
+    strokeBox(28, 15, 16, 24, '#121216', 1.8, 3.5);
+    line(30, 18, 30, 34, 'rgba(255, 255, 255, 0.28)', 2);
+  } else if (holdItem === 'tongs') {
+    line(0, 27, 40, 23, '#3e424e', 3.8);
+    line(0, 27, 40, 31, '#3e424e', 3.8);
+  } else if (holdItem === 'ladle') {
+    line(0, 27, 42, 27, '#494d58', 4.5);
+    circle(46, 27, 9, '#31333c');
+    circle(46, 27, 5.5, '#ff982e');
+  } else if (holdItem === 'reins') {
+    line(0, 27, 80, 44, '#4a2c16', 2.8);
+    line(0, 27, 80, 52, '#4a2c16', 2.8);
+  } else if (holdItem && typeof holdItem === 'object') {
+    drawWeapon(holdItem, 4, 26, -0.35, 0.95);
+  }
+  cx.restore();
+  cx.restore();
+}
+
+/* ===== მოძრავი ეტლი-სამჭედლო ===== */
+function drawHorses(x, y, t, moving = true) {
+  for (let h = 1; h >= 0; h--) {
+    cx.save();
+    const hx = x + h * 18;
+    const hy = y - h * 5 + (moving ? Math.abs(Math.sin(t * 9 + h * 1.5)) * -5 : 0);
+    cx.translate(hx, hy);
+
+    const coat = h === 0 ? '#7e4f2e' : '#593720';
+    const mane = '#24150c';
+    const legSwing = moving ? Math.sin(t * 9 + h * 2) * 12 : 0;
+
+    cx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+    cx.beginPath();
+    cx.ellipse(0, 3, 36, 7, 0, 0, Math.PI * 2);
+    cx.fill();
+
+    line(-16, -24, -18 - legSwing, 0, coat, 6);
+    line(-8, -24, -6 + legSwing, 0, coat, 6);
+    line(14, -24, 16 + legSwing, 0, coat, 6);
+    line(22, -24, 20 - legSwing, 0, coat, 6);
+
+    poly([[-26, -38], [-38, -22 + Math.sin(t * 6) * 4], [-30, -18]], mane);
+    box(-26, -42, 54, 22, coat, 10);
+    strokeBox(-26, -42, 54, 22, '#24150c', 1.8, 10);
+    line(-4, -42, -4, -20, '#d49d4e', 3.5);
+    line(16, -42, 16, -20, '#d49d4e', 3.5);
+
+    poly([[18, -38], [32, -58], [42, -52], [28, -26]], coat, '#24150c', 1.8);
+    poly([[28, -58], [46, -50], [43, -40], [26, -46]], coat, '#24150c', 1.8);
+    poly([[16, -40], [28, -60], [22, -58], [12, -38]], mane);
+    poly([[28, -58], [30, -66], [34, -57]], coat, '#24150c', 1.5);
+    circle(36, -51, 1.8, '#111');
+    cx.restore();
+  }
+}
+
+function drawWagon(x, y, t, opts = {}) {
+  const { moving = false, wheelRot = 0, showCounter = false, driver = true, horses = false, weaponsRack = [] } = opts;
+  const bounce = moving ? Math.sin(t * 14) * 2.2 : 0;
+
+  if (horses) {
+    line(x + 150, y - 34 + bounce, x + 245, y - 30, '#54361e', 5);
+    drawHorses(x + 255, y, t, moving);
+  }
+
+  cx.save();
+  cx.translate(x, y + bounce);
+
+  cx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  cx.beginPath();
+  cx.ellipse(15, 4, 152, 13, 0, 0, Math.PI * 2);
+  cx.fill();
+
+  box(-82, -200, 24, 48, '#383a44', 3);
+  strokeBox(-82, -200, 24, 48, '#121216', 2, 3);
+  box(-87, -206, 34, 9, '#4f525c', 2);
+  for (let i = 0; i < 8; i++) {
+    const p = ((t * 0.65 + i * 0.13) % 1);
+    const sx = -70 - p * 52 + Math.sin(t * 2.8 + i) * 11;
+    const sy = -214 - p * 64;
+    circle(sx, sy, 9 + p * 17, `rgba(220, 214, 208, ${(1 - p) * 0.34})`);
+  }
+
+  const woodGrad = cx.createLinearGradient(-112, -150, 118, -44);
+  woodGrad.addColorStop(0, '#623f24');
+  woodGrad.addColorStop(1, '#422815');
+  poly([[-112, -44], [118, -44], [118, -150], [-112, -150]], woodGrad, '#1c1008', 3.2);
+  for (let py = -128; py <= -58; py += 22) {
+    line(-110, py, 116, py, '#352010', 2.2);
+  }
+  box(-114, -150, 14, 108, '#855e39', 2);
+  box(106, -150, 14, 108, '#855e39', 2);
+  for (let ry = -140; ry < -50; ry += 18) {
+    circle(-107, ry, 2.2, '#d69f50');
+    circle(113, ry, 2.2, '#d69f50');
+  }
+
+  poly([[-126, -148], [0, -182], [128, -148], [120, -140], [0, -172], [-118, -140]], '#3c2616', '#160e08', 2.6);
+  box(-40, -170, 80, 24, '#24170e', 6);
+  strokeBox(-40, -170, 80, 24, '#dcab59', 1.8, 6);
+  textPlain('სამჭედლო', 0, -158, 12, '#ffde96', 'center', 700);
+
+  box(-94, -126, 54, 48, '#1a100a', 6);
+  const glow = 0.74 + 0.26 * Math.sin(t * 7.5);
+  circle(-67, -98, 22, `rgba(255, 124, 32, ${glow * 0.72})`);
+  circle(-67, -94, 11, '#ffd666');
+  strokeBox(-94, -126, 54, 48, '#96693d', 2.2, 6);
+
+  if (showCounter) {
+    box(-26, -134, 130, 64, '#150e0a', 6);
+    strokeBox(-26, -134, 130, 64, '#b3834c', 2.6, 6);
+    for (let s = 0; s < 6; s++) {
+      box(-28 + s * 23, -145, 23, 15, s % 2 ? '#c24b36' : '#ebd8b9', 3);
+    }
+    drawBlacksmith(24, -48, t, { scale: 0.8, facing: 1 });
+    box(-34, -76, 146, 14, '#94643a', 4);
+    strokeBox(-34, -76, 146, 14, '#26160c', 2, 4);
+  } else {
+    box(-26, -126, 124, 46, '#22160e', 6);
+    strokeBox(-26, -126, 124, 46, '#825c38', 2, 6);
+    weaponsRack.slice(0, 4).forEach((w, idx) => {
+      if (w) drawWeapon(w, -2 + idx * 29, -96, 0.25, 0.6);
+    });
+  }
+
+  box(114, -76, 46, 34, '#4a2d1a', 5);
+  strokeBox(114, -76, 46, 34, '#1c1008', 2, 5);
+  if (driver) {
+    drawBlacksmith(134, -60, t, {
+      scale: 0.74,
+      pose: moving ? 'ride' : 'idle',
+      holdItem: moving ? 'reins' : 'ladle',
+      armAngle: moving ? -0.2 : -0.4 + Math.sin(t * 2) * 0.08
+    });
+  }
+
+  const drawWheel = (wx, wy, rad) => {
+    cx.save();
+    cx.translate(wx, wy);
+    cx.rotate(wheelRot);
+    circle(0, 0, rad, '#282a34');
+    circle(0, 0, rad - 5, '#724929');
+    circle(0, 0, rad - 12, '#3b2415');
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI / 4;
+      line(0, 0, Math.cos(ang) * (rad - 5), Math.sin(ang) * (rad - 5), '#91603a', 4.8);
+    }
+    circle(0, 0, 11, '#b3834c');
+    circle(0, 0, 4.5, '#221810');
+    cx.restore();
+  };
+  drawWheel(-70, -34, 34);
+  drawWheel(80, -30, 30);
+
+  cx.restore();
+}
+
+/* ===== იარაღი ===== */
+function drawWeapon(w, x, y, angle = 0, s = 1) {
+  cx.save();
+  cx.translate(x, y);
+  cx.rotate(angle);
+  cx.scale(s, s);
+  const m = w ? METALS[w.metal].col : '#777';
+  const mLight = w ? mix(m, '#ffffff', 0.52) : '#aaa';
+  const mDark = w ? mix(m, '#111111', 0.5) : '#444';
+  const broken = w && w.dur <= 0;
+
+  if (w) {
+    const lk = w.look, o = lk ? lk.o : [0, 0, 0], bad = lk ? 1 - lk.a : 0;
+    const part = (dx, rot, py, draw) => { cx.save(); cx.translate(dx, py); cx.rotate(rot); cx.translate(0, -py); draw(); cx.restore(); };
+    if (w.type === 'axe') {
+      line(0, 18, o[1] * 5, -50, '#754d28', 5);
+      if (!broken) part(o[0] * 6, o[0] * 0.4, -45, () => poly([[2, -52], [18, -60], [22, -40], [2, -34]], m, '#1c1512', 1.5));
+    } else if (w.type === 'shield') {
+      poly([[-18, -40], [18, -40], [15, -10], [0, 6], [-15, -10]], m, '#1c1512', 2);
+      circle(o[0] * 7, -22 + o[1] * 5, 5, '#c4944e');
+    } else if (w.type === 'sword') {
+      if (broken) {
+        poly([[-4.5, -6], [-4.5, -25], [-1, -19], [2, -29], [4.5, -22], [4.5, -6]], m, '#1c1512', 1.5);
+      } else {
+        poly([[-4.5, -6], [-4.5, -45], [0, -56], [4.5, -45], [4.5, -6]], m, '#1c1512', 1.6);
+        poly([[0, -56], [4.5, -45], [4.5, -6], [0, -6]], mLight);
+        line(0, -10, 0, -42, mDark, 1.5);
+      }
+      part(o[0] * 6, o[0] * 0.45, -7.5, () => { box(-12, -10, 24, 5, '#c4944e', 2); strokeBox(-12, -10, 24, 5, '#2b1b0e', 1.2, 2); });
+      part(o[1] * 3, o[1] * 0.3, 2, () => box(-3, -5, 6, 14, '#472c18', 1.5));
+      circle(o[2] * 5, 11, 4, '#c4944e');
+    } else if (w.type === 'spear') {
+      line(o[2] * 3, 22, o[1] * 5, broken ? -26 : -50, '#754d28', 4.8);
+      if (!broken) {
+        part(o[0] * 5, o[0] * 0.4, -50, () => box(-3.5, -53, 7, 6, '#c4944e', 1.5));
+        part(o[1] * 4, o[1] * 0.25, -55, () => {
+          poly([[0, -76], [8.5, -55], [0, -48], [-8.5, -55]], m, '#1c1512', 1.5);
+          poly([[0, -76], [8.5, -55], [0, -48]], mLight);
+        });
+      }
+    } else if (w.type === 'mace') {
+      line(0, 14, o[1] * 5, -32, '#754d28', 5.5);
+      box(-3.5 + o[1] * 4, -34, 7, 5, '#c4944e', 1.5);
+      if (!broken) part(o[0] * 6, o[0] * 0.35, -42, () => {
+        for (let a = 0; a < 8; a++) {
+          const ang = a * Math.PI / 4;
+          line(0, -42, Math.cos(ang) * 17, -42 + Math.sin(ang) * 17, mDark, 4);
+          line(0, -42, Math.cos(ang) * 14.5, -42 + Math.sin(ang) * 14.5, mLight, 1.6);
+        }
+        circle(0, -42, 11, m);
+        cx.strokeStyle = '#1c1512';
+        cx.lineWidth = 1.6;
+        cx.stroke();
+      });
+    } else {
+      cx.strokeStyle = '#1c1512';
+      cx.lineWidth = 7.5;
+      cx.beginPath();
+      cx.arc(-11, -6, 30, -1.18, broken ? 0.05 : 1.18);
+      cx.stroke();
+      cx.strokeStyle = m;
+      cx.lineWidth = 4.8;
+      cx.beginPath();
+      cx.arc(-11, -6, 30, -1.16, broken ? 0.03 : 1.16);
+      cx.stroke();
+      box(16, -14, 5.5, 15, '#59371d', 2);
+      if (!broken) {
+        const tx = -11 + 30 * Math.cos(-1.16), ty = -6 + 30 * Math.sin(-1.16);
+        const bx = -11 + 30 * Math.cos(1.16), by = -6 + 30 * Math.sin(1.16);
+        if (bad > 0.12) {
+          cx.strokeStyle = '#f5ecd8'; cx.lineWidth = 1.7;
+          cx.beginPath(); cx.moveTo(tx, ty); cx.quadraticCurveTo((tx + bx) / 2 + bad * 16, (ty + by) / 2 - bad * 6, bx, by); cx.stroke();
+        } else line(tx, ty, bx, by, '#f5ecd8', 1.7);
+      }
+    }
+    if (w.gem && !broken) {
+      const gx = w.type === 'bow' ? 18 : 0;
+      const gy = w.type === 'bow' ? -6 : w.type === 'spear' ? -50 : -8;
+      circle(gx, gy, 8.5, GEMS[w.gem].col + '58');
+      circle(gx, gy, 4.3, GEMS[w.gem].col);
+      circle(gx - 1.2, gy - 1.2, 1.5, '#fff');
+    }
+  }
+  cx.restore();
+}
+
+/* ===== მებრძოლები ===== */
+function drawFighter(f, t, opts = {}) {
+  const { facing = 1, scale = 1, walk = 0 } = opts;
+  const d = FIGHTERS[f.id];
+  const down = f.hp !== undefined && f.hp <= 0;
+  cx.save();
+  cx.translate(f.x, f.y);
+  cx.scale(scale * facing, scale);
+
+  cx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  cx.beginPath();
+  cx.ellipse(down ? -18 : 0, 3, down ? 32 : 22, 7, 0, 0, Math.PI * 2);
+  cx.fill();
+
+  if (down) {
+    cx.rotate(-1.45);
+    cx.translate(0, -8);
+    cx.globalAlpha = 0.6;
+  }
+  const bob = down ? 0 : Math.sin(t * 3.4 + f.x * 0.05) * 1.8 + Math.abs(Math.sin(walk)) * -3;
+  const lunge = f.swing > 0 ? Math.sin((f.swing / 0.22) * Math.PI) : 0;
+  cx.translate(f.weapon && f.weapon.type === 'bow' ? 0 : lunge * 12, 0);
+
+  const sway = down ? 0 : Math.sin(t * 4.5 + f.x) * 3.5;
+  poly([[-11, -50 + bob], [-21 - sway, -12], [-5, -14]], mix(d.tunic, '#0f0c0a', 0.45), '#181210', 1.6);
+
+  const legStep = walk ? Math.sin(walk) * 7 : 0;
+  line(-7, -20, -9 - legStep, -1, '#2c241f', 8);
+  line(7, -20, 9 + legStep, -1, '#2c241f', 8);
+  box(-14 - legStep, -7, 10, 7, '#1a1412', 2);
+  box(4 + legStep, -7, 11, 7, '#1a1412', 2);
+
+  const bodyCol = f.hurt > 0 ? '#ffffff' : d.tunic;
+  poly([[-14, -54 + bob], [14, -54 + bob], [19, -17], [-19, -17]], bodyCol, '#1a1310', 2.2);
+  circle(-14, -50 + bob, 6.5, mix(bodyCol, '#e2be62', 0.28));
+  circle(14, -50 + bob, 6.5, mix(bodyCol, '#e2be62', 0.28));
+  line(-16, -30, 16, -30, '#3b2414', 5);
+  box(-3.5, -33, 7, 6, '#e8c468', 1.5);
+
+  circle(0, -66 + bob, 12, f.hurt > 0 ? '#fff' : '#eab992');
+  cx.strokeStyle = '#241812';
+  cx.lineWidth = 1.7;
+  cx.stroke();
+  circle(4.8, -67 + bob, 2.1, '#1c1512');
+  circle(5.4, -67.7 + bob, 0.75, '#fff');
+
+  if (f.id === 'beka') {
+    cx.fillStyle = d.hat;
+    cx.beginPath();
+    cx.ellipse(0, -74 + bob, 15, 9, -0.08, Math.PI, 0);
+    cx.fill();
+    line(-14, -74 + bob, 14, -74 + bob, '#c4944e', 2.4);
+  } else if (f.id === 'eleni') {
+    line(-9, -65 + bob, -14, -46 + bob, '#59361e', 4.2);
+    poly([[-15, -73 + bob], [16, -73 + bob], [5, -86 + bob], [-12, -80 + bob]], '#386c4f', '#182b20', 1.6);
+    line(-6, -79 + bob, -19, -88 + bob, '#f6c75e', 2.3);
+  } else if (f.id === 'gio') {
+    cx.fillStyle = '#a2aebf';
+    cx.beginPath();
+    cx.arc(0, -69 + bob, 14, Math.PI, 0);
+    cx.fill();
+    cx.strokeStyle = '#1f242b';
+    cx.lineWidth = 1.9;
+    cx.stroke();
+    line(-14, -69 + bob, 14, -69 + bob, '#e2be62', 2.6);
+  } else {
+    line(-11, -66 + bob, -15, -47 + bob, '#2e1b14', 4.8);
+    box(-13, -75 + bob, 26, 6, '#cf8d46', 2);
+    circle(9, -73 + bob, 2.8, '#ffd770');
+  }
+
+  const type = f.weapon?.type;
+  const angle = type === 'sword' || type === 'mace'
+    ? 0.32 + lunge * 1.55
+    : type === 'spear'
+      ? 1.25 + lunge * 0.25
+      : 0;
+
+  if (f.swing > 0 && f.weapon && f.weapon.dur > 0 && type !== 'bow') {
+    cx.save();
+    cx.globalAlpha = (f.swing / 0.22) * 0.48;
+    cx.strokeStyle = f.weapon.gem ? GEMS[f.weapon.gem].col : '#fff6dc';
+    cx.lineWidth = 13;
+    cx.beginPath();
+    cx.arc(17, -40 + bob, 46, -0.9, 0.7);
+    cx.stroke();
+    cx.restore();
+  }
+
+  line(7, -47 + bob, 19, -38 + bob, '#eab992', 5.5);
+  drawWeapon(f.weapon, 20, -38 + bob, angle);
+  cx.restore();
+}
+
+/* ===== მტრები ===== */
+function drawEnemy(e, t) {
+  const d = e.def, r = d.r;
+  const col = e.hurt > 0 ? '#ffffff' : d.col;
+  const wob = Math.sin(t * 4.2 + e.phase);
+  const fly = d.tags.includes('fly');
+
+  cx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  cx.beginPath();
+  cx.ellipse(e.x, GROUND + 3, r * (fly ? 0.7 : 1), r * 0.24, 0, 0, Math.PI * 2);
+  cx.fill();
+
+  cx.save();
+  cx.translate(e.x, e.y - r + (fly ? wob * 6 : 0));
+
+  if (e.type === 'wisp' || e.type === 'boss3') {
+    for (let i = 0; i < 7; i++) {
+      const ang = i * 0.95 + t * 1.15;
+      const dist = r * (0.4 + 0.12 * Math.sin(t * 3 + i));
+      circle(Math.cos(ang) * dist, Math.sin(ang) * dist * 0.75, r * 0.7, col + '54');
+    }
+    cx.globalAlpha = 0.92;
+    for (let i = 0; i < 5; i++) {
+      circle(Math.cos(i * 1.26 + t) * r * 0.4, Math.sin(i * 1.26 + t * 1.3) * r * 0.32, r * 0.64, col);
+    }
+    cx.globalAlpha = 1;
+    if (e.type === 'boss3') {
+      circle(0, 4, r * 0.42 + wob * 4, 'rgba(255, 215, 112, 0.42)');
+      circle(0, 4, r * 0.28 + wob * 2.5, '#ffd770');
+    }
+  } else if (e.type === 'thorn') {
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI + i * Math.PI / 8;
+      poly([
+        [Math.cos(a - 0.22) * r * 0.8, Math.sin(a - 0.22) * r * 0.8],
+        [Math.cos(a) * r * 1.6, Math.sin(a) * r * 1.6],
+        [Math.cos(a + 0.22) * r * 0.8, Math.sin(a + 0.22) * r * 0.8]
+      ], '#3a4718', '#1d240b', 1.5);
+    }
+    circle(0, 0, r, col);
+    cx.strokeStyle = '#2a3312';
+    cx.lineWidth = 2.2;
+    cx.stroke();
+    line(-8, r * 0.7, -10 - wob * 5, r, '#2f3a14', 4.5);
+    line(8, r * 0.7, 10 + wob * 5, r, '#2f3a14', 4.5);
+  } else if (e.type === 'moth') {
+    const fl = Math.sin(t * 20 + e.phase) * 11;
+    poly([[0, 0], [-r * 1.7, -r * 1.1 + fl], [-r * 1.15, r * 0.55]], col, '#3e2347', 2);
+    poly([[0, 0], [r * 1.7, -r * 1.1 + fl], [r * 1.15, r * 0.55]], col, '#3e2347', 2);
+    circle(-r * 0.88, -r * 0.28 + fl * 0.5, r * 0.26, '#f6deff');
+    circle(r * 0.88, -r * 0.28 + fl * 0.5, r * 0.26, '#f6deff');
+    circle(0, 0, r * 0.6, '#4a2d55');
+  } else if (e.type === 'crag' || e.type === 'boss1') {
+    poly([
+      [-r, r], [-r * 1.1, -r * 0.22], [-r * 0.42, -r * 1.05],
+      [r * 0.5, -r * 0.9], [r * 1.14, -r * 0.05], [r, r]
+    ], col, '#26201a', 3.2);
+    line(-r * 0.35, -r * 0.75, 0, 0, '#26201a', 3);
+    line(0, 0, r * 0.58, r * 0.32, '#26201a', 3);
+    poly([[-r * 0.4, -r], [0, -r * 0.92], [r * 0.35, -r * 0.85], [0, -r * 0.72]], '#5c743e');
+  } else if (e.type === 'frost' || e.type === 'boss2') {
+    poly([
+      [-r, r], [-r * 0.94, -r * 0.5], [0, -r * 1.08],
+      [r * 0.94, -r * 0.5], [r, r]
+    ], col, '#1a4c61', 3.2);
+    poly([[-r * 0.6, -r * 0.6], [-r * 1.15, -r * 1.6], [-r * 0.18, -r * 0.9]], '#ecfcff', '#5ba8c7', 1.5);
+    poly([[r * 0.6, -r * 0.6], [r * 1.15, -r * 1.6], [r * 0.18, -r * 0.9]], '#ecfcff', '#5ba8c7', 1.5);
+  } else {
+    circle(0, 0, r * 1.32, 'rgba(255, 114, 32, 0.28)');
+    poly([
+      [-r, r], [-r, 0], [-r * 0.5, -r * (1.08 + wob * 0.22)],
+      [-r * 0.15, -r * 0.5], [r * 0.15, -r * (1.4 - wob * 0.22)],
+      [r * 0.55, -r * 0.5], [r, -r * 0.88], [r, r]
+    ], col, '#6b220a', 3.2);
+    circle(0, r * 0.15, r * 0.48, '#ffd859');
+  }
+
+  if (e.chill > 0) {
+    cx.strokeStyle = '#9be8ff';
+    cx.lineWidth = 2.8;
+    cx.beginPath();
+    cx.arc(0, 0, r * 1.1, 0, Math.PI * 2);
+    cx.stroke();
+  }
+  if (e.burn > 0) {
+    for (let i = 0; i < 3; i++) {
+      circle((i - 1) * r * 0.45, -r * 0.75 - Math.abs(Math.sin(t * 14 + i)) * 11, 5.5, '#ff9a2e');
+    }
+  }
+
+  const ey = e.type === 'moth' ? -2 : -r * 0.15, ex = e.type === 'moth' ? 4 : r * 0.3;
+  circle(-ex - r * 0.12, ey, Math.max(2.8, r * 0.13), '#fff');
+  circle(ex - r * 0.12, ey, Math.max(2.8, r * 0.13), '#fff');
+  circle(-ex - r * 0.17, ey, Math.max(1.5, r * 0.065), '#111');
+  circle(ex - r * 0.17, ey, Math.max(1.5, r * 0.065), '#111');
+  cx.restore();
+
+  if (e.hp < e.hpMax) {
+    const bw = r * 2.1, by = e.y - r * 2.1 - 22 - (d.tags.includes('boss') ? r * 0.4 : 0);
+    box(e.x - bw / 2, by, bw, 7, 'rgba(0, 0, 0, 0.74)', 3.5);
+    box(e.x - bw / 2 + 1, by + 1, Math.max(0, (bw - 2) * clamp(e.hp / e.hpMax)), 5, '#ff6257', 2.5);
+  }
+}
+
+/* ===== პეიზაჟი: მრავალშრიანი პარალაქსი და მთის ნისლი ===== */
+function drawScenery(region, t, scroll = 0) {
+  const g = cx.createLinearGradient(0, 0, 0, GROUND);
+  g.addColorStop(0, region.sky[0]);
+  g.addColorStop(0.56, mix(region.sky[0], region.sky[1], 0.52));
+  g.addColorStop(1, region.sky[1]);
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, W, H);
+
+  const sunGlow = cx.createRadialGradient(745, 100, 6, 745, 100, 195);
+  sunGlow.addColorStop(0, region.sun + 'aa');
+  sunGlow.addColorStop(0.42, region.sun + '36');
+  sunGlow.addColorStop(1, 'transparent');
+  cx.fillStyle = sunGlow;
+  cx.fillRect(540, 0, 410, 300);
+  circle(745, 100, 28, region.sun);
+  circle(745, 100, 18, mix(region.sun, '#ffffff', 0.38));
+
+  // სინათლის სხივები მთებზე
+  cx.save();
+  cx.globalAlpha = 0.07 + 0.02 * Math.sin(t * 0.8);
+  poly([[745, 100], [520, GROUND], [640, GROUND]], region.sun);
+  poly([[745, 100], [670, GROUND], [830, GROUND]], region.sun);
+  cx.restore();
+
+  for (let i = 0; i < 6; i++) {
+    const cxPos = ((i * 210 - scroll * 0.07 - t * 7.5) % (W + 240) + (W + 240)) % (W + 240) - 120;
+    const cyPos = 64 + (i % 3) * 32;
+    cx.fillStyle = 'rgba(255, 255, 255, 0.13)';
+    cx.beginPath();
+    cx.ellipse(cxPos, cyPos, 60, 16, 0, 0, Math.PI * 2);
+    cx.ellipse(cxPos + 32, cyPos - 7, 38, 14, 0, 0, Math.PI * 2);
+    cx.ellipse(cxPos - 30, cyPos - 4, 34, 12, 0, 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  const ridge = (base, amp, step, col, seed, spd, rimCol) => {
+    const pts = [[0, H]];
+    const off = (scroll * spd) % (step * 5);
+    for (let x = -step * 5, i = 0; x <= W + step * 5; x += step, i++) {
+      const idx = Math.abs(i);
+      pts.push([x - off, base - ((idx * 7 + seed) % 5) / 4 * amp - (idx % 2) * amp * 0.5]);
+    }
+    pts.push([W, H]);
+    poly(pts, col, rimCol, rimCol ? 1.5 : 0);
+  };
+  ridge(300, 128, 90, region.far, 2, 0.16, region.accent + '44');
+
+  // ნისლის ფენა ქედებს შორის
+  const fogGrad = cx.createLinearGradient(0, 215, 0, 355);
+  fogGrad.addColorStop(0, 'transparent');
+  fogGrad.addColorStop(0.5, region.fog);
+  fogGrad.addColorStop(1, 'transparent');
+  cx.fillStyle = fogGrad;
+  cx.fillRect(0, 210 + Math.sin(t * 0.55) * 10, W, 145);
+
+  ridge(380, 70, 56, region.near, 4, 0.4, null);
+
+  const gg = cx.createLinearGradient(0, GROUND, 0, H);
+  gg.addColorStop(0, region.ground);
+  gg.addColorStop(0.55, mix(region.ground, '#120c08', 0.42));
+  gg.addColorStop(1, mix(region.ground, '#080604', 0.74));
+  cx.fillStyle = gg;
+  cx.fillRect(0, GROUND, W, H - GROUND);
+  line(0, GROUND, W, GROUND, mix(region.ground, '#ffffff', 0.24), 3.5);
+
+  cx.fillStyle = 'rgba(28, 19, 12, 0.54)';
+  cx.fillRect(0, GROUND + 5, W, 26);
+  for (let i = 0; i < 18; i++) {
+    const rx = ((i * 62 - scroll) % (W + 62) + (W + 62)) % (W + 62) - 31;
+    circle(rx, GROUND + 15 + (i % 3) * 5, 3.2 + (i % 2) * 1.6, 'rgba(16, 11, 7, 0.55)');
+  }
+
+  // მოქანავე ბალახის კონები გზის პირას
+  for (let i = 0; i < 14; i++) {
+    const gx = ((i * 78 - scroll * 0.85) % (W + 80) + (W + 80)) % (W + 80) - 40;
+    const sway = Math.sin(t * 3.2 + i) * 3.5;
+    line(gx, GROUND + 2, gx - 4 + sway, GROUND - 8, mix(region.ground, '#b8d878', 0.35), 2);
+    line(gx + 3, GROUND + 2, gx + 5 + sway, GROUND - 10, mix(region.ground, '#8ab858', 0.35), 2);
+  }
+
+  // მთის სასიგნალო კოშკი და ცეცხლის შუქი
+  poly([[868, 348], [877, 220], [908, 220], [917, 348]], '#26201c', '#120e0c', 2.2);
+  box(862, 206, 58, 20, '#322925', 3);
+  strokeBox(862, 206, 58, 20, '#120e0c', 2, 3);
+  const torch = 0.75 + 0.25 * Math.sin(t * 8);
+  const bGlow = cx.createRadialGradient(891, 196, 2, 891, 196, 48 + torch * 8);
+  bGlow.addColorStop(0, 'rgba(255, 196, 92, 0.55)');
+  bGlow.addColorStop(1, 'transparent');
+  cx.fillStyle = bGlow;
+  cx.fillRect(830, 140, 122, 110);
+  circle(891, 196, 11 + torch * 3, `rgba(255, 160, 60, ${0.22 + torch * 0.16})`);
+  circle(891, 196, 5 + torch * 1.5, '#ffb862');
+}
+
+/* ===== ზედა HUD ===== */
+function drawTopHud() {
+  if (mode === 'title') return;
+  panelBox(12, 10, 936, 42, 'rgba(22, 15, 11, 0.95)', '#825e3e', 12);
+
+  box(20, 16, 96, 30, '#4f2c18', 14);
+  strokeBox(20, 16, 96, 30, '#b2723e', 1.5, 14);
+  text(`დღე ${S.day}`, 68, 31, 14.5, '#ffe2a6');
+
+  box(124, 16, 100, 30, 'rgba(0, 0, 0, 0.42)', 14);
+  circle(142, 31, 8.5, '#f6c453');
+  textPlain('🪙', 142, 31, 12, '#2b1604');
+  text(`${S.coins}`, 186, 31, 14.5, '#ffd86b');
+
+  let ix = 234;
+  for (const [k, n] of Object.entries(S.ore)) {
+    box(ix, 16, 68, 30, 'rgba(0, 0, 0, 0.36)', 8);
+    poly([[ix + 12, 36], [ix + 16, 24], [ix + 30, 24], [ix + 26, 36]], METALS[k].col, '#140f0c', 1.5);
+    text(`${n}`, ix + 48, 31, 13.5, n > 0 ? '#fff' : '#7a6a5d');
+    ix += 74;
+  }
+
+  ix += 6;
+  for (const [k, n] of Object.entries(S.gems)) {
+    box(ix, 16, 64, 30, 'rgba(0, 0, 0, 0.36)', 8);
+    poly([[ix + 20, 22], [ix + 27, 31], [ix + 20, 40], [ix + 13, 31]], GEMS[k].col, '#fff', 1.2);
+    text(`${n}`, ix + 45, 31, 13.5, n > 0 ? '#fff' : '#7a6a5d');
+    ix += 70;
+  }
+
+  if (mode === 'camp' || mode === 'shop' || mode === 'map') {
+    uiButton('nav-camp', 754, 15, 68, 32, 'დახლი', { active: mode === 'camp', size: 12, r: 8, onClick: () => goCamp() });
+    uiButton('nav-shop', 826, 15, 68, 32, 'სავაჭრო', { active: mode === 'shop', size: 12, r: 8, onClick: () => goShop() });
+    uiButton('nav-map', 898, 15, 42, 32, '🗺', { active: mode === 'map', size: 14, r: 8, onClick: () => goMap() });
+  }
+}
+
+/* ===== მდგომარეობები ===== */
+let mode = 'title';
+let forge = null, battle = null, order = null, fx = [];
+let tool = 'slag', speed = 1, paused = false, clock = 0, endTimer = 0, shake = 0;
+let queueIdx = 0;
+let ball = null;
+let reviewData = null;
+let marchDist = 0, marchTimer = 0;
+let confirmNew = false;
+let picked = null;
+
+const party = () => Object.keys(FIGHTERS).filter(id => FIGHTERS[id].from <= S.day);
+const weaponLabel = w => w ? `${TYPES[w.type].icon} ${METALS[w.metal].gen} ${TYPES[w.type].name}${w.gem ? ' · ' + GEMS[w.gem].name : ''}` : 'უიარაღოდ';
+
+/* ===== მაღაზიის ციკლი: რიგი, შეკვეთები, 4 სადგური ===== */
+const RECRUITS = ['r1', 'r2', 'r3', 'r4'];
+const TKEYS = Object.keys(TYPES);
+let custs = [], custsDay = 0, stations = [null, null, null, null], curSt = -1, shopT = 0;
+
+function newDay() {
+  RECRUITS.forEach(r => delete S.weapons[r]);
+  const p = party(), total = Math.min(5, p.length + 1 + (S.day > 4 ? 1 : 0));
+  const ids = p.concat(RECRUITS.slice(0, total - p.length));
+  let k = 0;
+  custs = ids.map((id, i) => {
+    const w = S.weapons[id], ok = w && w.dur >= w.durMax * 0.3, n = S.day + i;
+    const type = id[0] === 'r' ? TKEYS[(n * 3 + i) % TKEYS.length] : (n % 2 ? TKEYS[(n >> 1) % TKEYS.length] : FIGHTERS[id].talent);
+    return { id, type, arrive: ok ? 0 : 1 + 6 * k++, pat: 75, max: 75, state: ok ? 'done' : 'wait' };
+  });
+  stations = [null, null, null, null];
+  shopT = 0; custsDay = S.day; picked = null;
+}
+function tickShop(dt) {
+  shopT += dt;
+  for (const c of custs) {
+    if (c.state === 'done' || c.state === 'gone' || shopT < c.arrive) continue;
+    c.pat -= dt * (c.state === 'taken' ? 0.4 : 1);
+    if (c.pat <= 0 && c.state === 'wait') { c.state = 'gone'; sfx('bad'); }
+  }
+}
+function initOrderFor(c) {
+  order = { id: c.id, type: c.type, metal: 'copper', gem: '' };
+  for (const m of Object.keys(S.ore)) if (S.ore[m] > 0) order.metal = m;
+}
+
+function goTitle() { mode = 'title'; buildControls(); }
+function goCamp(keep = true) {
+  mode = 'camp';
+  if (!keep || custsDay !== S.day || !custs.length) newDay();
+  picked = null;
+  buildControls();
+}
+function goShop() { mode = 'shop'; buildControls(); }
+function goMap() { mode = 'map'; buildControls(); }
+
+function spendMaterials() {
+  if (order.metal !== 'copper') S.ore[order.metal]--;
+  if (order.gem) S.gems[order.gem]--;
+}
+function startForge() {
+  const i = stations.findIndex(s => !s);
+  if (i < 0 || picked === null) return;
+  const c = custs[picked];
+  spendMaterials(); save();
+  forge = new Forge(order.type, order.metal, order.gem || null, S.up);
+  stations[i] = { c, type: order.type, forge, parkT: 0 };
+  c.state = 'taken'; picked = null; curSt = i; mode = 'forge';
+  buildControls();
+}
+function resume(i) {
+  const st = stations[i];
+  if (!st || !st.forge.parked) return;
+  const f = st.forge;
+  f.cold = clamp(1 - (clock - st.parkT) / 28);
+  f.parked = false;
+  f.next();
+  forge = f; curSt = i; mode = 'forge';
+  buildControls();
+}
+function giveWeapon(c, w, scores, bonus) {
+  S.weapons[c.id] = w; c.state = 'done'; save();
+  S.coins += bonus;
+  reviewData = { fighterId: c.id, weapon: w, scores, t: 0, bonus };
+  mode = 'review'; buildControls();
+}
+function deliver(scores) {
+  const st = stations[curSt], c = st.c, f = st.forge;
+  const w = makeWeapon(f.type, f.metal, f.gem, scores), d = f.design || DESIGNS[1];
+  w.power = Math.round(w.power * d.p * 10) / 10;
+  w.durMax = w.dur = Math.round(w.durMax * d.d);
+  w.look = { a: scores.assemble ?? 0.5, o: [0, 1, 2].map(i => clamp(((f.placed || [])[i]?.off ?? 0) / 60, -1, 1)) };
+  stations[curSt] = null; forge = null;
+  giveWeapon(c, w, scores, Math.round(clamp(c.pat / c.max) * 12));
+}
+function quickServe() {
+  const c = custs[picked], q = () => rand(0.38, 0.52);
+  spendMaterials();
+  const sc = { smelt: q(), pour: q(), hammer: q(), quench: q(), assemble: q() };
+  const w = makeWeapon(order.type, order.metal, order.gem || null, sc);
+  const bd = 1 - sc.assemble;
+  w.look = { a: sc.assemble, o: [0, 1, 2].map(() => rand(-bd, bd) * 1.6) };
+  giveWeapon(c, w, sc, 0);
+}
+function finishReview() { reviewData = null; goCamp(true); }
+
+function startMarch() {
+  mode = 'march';
+  marchTimer = 0;
+  buildControls();
+}
+function startBattle() {
+  battle = new Battle(S.day, custs.map(c => ({ id: c.id, weapon: S.weapons[c.id] || null })), S.up, S.level);
+  custsDay = 0;
+  fx = []; tool = 'slag'; paused = false; endTimer = 0; shake = 0;
+  mode = 'battle';
+  buildControls();
+}
+function finishEndScreen() {
+  const b = battle;
+  const won = b.result === 'win';
+  let bagList = [];
+  let joinedList = [];
+  if (won) {
+    S.coins += b.gained.coins + b.chest;
+    for (const k in b.gained.ore) S.ore[k] += b.gained.ore[k];
+    for (const k in b.gained.gems) S.gems[k] += b.gained.gems[k];
+    for (const f of b.fighters) if (f.weapon && f.id[0] !== 'r') S.weapons[f.id] = f.weapon;
+    S.stars[b.day] = Math.max(S.stars[b.day] || 0, b.stars);
+    S.day++;
+    bagList = [
+      ...Object.entries(b.gained.ore).map(([k, n]) => `${METALS[k].name} ×${n}`),
+      ...Object.entries(b.gained.gems).map(([k, n]) => `${GEMS[k].name} ×${n}`)
+    ];
+    joinedList = Object.values(FIGHTERS).filter(f => f.from === S.day).map(f => f.name);
+    save();
+  }
+  const finale = won && S.day === FINAL_DAY + 1 && !S.seenWin;
+  if (finale) { S.seenWin = true; save(); }
+  reviewData = { won, finale, stars: b.stars, coins: b.gained.coins, chest: b.chest, bagList, joinedList };
+  battle = null;
+  mode = 'end';
+  buildControls();
+}
+
+/* ===== სცენები ===== */
+function drawTitleScene(t) {
+  marchDist += 38 * 0.016;
+  drawScenery(REGIONS[0], t, marchDist);
+  drawAmbient();
+
+  drawWagon(210, GROUND, t, {
+    moving: true,
+    wheelRot: marchDist * 0.032,
+    horses: true,
+    weaponsRack: [
+      { type: 'sword', metal: 'steel', gem: 'ruby', dur: 50 },
+      { type: 'mace', metal: 'bronze', gem: 'amber', dur: 40 },
+      { type: 'bow', metal: 'iron', gem: 'saph', dur: 40 }
+    ]
+  });
+  drawFighter({ id: 'beka', x: 560, y: GROUND, weapon: { type: 'sword', metal: 'iron', gem: 'amber', dur: 50 }, swing: 0, hurt: 0 }, t, { walk: t * 7 });
+  drawFighter({ id: 'eleni', x: 630, y: GROUND, weapon: { type: 'bow', metal: 'bronze', gem: null, dur: 40 }, swing: 0, hurt: 0 }, t, { walk: t * 7 + 1.5 });
+
+  panelBox(175, 28, 610, 160, 'rgba(26, 16, 11, 0.95)', '#c9944a', 20);
+  strokeBox(183, 36, 594, 144, 'rgba(246, 196, 83, 0.24)', 1.5, 16);
+  text('გრდემლი და ნისლი', W / 2, 78, 44, '#ffd67a', 'center', 800, true);
+  text('მჭედლის ქარავანი · ჭედე იარაღი და დაანთე მთის კოშკები', W / 2, 126, 15.5, '#ead8c2', 'center', 600);
+
+  Object.entries(LEVELS).forEach(([k, l], idx) => {
+    uiButton('lvl-' + k, 278 + idx * 136, 148, 128, 30, l.name, {
+      active: S.level === k,
+      size: 13,
+      r: 8,
+      onClick: () => { S.level = k; if (hasSave) save(); sfx('click'); }
+    });
+  });
+
+  if (hasSave) {
+    uiButton('btn-cont', 250, 210, 240, 50, `გაგრძელება (დღე ${S.day})`, {
+      primary: true, size: 15.5, onClick: () => { sfx('good'); goCamp(false); }
+    });
+    uiButton('btn-new', 505, 210, 210, 50, confirmNew ? 'დარწმუნებული ხარ?' : 'ახალი თამაში', {
+      size: 14.5,
+      onClick: () => {
+        if (!confirmNew) { confirmNew = true; sfx('click'); return; }
+        confirmNew = false;
+        const lv = S.level; S = fresh(); S.level = lv; save(); sfx('good'); goCamp(false);
+      }
+    });
+  } else {
+    uiButton('btn-start', 350, 210, 260, 52, 'ახალი თამაში', {
+      primary: true, size: 17, onClick: () => { sfx('good'); goCamp(false); }
+    });
+  }
+}
+
+function drawCampScene(t) {
+  const region = regionOf(S.day);
+  drawScenery(region, t, 0);
+  drawAmbient();
+  drawWagon(155, GROUND, t, { moving: false, showCounter: true, driver: false, horses: false, weaponsRack: custs.map(c => S.weapons[c.id]).filter(Boolean) });
+
+  /* მომსვლელთა რიგი */
+  const line = custs.map((c, i) => ({ c, i })).filter(o => o.c.state === 'wait' && shopT >= o.c.arrive);
+  if (picked === null) {
+    text(line.length ? 'დააჭირე ჯარისკაცს და მიიღე შეკვეთა' : 'რიგი ცარიელია…', 650, 206, 20, '#fff4d8');
+    line.forEach((o, k) => {
+      const c = o.c, x = 400 + k * 120, y = 220;
+      drawFighter({ id: c.id, x, y: GROUND, weapon: null, swing: 0, hurt: 0 }, t, { facing: -1, scale: 1.3 });
+      box(x - 54, y - 6, 108, 86, '#2a1a10', 20);
+      box(x - 50, y - 2, 100, 78, '#fff4d8', 17);
+      drawWeapon({ type: c.type, metal: 'iron', dur: 1 }, x, y + 30, 0, 0.9);
+      textPlain(TYPES[c.type].name, x, y + 62, 14, '#2a1a10', 'center', 800);
+      const p = clamp(c.pat / c.max);
+      box(x - 44, GROUND + 22, 88, 7, '#120c09', 3);
+      box(x - 43, GROUND + 23, 86 * p, 5, p > 0.5 ? '#78d668' : p > 0.25 ? '#f6c453' : '#f05d50', 2);
+      text(FIGHTERS[c.id].name, x, GROUND + 12, 13);
+      hitboxes.push({ id: 'pick-' + c.id, x: x - 54, y: y - 6, w: 108, h: GROUND - y + 30, onClick: () => { picked = o.i; initOrderFor(c); sfx('click'); } });
+    });
+  } else {
+    const c = custs[picked];
+    drawFighter({ id: c.id, x: 410, y: GROUND, weapon: null, swing: 0, hurt: 0 }, t, { facing: -1, scale: 1.6 });
+    uiButton('back-line', 300, 180, 200, 40, '← რიგში დაბრუნება', { size: 14, onClick: () => { picked = null; sfx('click'); } });
+    panelBox(566, 176, 382, 276, 'rgba(28, 18, 13, 0.97)', '#a17344', 14);
+    text(`შეკვეთა: ${FIGHTERS[c.id].name} · ${TYPES[order.type].icon} ${TYPES[order.type].name}`, 757, 196, 15, '#ffd884');
+    textPlain('ლითონი', 582, 216, 12, '#cfb69a', 'left', 700);
+    Object.entries(METALS).forEach(([k, mt], idx) => {
+      const bx = 580 + (idx % 3) * 119, by = 226 + Math.floor(idx / 3) * 42;
+      uiButton('metal-' + k, bx, by, 114, 37, mt.name, { active: order.metal === k, disabled: k !== 'copper' && !S.ore[k], sub: k === 'copper' ? 'ულევი' : `მარაგში: ${S.ore[k]}`, size: 12, r: 8, onClick: () => { order.metal = k; sfx('click'); } });
+      circle(bx + 12, by + 13, 4.5, mt.col);
+    });
+    textPlain('ძვირფასი ქვა', 582, 318, 12, '#cfb69a', 'left', 700);
+    [['', { name: 'უბრალო', col: '#777' }], ...Object.entries(GEMS)].forEach(([k, gm], idx) => {
+      const bx = 580 + (idx % 2) * 179, by = 328 + Math.floor(idx / 2) * 36;
+      uiButton('gem-' + k, bx, by, 174, 31, gm.name, { active: order.gem === k, disabled: k !== '' && !S.gems[k], sub: k === '' ? 'ჩვეულებრივი' : `მარაგში: ${S.gems[k]}`, size: 11.5, r: 8, onClick: () => { order.gem = k; sfx('click'); } });
+      if (k) circle(bx + 13, by + 15, 4.5, gm.col);
+    });
+    const free = stations.some(s => !s);
+    uiButton('do-forge', 576, 398, 250, 48, '🔥 სამჭედლოში შესვლა', { primary: true, disabled: !free, sub: free ? '' : 'ყველა სადგური დაკავებულია', size: 16, r: 8, onClick: () => startForge() });
+    uiButton('do-quick', 832, 398, 110, 48, 'შეგირდი', { sub: '~45%', size: 13, r: 8, onClick: () => quickServe() });
+  }
+
+  /* სკაუტის ანგარიში */
+  const counts = {};
+  dayWaves(S.day).flat().forEach(tp => counts[tp] = (counts[tp] || 0) + 1);
+  panelBox(12, 456, 636, 74, 'rgba(22, 15, 11, 0.95)', '#6e4f37', 12);
+  textPlain(`🐕 სკაუტი: ${S.day > FINAL_DAY ? 'უსასრულო ლაშქრობა' : region.name}, დღე ${S.day}`, 26, 472, 12.5, '#ffd884', 'left', 700);
+  let ex = 26;
+  for (const [tp, cnt] of Object.entries(counts)) {
+    const label = `${ENEMIES[tp].name} ×${cnt}`;
+    circle(ex + 6, 491, 5.5, ENEMIES[tp].col);
+    textPlain(label, ex + 16, 491, 12, '#f1e4d3', 'left', 600);
+    ex += cx.measureText(label).width + 32;
+  }
+  textPlain(Object.keys(counts).slice(0, 3).map(tp => ENEMIES[tp].tip).join(' · '), 26, 512, 11, '#b9cfd8', 'left', 600);
+
+  const lack = custs.filter(c => !(S.weapons[c.id] && S.weapons[c.id].dur > 0)).length;
+  uiButton('btn-march', 654, 456, 294, 74, '⚔️ გზას დავადგეთ!', {
+    primary: true, sub: lack ? `${lack} უიარაღოა!` : 'ყველა შეიარაღებულია', size: 22, r: 12,
+    onClick: () => { sfx('wave'); startMarch(); }
+  });
+}
+
+function drawReviewScene(t) {
+  drawScenery(regionOf(S.day), t, 0);
+  const { fighterId, weapon, scores } = reviewData;
+  const f = FIGHTERS[fighterId];
+
+  drawWagon(155, GROUND, t, { moving: false, showCounter: true, driver: false, weaponsRack: [weapon] });
+  drawFighter({ id: fighterId, x: 350, y: GROUND, weapon, swing: Math.sin(t * 6) > 0.7 ? 0.15 : 0, hurt: 0 }, t, { facing: -1, scale: 1.08 });
+
+  const q = weapon.quality;
+  const react = q >= 92 ? 'შედევრია! ლეგენდარული!' : q >= 80 ? 'შესანიშნავი ნამუშევარია!' : q >= 65 ? 'კარგი იარაღია, გამოდგება!' : q >= 45 ? 'არაუშავს, წავა...' : 'ეჰ, ცოტა მრუდეა...';
+  panelBox(265, 92, 260, 78, '#f9ede0', '#6b4728', 14);
+  poly([[340, 170], [356, 170], [348, 188]], '#f9ede0', '#6b4728', 2);
+  textPlain(f.name, 395, 114, 15, '#2b180c', 'center', 800);
+  textPlain(react, 395, 142, 13.5, q >= 65 ? '#26691e' : '#8a3419', 'center', 700);
+
+  panelBox(556, 76, 386, 376, 'rgba(26, 17, 11, 0.98)', '#c9944a', 16);
+  text(`${grade(q)} · ${q}%`, 749, 108, 24, q >= 80 ? '#8ee07a' : q >= 60 ? '#ffd884' : '#ff986b');
+  text(weaponLabel(weapon), 749, 140, 15, '#f7e9d8');
+
+  STEPS.slice(1).forEach((s, idx) => {
+    const sy = 178 + idx * 31;
+    const sc = scores[s] ?? 0;
+    const name = s === 'assemble' && weapon.type === 'bow' ? 'ლარი' : (s === 'hammer' && (typeof weapon !== 'undefined' ? weapon : f).type === 'shield' ? 'შეღებვა' : STEP_NAMES[s]);
+    textPlain(name, 582, sy, 13.5, '#ead8c2', 'left', 700);
+    box(686, sy - 7, 176, 14, '#120c09', 7);
+    box(688, sy - 5, 172 * sc, 10, sc > 0.75 ? '#78d668' : sc > 0.45 ? '#f6c453' : '#f05d50', 5);
+    textPlain(`${Math.round(sc * 100)}%`, 914, sy, 13.5, '#fff', 'right', 700);
+  });
+
+  text(`ძალა: ${weapon.power}   ·   გამძლეობა: ${weapon.durMax}`, 749, 368, 15, '#ffd884');
+  if (reviewData.bonus) text(`სისწრაფის ბონუსი: +${reviewData.bonus} 🪙`, 749, 336, 14, '#8ee07a');
+  uiButton('btn-deliver', 604, 392, 290, 44, `გადაეცი ${f.name}ს და შემდეგი →`, {
+    primary: true, size: 14.5, onClick: () => { sfx('good'); finishReview(); }
+  });
+}
+
+function drawShopScene(t) {
+  drawScenery(regionOf(S.day), t, 0);
+  drawWagon(125, GROUND, t, { moving: false, driver: true });
+
+  panelBox(265, 62, 680, 464, 'rgba(24, 16, 11, 0.98)', '#ad7e48', 16);
+  text('სამჭედლოს სავაჭრო და გაუმჯობესებები', 605, 88, 19, '#ffd884');
+
+  textPlain('ლითონები და ძვირფასი ქვები', 286, 118, 13, '#cfb69a', 'left', 700);
+  const goods = [
+    ...Object.entries(METALS).filter(([k]) => k !== 'copper').map(([k, m], i) => ({ kind: 'ore', id: k, name: m.name, desc: `ძალა ×${m.p}`, cost: m.price, have: S.ore[k], col: m.col, from: [1, 3, 5, 9][i] })),
+    ...Object.entries(GEMS).map(([k, g]) => ({ kind: 'gems', id: k, name: g.name, desc: g.note.split(':')[0], cost: g.price, have: S.gems[k], col: g.col, from: k === 'amber' ? 1 : 4 }))
+  ];
+  goods.forEach((g, idx) => {
+    const gy = 134 + idx * 48;
+    const locked = S.day < g.from;
+    box(284, gy, 308, 42, 'rgba(0, 0, 0, 0.4)', 9);
+    strokeBox(284, gy, 308, 42, '#503929', 1.2, 9);
+    if (g.kind === 'ore') poly([[296, gy + 26], [300, gy + 15], [314, gy + 15], [310, gy + 26]], g.col, '#111', 1.2);
+    else poly([[305, gy + 13], [312, gy + 21], [305, gy + 29], [298, gy + 21]], g.col, '#fff', 1.2);
+
+    textPlain(`${g.name} (${g.have})`, 322, gy + 15, 13, '#fff', 'left', 700);
+    textPlain(g.desc, 322, gy + 31, 11, '#b8a08a', 'left', 500);
+
+    uiButton(`buy-${g.kind}-${g.id}`, 478, gy + 5, 106, 32, locked ? `დღე ${g.from}` : `${g.cost} 🪙`, {
+      disabled: locked || S.coins < g.cost,
+      size: 12, r: 7,
+      onClick: () => {
+        if (S.coins < g.cost) return;
+        S.coins -= g.cost; S[g.kind][g.id]++; save(); sfx('loot');
+      }
+    });
+  });
+
+  textPlain('სამჭედლოს გაუმჯობესება', 614, 118, 13, '#cfb69a', 'left', 700);
+  Object.entries(UPGRADES).forEach(([k, u], idx) => {
+    const uy = 134 + idx * 54;
+    const lv = S.up[k], cost = u.cost * (lv + 1);
+    box(612, uy, 316, 48, 'rgba(0, 0, 0, 0.4)', 9);
+    strokeBox(612, uy, 316, 48, '#503929', 1.2, 9);
+    textPlain(`${u.name} (${lv}/${u.max})`, 624, uy + 16, 13, '#ffd884', 'left', 700);
+    textPlain(u.desc, 624, uy + 34, 11, '#c2ab97', 'left', 500);
+
+    uiButton('up-' + k, 832, uy + 8, 88, 32, lv >= u.max ? 'სრულია' : `${cost} 🪙`, {
+      disabled: lv >= u.max || S.coins < cost,
+      size: 12, r: 7,
+      onClick: () => {
+        if (S.coins < cost || S.up[k] >= u.max) return;
+        S.coins -= cost; S.up[k]++; save(); sfx('good');
+      }
+    });
+  });
+
+  uiButton('shop-back', 612, 470, 316, 42, '← დახლთან დაბრუნება', {
+    primary: true, size: 14, onClick: () => { sfx('click'); goCamp(); }
+  });
+}
+
+function drawMapScene(t) {
+  const g = cx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#162030'); g.addColorStop(1, '#36241e');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+
+  poly([[0, 540], [180, 340], [420, 290], [660, 170], [880, 95], [960, 140], [960, 540]], '#261c18', '#6b4d36', 3);
+
+  panelBox(40, 62, 880, 456, 'rgba(22, 15, 11, 0.92)', '#ad7e48', 16);
+  text('მთის გზა სასიგნალო კოშკებისკენ (12 დღე)', W / 2, 92, 20, '#ffd884');
+
+  const nodes = DAYS.map((_, i) => {
+    const d = i + 1;
+    const col = i % 6, row = Math.floor(i / 6);
+    const nx = 140 + col * 136;
+    const ny = 200 + row * 145 - col * 14;
+    return { d, x: nx, y: ny };
+  });
+
+  cx.setLineDash([8, 6]);
+  cx.strokeStyle = '#c9944a';
+  cx.lineWidth = 3;
+  cx.beginPath();
+  nodes.forEach((n, i) => i ? cx.lineTo(n.x, n.y) : cx.moveTo(n.x, n.y));
+  cx.stroke();
+  cx.setLineDash([]);
+
+  nodes.forEach(n => {
+    const done = n.d < S.day;
+    const now = n.d === S.day;
+    const boss = n.d % 4 === 0;
+    const rad = now ? 28 : 23;
+
+    if (now) circle(n.x, n.y, 38 + Math.sin(t * 6) * 3, 'rgba(244, 124, 50, 0.36)');
+    circle(n.x, n.y, rad, now ? '#d96223' : done ? '#35592e' : boss ? '#5c2320' : '#2b1e17');
+    cx.strokeStyle = now ? '#ffd884' : done ? '#8ee07a' : boss ? '#ff7b6b' : '#7a5634';
+    cx.lineWidth = now ? 3 : 2;
+    cx.stroke();
+
+    text(`${n.d}`, n.x, n.y - 3, 15, '#fff');
+    const sub = S.stars[n.d] ? '★'.repeat(S.stars[n.d]) : boss ? 'ბოსი' : regionOf(n.d).name;
+    textPlain(sub, n.x, n.y + 34, 11, now ? '#ffd884' : '#cfb69a', 'center', 700);
+  });
+
+  uiButton('map-back', W / 2 - 140, 456, 280, 44, '← დახლთან დაბრუნება', {
+    primary: true, size: 14, onClick: () => { sfx('click'); goCamp(); }
+  });
+}
+
+/* ===== სამჭედლოს სცენები ===== */
+function drawForgeBackdrop(t) {
+  const pulse = 0.85 + 0.15 * Math.sin(t * 6.2);
+  const g = cx.createRadialGradient(W / 2, 540, 30, W / 2, 340, 780);
+  g.addColorStop(0, `rgba(156, 62, 22, ${pulse})`);
+  g.addColorStop(0.5, '#2b1710');
+  g.addColorStop(1, '#0f0b09');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, W, H);
+
+  box(0, 0, 34, H, '#1c120c', 0);
+  box(W - 34, 0, 34, H, '#1c120c', 0);
+  poly([[0, 0], [W, 0], [W - 42, 64], [42, 64]], '#18100a');
+
+  line(110, 64, 110, 130, '#50545e', 4.5);
+  circle(110, 136, 11, '#50545e');
+  line(850, 64, 850, 124, '#50545e', 4.5);
+  box(837, 124, 26, 15, '#42454f', 3);
+
+  for (let i = 0; i < 20; i++) {
+    const px = (i * 71 + Math.sin(t * 1.3 + i) * 38) % W;
+    const py = H - ((t * (26 + (i % 4) * 12) + i * 49) % H);
+    const alpha = Math.sin((py / H) * Math.PI) * 0.55;
+    circle(px, py, 2.2 + (i % 2), `rgba(255, 165, 62, ${alpha})`);
+  }
+}
+
+function drawForge(f, t) {
+  drawForgeBackdrop(t);
+
+  STEPS.forEach((s, i) => {
+    const x = 160 + i * 160;
+    const done = f.scores[s] !== undefined;
+    const active = i === f.i;
+    box(x - 62, 54, 124, 34, active ? '#d96626' : done ? '#365930' : '#221a16', 16);
+    strokeBox(x - 62, 54, 124, 34, active ? '#ffc27d' : done ? '#76c468' : '#4a382e', 1.6, 16);
+    const name = s === 'assemble' && f.type === 'bow' ? 'ლარი' : (s === 'hammer' && (typeof weapon !== 'undefined' ? weapon : f).type === 'shield' ? 'შეღებვა' : STEP_NAMES[s]);
+    text(done && s !== 'design' ? `${name} ${Math.round(f.scores[s] * 100)}%` : name, x, 71, 13.5, active ? '#fff' : '#e8dac9');
+  });
+
+  const step = f.step;
+  if (step) {
+    ({ design: drawDesign, smelt: drawSmelt, pour: drawPour, hammer: drawHammer, assemble: drawAssemble })[step](f, t);
+  }
+
+  for (const s of f.sparks) {
+    cx.globalAlpha = clamp(s.t / s.max);
+    circle(s.x, s.y, 3.5, s.col);
+    cx.globalAlpha = 1;
+  }
+  for (const p of f.pops) {
+    cx.globalAlpha = clamp(p.t * 2);
+    text(p.text, p.x, p.y, 24, p.col, 'center', 700);
+    cx.globalAlpha = 1;
+  }
+}
+
+function drawDesign(f) {
+  DESIGNS.forEach((d, i) => {
+    const x = 60 + i * 280;
+    panelBox(x, 150, 260, 290);
+    text(d.name, x + 130, 185, 20, '#f6c453');
+    poly(f.shape.outline.map(p => [x + 130 + (p[0] - 480) * 0.4, 290 + (p[1] - 270) * d.k * 0.7]), METALS[f.metal].col, '#2a1a10');
+    text(`ძალა ×${d.p}  გამძლეობა ×${d.d}`, x + 130, 405, 13);
+  });
+}
+function drawChop(f) {
+  drawAnvil();
+  circle(480, 310, 100, '#4d433b');
+  for (const b of f.bits) if (b.hp > 0) {
+    circle(b.x, b.y, 28, b.hp > 1 ? '#8b7b68' : METALS[f.metal].col);
+    circle(b.x - 8, b.y - 8, 7, '#e8dac9');
+  }
+}
+
+function drawSmelt(f, t) {
+  const m = METALS[f.metal];
+  const sq = f.hold ? 0.72 : 1;
+
+  drawBlacksmith(125, 495, t, {
+    scale: 1.3,
+    facing: 1,
+    armAngle: f.hold ? -0.15 + Math.sin(t * 16) * 0.12 : -0.45
+  });
+
+  poly([[150, 445], [275, 420 - 25 * sq], [275, 470 + 15 * sq], [150, 465]], '#5e3c24', '#1d120a', 3);
+  line(275, 445, 305, 445, '#3b3b42', 12);
+
+  box(296, 406, 268, 96, '#3d2f2a', 12);
+  strokeBox(296, 406, 268, 96, '#1a1310', 3, 12);
+  for (let i = 0; i < 8; i++) {
+    const h = (12 + f.temp * 0.75) * (0.7 + 0.3 * Math.sin(t * 10 + i * 2));
+    poly([[320 + i * 26, 412], [333 + i * 26, 412 - h], [346 + i * 26, 412]], i % 2 ? '#ffa834' : '#ff5a1e');
+  }
+
+  poly([[312, 224], [548, 224], [514, 372], [346, 372]], '#2c2c33', '#0e0e12', 6);
+  const melt = clamp(f.progress);
+  const surfY = 362 - melt * 98;
+  poly([[332, surfY], [528, surfY], [512, 362], [348, 362]], mix(m.col, '#ffb838', f.temp / 100));
+  for (let i = 0; i < 6 * (1 - melt); i++) {
+    circle(368 + i * 23, 345 - melt * 86 - (i % 2) * 14, 15 * (1 - melt * 0.6), m.col);
+  }
+  if (f.temp > f.hi) {
+    for (let i = 0; i < 8; i++) {
+      circle(342 + i * 25, 204 - ((t * 65 + i * 37) % 85), 9, 'rgba(55, 50, 50, 0.65)');
+    }
+  }
+
+  const x = 640, top = 110, h = 360, py = v => top + h - v / 100 * h;
+  box(x - 3, top - 3, 52, h + 6, '#0d0908', 11);
+  box(x, py(f.hi), 46, py(f.lo) - py(f.hi), '#3d943d', 0);
+  box(x, py(100), 46, py(f.hi) - py(100), 'rgba(215, 52, 42, 0.52)', 0);
+  strokeBox(x, top, 46, h, '#5e493c', 2, 8);
+  poly([[x - 4, py(f.temp)], [x - 28, py(f.temp) - 13], [x - 28, py(f.temp) + 13]], '#fff', '#140f0c', 2);
+  line(x, py(f.temp), x + 46, py(f.temp), '#fff', 4);
+  text('სიცხე', x + 23, top + h + 22, 15, '#e8d9c5');
+
+  box(268, 102, 324, 18, '#0d0908', 9);
+  box(270, 104, 320 * melt, 14, '#ffb02e', 7);
+  text(`${m.name} დნება… ${Math.round(melt * 100)}%`, 430, 138, 17);
+  if (f.burn > 0.02) text(`დამწვარი: ${Math.round(f.burn * 100)}%`, 430, 166, 15, '#ff7b6b');
+}
+
+function moldPath(f) { return f.shape.outline.map(p => [p[0] * 0.8 + 100, p[1] * 0.55 + 260]); }
+function drawPour(f, t) {
+  const m = METALS[f.metal];
+
+  drawBlacksmith(675, 480, t, {
+    scale: 1.28,
+    facing: -1,
+    holdItem: 'tongs',
+    armAngle: -0.5 - f.tilt * 0.7
+  });
+
+  box(226, 328, 460, 154, '#735438', 16);
+  strokeBox(226, 328, 460, 154, '#2b1d12', 3, 16);
+  const pts = moldPath(f);
+  poly(pts, '#1f1510', '#d6b287', 4);
+
+  cx.save();
+  cx.beginPath();
+  pts.forEach((p, i) => i ? cx.lineTo(...p) : cx.moveTo(...p));
+  cx.closePath();
+  cx.clip();
+  const ys = pts.map(p => p[1]), top = Math.min(...ys), bot = Math.max(...ys);
+  const level = bot - (bot - top) * clamp(f.fill / 100);
+  cx.fillStyle = mix(m.col, '#ffa336', 0.62);
+  cx.fillRect(0, level, W, bot - level);
+  cx.restore();
+
+  cx.save();
+  cx.translate(500, 185);
+  cx.rotate(-f.tilt * 1.25);
+  poly([[-10, -40], [110, -40], [90, 60], [10, 60]], '#34343c', '#111', 5);
+  box(0, -40, 100, 16, mix(m.col, '#ffb838', 0.65), 2);
+  cx.restore();
+
+  const flow = f.flow || 0;
+  if (flow > 0 && f.wait <= 0) {
+    line(486, 155 + (1 - f.tilt) * 40, 478, 330, '#ffb838', 3.5 + flow * 0.22);
+    circle(478, 332, 8 + flow * 0.15, 'rgba(255, 195, 75, 0.45)');
+    if (flow > f.limit) {
+      for (let i = 0; i < 10; i++) {
+        circle(478 + Math.sin(i * 9 + t * 20) * 58, 325 + ((t * 120 + i * 23) % 45), 4.5, '#ffb02e');
+      }
+    }
+  }
+
+  const x = 820, y = 120, h = 340, py = v => y + h - v / 122 * h;
+  box(x - 3, y - 3, 46, h + 6, '#0d0908', 10);
+  box(x, py(103), 40, py(97) - py(103) + 6, '#3d943d', 0);
+  box(x + 6, py(f.fill), 28, y + h - py(f.fill), '#ffb02e', 3);
+  line(x - 8, py(100), x + 48, py(100), '#fff', 3);
+  text('ყალიბი', x + 20, y + h + 22, 15, '#e8d9c5');
+
+  text('ნაკადი', 120, 130, 15, '#e8d9c5');
+  const fy = v => 440 - v / 55 * 270;
+  box(97, 167, 46, 276, '#0d0908', 10);
+  box(100, fy(Math.min(55, flow)), 40, 440 - fy(Math.min(55, flow)), flow > (f.limit || 30) ? '#e4513f' : '#ffb02e', 3);
+  line(90, fy(f.limit || 30), 150, fy(f.limit || 30), '#ff7b6b', 3);
+  if (f.spill > 1) text(`დაღვრილი: ${Math.round(f.spill)}`, 460, 510, 18, '#ff7b6b');
+}
+
+function drawAnvil() {
+  poly([[175, 390], [785, 390], [722, 432], [582, 442], [614, 522], [346, 522], [378, 442], [248, 432]], '#4b4d58', '#141419', 5);
+  line(205, 396, 755, 396, '#7d8090', 3);
+}
+function drawHammer(f, t) {
+  const paint = f.type === 'shield';
+  drawBlacksmith(230, 415, t, { scale: 1.28, facing: 1, holdItem: 'hammer', armAngle: f.hammerAnim ? 0.4 : -1.1 });
+  drawAnvil();
+  poly(f.shape.outline, mix(METALS[f.metal].col, '#ff7a1e', paint ? 0 : 0.35), '#261006', 4);
+  for (const p of f.spots) circle(p.x, p.y, paint && p.done ? 26 : 8, p.done ? (paint ? '#b5362c' : '#fff6c8') : 'rgba(255,255,255,.35)');
+  if (f.hammerAnim) {
+    const { x, y } = f.hammerAnim;
+    line(x, y, x + 85, y - 85, '#6e4926', 10);
+    box(x - 24, y - 18, 48, 26, '#363842', 5);
+  }
+  const k = Math.round(f.spots.filter(p => p.done).length / f.spots.length * 100);
+  text(paint ? `შეღებილია ${k}%` : `კიდე ${k}% · დარტყმა ${f.strikes}`, W / 2, 130, 18);
+}
+
+function drawQuench(f, t) {
+  const col = heatColor(f.color);
+  const y = f.dunked ? 385 : 225;
+
+  drawBlacksmith(205, 495, t, {
+    scale: 1.3,
+    facing: 1,
+    holdItem: 'tongs',
+    armAngle: f.dunked ? -0.15 : -0.75
+  });
+
+  box(298, 368, 364, 144, '#4b3422', 16);
+  strokeBox(298, 368, 364, 144, '#1c120b', 3, 16);
+  line(298, 412, 662, 412, '#2d2f36', 7);
+  line(298, 472, 662, 472, '#2d2f36', 7);
+  box(316, 370, 328, 28, '#131d14', 6);
+
+  cx.save();
+  cx.translate(0, y - 270);
+  poly(f.shape.outline.map(p => [p[0] * 0.75 + 118, (p[1] - 270) * 0.75 + 270]), col, '#111', 3);
+  cx.restore();
+
+  if (f.dunked) {
+    for (let i = 0; i < 16; i++) {
+      circle(330 + i * 21, 370 - ((t * 115 + i * 41) % 135), 11, 'rgba(230, 235, 240, 0.38)');
+    }
+  }
+
+  const x = 180, w = 600;
+  box(x - 3, 107, w + 6, 36, '#0d0908', 8);
+  for (let i = 0; i < 100; i++) {
+    cx.fillStyle = heatColor(i / 100);
+    cx.fillRect(x + i * w / 100, 110, w / 100 + 1, 30);
+  }
+  cx.strokeStyle = '#8ee07a';
+  cx.lineWidth = 5;
+  cx.strokeRect(x + (f.target - 0.035) * w, 106, 0.07 * w, 38);
+  poly([[x + f.color * w, 146], [x + f.color * w - 12, 168], [x + f.color * w + 12, 168]], '#fff', '#000', 2);
+}
+
+const BOW_PARTS = ['საჭერი', 'რქის ბუნიკი', 'ლარი'];
+const slotsOf = type => type === 'bow' ? [[545, 290], [480, 130], [480, 290]] : [[480, 262], [480, 305], [480, 356]];
+const trayY = k => 150 + k * 110;
+function drawPart(type, i, style, x, y) {
+  if (type === 'axe' || type === 'shield') type = 'mace';
+  const metal = ['#c9963f', '#b9c4d2', '#c94a40'][style], wrap = ['#6b4423', '#2f5a8a', '#7a2f2f'][style];
+  const sq = (w, h, col, r) => { box(x - w / 2 - 3, y - h / 2 - 3, w + 6, h + 6, '#24170c', r + 2); box(x - w / 2, y - h / 2, w, h, col, r); };
+  if (type === 'bow') {
+    if (i === 0) sq(30, 76, wrap, 9);
+    else if (i === 1) poly([[x - 14, y + 12], [x, y - 22], [x + 14, y + 12]], metal, '#24170c', 3);
+    else { line(x, y - 160 * (x > 700 ? 0.25 : 1), x, y + 160 * (x > 700 ? 0.25 : 1), ['#f0e6d5', '#ffd36b', '#ff8a7a'][style], 5); }
+  } else if (i === 0) sq([112, 92, 126][style], [24, 30, 18][style], metal, [8, 14, 3][style]);
+  else if (i === 1) { sq(28, 62, wrap, 5); for (let k = 0; k < 4; k++) line(x - 14, y - 24 + k * 13, x + 14, y - 16 + k * 13, '#24170c', 3); }
+  else if (style === 1) poly([[x, y - 24], [x + 24, y], [x, y + 24], [x - 24, y]], metal, '#24170c', 3);
+  else sq(44, 44, metal, style ? 6 : 22);
+}
+Forge.prototype.assembleTick = function () {};
+const basePress = Forge.prototype.press, baseRelease = Forge.prototype.release;
+Forge.prototype.press = function (x, y) {
+  if (this.step !== 'assemble') return basePress.call(this, x, y);
+  if (this.wait > 0 || this.done || x === undefined || x < 720) return;
+  const k = [0, 1, 2].find(k => Math.abs(y - trayY(k)) < 52);
+  if (k !== undefined) this.drag = { style: k };
+};
+Forge.prototype.release = function () {
+  if (this.step !== 'assemble') return baseRelease.call(this);
+  const d = this.drag; this.drag = null;
+  if (!d) return;
+  this.got = this.got || [];
+  const [tx, ty] = slotsOf(this.type)[this.got.length], dist = Math.hypot(pointer.x - tx, pointer.y - ty);
+  if (dist > 90) return;
+  const q = clamp(1 - Math.max(0, dist - 6) / 45);
+  this.got.push({ x: pointer.x, y: pointer.y, style: d.style, q });
+  this.emit('clank');
+  this.pop(q > 0.85 ? 'ზუსტად!' : q > 0.5 ? 'კარგია' : 'ცერადაა', tx - 140, ty, q > 0.85 ? '#9cff8a' : '#ffd36b');
+  if (this.got.length >= 3) this.score(this.got.reduce((a, g) => a + g.q, 0) / 3);
+};
+function drawAssemble(f, t) {
+  const m = METALS[f.metal], got = f.got || [], i = got.length;
+  drawBlacksmith(185, 495, t, { scale: 1.28, facing: 1, holdItem: 'hammer', armAngle: -0.4 });
+  if (f.type === 'bow') {
+    for (const [col, w] of [['#140f0c', 24], [m.col, 17]]) { cx.strokeStyle = col; cx.lineWidth = w; cx.beginPath(); cx.moveTo(480, 130); cx.quadraticCurveTo(610, 290, 480, 450); cx.stroke(); }
+    if (f.gem) circle(545, 225, 10, GEMS[f.gem].col);
+  } else {
+    box(472, 244, 16, 122, mix(m.col, '#000', 0.3), 3);
+    if (f.type === 'sword') poly([[458, 250], [460, 116], [480, 82], [500, 116], [502, 250]], m.col, '#111', 3);
+    else if (f.type === 'spear') poly([[480, 76], [518, 164], [492, 250], [468, 250], [442, 164]], m.col, '#111', 3);
+    else { for (let a = 0; a < 8; a++) line(480, 170, 480 + Math.cos(a * 0.785) * 74, 170 + Math.sin(a * 0.785) * 74, m.col, 14); circle(480, 170, 52, m.col); line(480, 210, 480, 250, m.col, 24); }
+    if (f.gem) circle(480, 225, 9, GEMS[f.gem].col);
+  }
+  got.forEach((g, n) => drawPart(f.type, n, g.style, g.x, g.y));
+  if (i >= 3) return;
+  const [tx, ty] = slotsOf(f.type)[i];
+  cx.setLineDash([7, 6]); cx.strokeStyle = '#ffe27a'; cx.lineWidth = 3; cx.beginPath(); cx.arc(tx, ty, 30 + Math.sin(t * 5) * 3, 0, 7); cx.stroke(); cx.setLineDash([]);
+  panelBox(730, 66, 200, 432, '#2a1a12', '#a37544', 14);
+  text((f.type === 'bow' ? BOW_PARTS : PARTS[f.type])[i], 830, 84, 18, '#ffd36b');
+  for (let k = 0; k < 3; k++) {
+    box(748, trayY(k) - 50, 164, 100, '#4d3423', 10);
+    drawPart(f.type, i, k, 830, trayY(k));
+  }
+  if (f.drag) drawPart(f.type, i, f.drag.style, pointer.x, pointer.y);
+}
+
+/* ===== მსვლელობა ===== */
+function drawMarchScene(t) {
+  marchDist += 210 * 0.016;
+  drawScenery(regionOf(S.day), t, marchDist);
+  drawAmbient();
+
+  const rack = party().map(id => S.weapons[id]).filter(Boolean);
+  drawWagon(155, GROUND, t, {
+    moving: true,
+    wheelRot: marchDist * 0.032,
+    horses: false,
+    weaponsRack: rack
+  });
+
+  party().forEach((id, idx) => {
+    drawFighter({
+      id,
+      x: 410 + idx * 78,
+      y: GROUND,
+      weapon: S.weapons[id] || null,
+      swing: 0,
+      hurt: 0
+    }, t, { walk: t * 11 + idx * 1.4 });
+  });
+
+  panelBox(W / 2 - 220, 74, 440, 66, 'rgba(22, 15, 11, 0.92)', '#c9944a', 14);
+  text(`დღე ${S.day} · ${S.day > FINAL_DAY ? 'უსასრულო ლაშქრობა' : regionOf(S.day).name}`, W / 2, 98, 19, '#ffd884');
+  text('ქარავანი მთის ბილიკს მიუყვება…', W / 2, 122, 13.5, '#ead8c2');
+}
+
+/* ===== ბრძოლა ===== */
+function drawBattle(b, fx, t, aim, shakeVal) {
+  cx.save();
+  if (shakeVal > 0) cx.translate(rand(-shakeVal, shakeVal), rand(-shakeVal, shakeVal));
+
+  drawScenery(regionOf(b.day), t, b.scroll);
+  drawAmbient();
+
+  const rack = b.fighters.map(f => f.weapon).filter(Boolean);
+  drawWagon(105, GROUND, t, {
+    moving: b.running,
+    wheelRot: b.scroll * 0.032,
+    driver: true,
+    horses: false,
+    weaponsRack: rack
+  });
+
+  if (b.box) {
+    const x = b.box.x, y = GROUND;
+    if (b.box.open) circle(x, y - 40, 46 + Math.sin(t * 9) * 4, 'rgba(255, 214, 110, 0.3)');
+    box(x - 28, y - 30, 56, 30, '#7a4a22', 4);
+    box(x - 30, y - (b.box.open ? 52 : 40), 60, 12, '#a8703a', 4);
+    box(x - 4, y - 24, 8, 11, '#f6c453', 2);
+  }
+  b.fighters.forEach((f, i) => drawFighter(f, t, (f.run || b.running) && f.hp > 0 ? { walk: t * 11 + i * 1.4 } : {}));
+  b.enemies.filter(e => e.x < W + 40).forEach(e => drawEnemy(e, t));
+
+  for (const f of b.fighters) {
+    const y = GROUND + 14;
+    box(f.x - 28, y, 56, 7, '#0b0807', 3.5);
+    box(f.x - 27, y + 1, 54 * f.hp / f.hpMax, 5, '#72d16a', 2.5);
+    box(f.x - 28, y + 9, 56, 7, '#0b0807', 3.5);
+    if (f.weapon) {
+      const ratio = f.weapon.dur / f.weapon.durMax;
+      box(f.x - 27, y + 10, 54 * ratio, 5, ratio < 0.25 ? '#ff9b3d' : '#7ec2ff', 2.5);
+    }
+    text(FIGHTERS[f.id].name, f.x, y + 29, 12.5);
+    if (f.hp > 0 && (!f.weapon || f.weapon.dur <= 0)) {
+      text(f.weapon ? 'გატყდა!' : 'უიარაღო', f.x, f.y - 102 - (f.x % 3) * 6, 12, '#ffb36b');
+    }
+  }
+
+  for (const l of b.loot) {
+    const c = l.kind === 'coin' ? '#f6c453' : l.kind === 'ore' ? METALS[l.id].col : GEMS[l.id].col;
+    if (l.t < 1.5 && Math.floor(l.t * 8) % 2) continue;
+    circle(l.x, l.y, 20 + Math.sin(t * 8 + l.x) * 3, c + '36');
+    circle(l.x, l.y, 14, 'rgba(255, 255, 255, 0.2)');
+    if (l.kind === 'coin') { circle(l.x, l.y, 10, '#f6c453'); circle(l.x, l.y, 6, '#d99a22'); }
+    else if (l.kind === 'ore') {
+      poly([[l.x - 10, l.y + 6], [l.x - 7, l.y - 7], [l.x + 4, l.y - 9], [l.x + 11, l.y + 1], [l.x + 6, l.y + 8]], c, '#140f0c', 1.8);
+    } else {
+      poly([[l.x, l.y - 11], [l.x + 9, l.y], [l.x, l.y + 11], [l.x - 9, l.y]], c, '#fff', 1.8);
+    }
+  }
+
+  for (const p of fx) {
+    if (p.kind === 'text') {
+      text(p.text, p.x, p.y, p.size || 15, p.col, 'center', 700);
+    } else if (p.kind === 'dot') {
+      circle(p.x, p.y, p.r * p.t * 2.1, p.col);
+    } else if (p.kind === 'arrow') {
+      const k = 1 - p.t / 0.18;
+      const x = p.x + (p.x2 - p.x) * k, y = p.y + (p.y2 - p.y) * k;
+      line(x - 18, y, x + 5, y, p.col || '#f5e7c6', 3.5);
+    } else if (p.kind === 'ring') {
+      cx.strokeStyle = p.col;
+      cx.lineWidth = 9 * p.t;
+      cx.beginPath();
+      cx.arc(p.x, p.y, 90 * (1.1 - p.t), 0, Math.PI * 2);
+      cx.stroke();
+    }
+  }
+
+  if (aim) {
+    circle(aim.x, aim.y, 90, 'rgba(255, 145, 45, 0.16)');
+    cx.setLineDash([9, 7]);
+    cx.strokeStyle = '#ffb347';
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.arc(aim.x, aim.y, 90, 0, Math.PI * 2);
+    cx.stroke();
+    cx.setLineDash([]);
+  }
+
+  cx.restore();
+
+  panelBox(W / 2 - 140, 56, 280, 30, 'rgba(20, 14, 10, 0.9)', '#94673c', 15);
+  text(`ტალღა ${Math.max(1, b.wave)} / ${b.waves.length}   ·   +${b.gained.coins} 🪙`, W / 2, 71, 14, '#ffd884');
+
+  const boss = b.enemies.find(e => e.def.tags.includes('boss'));
+  if (boss) {
+    box(278, 92, 404, 16, 'rgba(12, 8, 7, 0.85)', 8);
+    box(280, 94, 400 * clamp(boss.hp / boss.hpMax), 12, '#e0483e', 6);
+    text(boss.def.name, W / 2, 122, 15, '#ffb4a8');
+  }
+}
+
+function drawEndScene(t) {
+  drawScenery(regionOf(S.day), t, 0);
+  drawWagon(155, GROUND, t, { moving: false, driver: true });
+
+  const { won, finale, stars, coins, chest, bagList, joinedList } = reviewData;
+  panelBox(275, 86, 560, 360, 'rgba(24, 16, 11, 0.98)', '#c9944a', 18);
+
+  text(finale ? 'კოშკები ისევ ანთია!' : won ? 'დღე მოგებულია!' : 'ქარავანი უკან დაიხია', 555, 126, 26, won ? '#ffd884' : '#ff867a', 'center', 800, true);
+
+  if (won) {
+    text('★'.repeat(stars) + '☆'.repeat(3 - stars), 555, 174, 38, '#f6c453');
+    text(`მონეტები: +${coins}   ·   ზარდახშა: +${chest} 🪙`, 555, 224, 16, '#fff');
+    text(bagList.length ? 'ნადავლი: ' + bagList.join(', ') : 'მასალა ვერ აკრიფე', 555, 256, 14.5, '#ead8c2');
+    if (joinedList.length) {
+      box(335, 282, 440, 34, 'rgba(120, 214, 104, 0.16)', 10);
+      strokeBox(335, 282, 440, 34, '#78d668', 1.5, 10);
+      text(`ქარავანს შეუერთდა: ${joinedList.join(', ')}`, 555, 299, 14, '#8ee07a');
+    }
+    if (finale) {
+      text('ნისლის გული გაქრა. შეგიძლია განაგრძო უსასრულო ლაშქრობა.', 555, 336, 13.5, '#cfb69a');
+    }
+  } else {
+    text('იარაღი ბრძოლამდელ მდგომარეობაში დაგიბრუნდა.', 555, 196, 15, '#ead8c2');
+    text('შეცვალე ტიპი, ლითონი ან ქვა მტრის მიხედვით და სცადე თავიდან.', 555, 226, 14, '#c2ab97');
+  }
+
+  uiButton('end-camp', 415, 376, 280, 48, 'დახლთან დაბრუნება', {
+    primary: true, size: 15.5, onClick: () => { sfx('click'); goCamp(false); }
+  });
+}
+
+/* ===== კონტროლები ===== */
+function buildControls() {
+  if (mode === 'forge') {
+    const s = forge.step;
+    const key = s === 'assemble' && forge.type === 'bow' ? 'string' : s;
+    const main = { smelt: 'საბერველი', pour: 'დასხი', quench: 'ჩააგდე ზეთში', }[s];
+    controls.innerHTML = `<span class="hint-pill">${HINTS[key] || ''}</span>
+      ${main ? `<button class="primary big" id="hold">${main} <kbd>Space</kbd></button>` : ''}
+      ${s === 'pour' ? '<button data-act="poured">დასრულება <kbd>Enter</kbd></button>' : ''}
+      <button id="mute" type="button">${muted ? '🔇' : '🔊'}</button>`;
+    controls.dataset.step = s || '';
+    const h = document.getElementById('hold');
+    if (h) h.addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); forge && forge.press(); });
+  } else if (mode === 'battle') {
+    controls.innerHTML = `
+      <button data-act="tool" data-tool="slag">💣 ზარბაზანი <kbd>1</kbd><em></em></button>
+      <button data-act="tool" data-tool="mend">🔧 შეკეთება <kbd>2</kbd><em></em></button>
+      <button data-act="tool" data-tool="balm">🌿 მალამო <kbd>3</kbd><em></em></button>
+      <button data-act="pause">პაუზა <kbd>P</kbd></button>
+      <button data-act="speed">სიჩქარე ×${speed}</button>
+      <button data-act="retreat">უკან დახევა</button>
+      <button id="mute" type="button">${muted ? '🔇' : '🔊'}</button>`;
+    controls.dataset.step = 'battle';
+  } else {
+    const tips = {
+      title: 'აირჩიე სირთულე და დაიწყე ქარავნის მოგზაურობა',
+      camp: 'დააჭირე ჯარისკაცს, მიიღე შეკვეთა და დაამზადე იარაღი ბოლომდე. რიგში მყოფები კი მოთმინებას კარგავენ!',
+      review: 'შეაფასე გამოჭედილი იარაღი და გადაეცი მებრძოლს',
+      shop: 'შეიძინე იშვიათი ლითონები, ქვები და გააუმჯობესე სამჭედლო',
+      map: '12-დღიანი გზა მთის მწვერვალისკენ · ყოველ მე-4 დღეს ბოსი გელის',
+      march: 'ქარავანი მიემართება მტრის შესახვედრად…',
+      end: 'დაბრუნდი დახლთან ახალი იარაღების გამოსაჭედად'
+    };
+    controls.innerHTML = `<span class="hint-pill">${tips[mode] || ''}</span>
+      <button id="mute" type="button">${muted ? '🔇' : '🔊'}</button>`;
+    controls.dataset.step = mode;
+  }
+  const mBtn = document.getElementById('mute');
+  if (mBtn) mBtn.addEventListener('click', () => { muted = !muted; mBtn.textContent = muted ? '🔇' : '🔊'; });
+}
+
+function refreshTools() {
+  for (const btn of controls.querySelectorAll('[data-tool]')) {
+    const id = btn.dataset.tool, cd = battle.cd[id];
+    btn.classList.toggle('on', tool === id);
+    btn.classList.toggle('cooling', cd > 0);
+    btn.querySelector('em').textContent = cd > 0 ? Math.ceil(cd) + 'წ' : '';
+  }
+}
+
+function useTool(x, y) {
+  if (!battle || paused) return;
+  battle.collectAt(x, y);
+  if (tool === 'slag') { if (y > 90 && !ball && !(battle.cd.slag > 0)) ball = { x, y, k: 0 }; }
+  else {
+    const f = battle.fighterAt(x, y);
+    if (f && battle[tool](f)) tool = 'slag';
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  unlockAudio();
+  const act = b.dataset.act;
+  if (act === 'poured') forge && forge.finishPour();
+  else if (act === 'reheat') forge && forge.reheat();
+  else if (act === 'tool') tool = b.dataset.tool;
+  else if (act === 'pause') paused = !paused;
+  else if (act === 'speed') { speed = speed === 1 ? 2 : 1; b.textContent = 'სიჩქარე ×' + speed; }
+  else if (act === 'retreat') { battle = null; goCamp(); }
+});
+
+const toCanvas = e => {
+  const r = canvas.getBoundingClientRect();
+  if (document.body.classList.contains('rotated')) return { x: (e.clientY - r.top) / r.height * W, y: (r.right - e.clientX) / r.width * H };
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+};
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  unlockAudio();
+  pointer = toCanvas(e);
+  if (mode === 'forge' && forge) {
+    forge.press(pointer.x, pointer.y);
+  } else if (mode === 'battle') {
+    useTool(pointer.x, pointer.y);
+  } else {
+    for (let i = hitboxes.length - 1; i >= 0; i--) {
+      const hb = hitboxes[i];
+      if (pointer.x >= hb.x && pointer.x <= hb.x + hb.w && pointer.y >= hb.y && pointer.y <= hb.y + hb.h) {
+        hb.onClick();
+        break;
+      }
+    }
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  pointer = toCanvas(e);
+  if (mode === 'forge' && forge && forge.hold && forge.step === 'hammer' && forge.type === 'shield') forge.strikeAt(pointer.x, pointer.y);
+  if (mode === 'battle' && battle && !paused) battle.collectAt(pointer.x, pointer.y);
+});
+const release = () => forge && forge.release();
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+window.addEventListener('blur', () => { release(); if (mode === 'battle') paused = true; });
+
+window.addEventListener('keydown', e => {
+  if (mode === 'forge' && forge) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (!e.repeat) { unlockAudio(); if (forge.step !== 'hammer') forge.press(); else forge.press(pointer.x, pointer.y); }
+    } else if (e.code === 'KeyR') forge.reheat();
+    else if (e.code === 'Enter') { e.preventDefault(); forge.finishPour(); }
+  } else if (mode === 'battle' && battle) {
+    if (e.code === 'Digit1') tool = 'slag';
+    else if (e.code === 'Digit2') tool = 'mend';
+    else if (e.code === 'Digit3') tool = 'balm';
+    else if (e.code === 'KeyP' || e.code === 'Space') { e.preventDefault(); if (!e.repeat) paused = !paused; }
+  }
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') { if (mode === 'forge') e.preventDefault(); release(); } });
+
+/* ===== ეფექტები და მთავარი ციკლი ===== */
+function burst(x, y, col, n = 8) {
+  for (let i = 0; i < n; i++) fx.push({ kind: 'dot', x, y, vx: rand(-120, 120), vy: rand(-170, 40), r: 3.2, col, t: 0.52 });
+}
+function handleBattleEvents() {
+  for (const e of battle.events.splice(0)) {
+    if (e.name === 'hit') {
+      sfx('hit');
+      const gemCol = e.gem ? GEMS[e.gem].col : '#fff';
+      if (e.type === 'bow') fx.push({ kind: 'arrow', x: e.from + 20, y: e.fy, x2: e.x, y2: e.y, col: gemCol, t: 0.18 });
+      if (e.gem) burst(e.x, e.y, gemCol, 6);
+      fx.push({ kind: 'text', text: e.dmg, x: e.x + rand(-12, 12), y: e.y - 10, col: gemCol, t: 0.6, vy: -42 });
+    } else if (e.name === 'hurt') {
+      sfx('hurt');
+      if (e.boss) shake = 5;
+      fx.push({ kind: 'text', text: '-' + e.dmg, x: e.x, y: e.y - 30, col: '#ff7b6b', t: 0.7, vy: -35 });
+    } else if (e.name === 'die') {
+      sfx('die');
+      if (e.r > 40) shake = 9;
+      burst(e.x, e.y, e.col, e.r > 40 ? 22 : 10);
+    } else if (e.name === 'loot') {
+      sfx('loot');
+      fx.push({ kind: 'text', text: e.label, x: e.x, y: e.y - 20, col: '#ffe08a', size: 16, t: 1, vy: -42 });
+    } else if (e.name === 'slag') {
+      sfx('slag');
+      shake = 7;
+      fx.push({ kind: 'ring', x: e.x, y: e.y, col: '#ffb02e', t: 1 });
+      burst(e.x, e.y, '#ff8a2e', 26);
+    } else if (e.name === 'mend' || e.name === 'balm') {
+      sfx(e.name);
+      burst(e.x, e.y, e.name === 'mend' ? '#8fc4ff' : '#72d16a', 18);
+    } else if (e.name === 'break') {
+      sfx('break');
+      shake = 4;
+      burst(e.x, e.y, '#d6dce5', 16);
+    } else if (e.name === 'chest') { sfx('good'); shake = 6; burst(e.x, e.y, '#ffd36b', 30); }
+    else if (e.name === 'wave') sfx('wave');
+    else if (e.name === 'end') sfx(e.r === 'win' ? 'good' : 'bad');
+  }
+}
+
+function step(dt) {
+  if (mode !== 'battle') ball = null;
+  else if (ball && !paused && battle) {
+    ball.k += dt * speed * 2.2;
+    if (ball.k >= 1) { battle.slag(ball.x, ball.y); ball = null; }
+  }
+  clock += dt;
+  shake = Math.max(0, shake - dt * 28);
+  updateAmbient(dt);
+  if (mode === 'camp' || mode === 'forge') tickShop(dt);
+  if (mode === 'forge' && forge) {
+    forge.update(dt);
+    forge.events.splice(0).forEach(sfx);
+    if (forge.done) deliver(forge.scores);
+    else if (forge.parked) { stations[curSt].parkT = clock; forge = null; mode = 'camp'; buildControls(); }
+    else if (controls.dataset.step !== forge.step) buildControls();
+  } else if (mode === 'march') {
+    marchTimer += dt;
+    if (marchTimer >= 1.65) startBattle();
+  } else if (mode === 'battle' && battle) {
+    if (!paused) {
+      for (let i = 0; i < speed; i++) battle.update(dt);
+      handleBattleEvents();
+      for (const p of fx) { p.t -= dt; if (p.vy !== undefined) p.y += p.vy * dt; if (p.vx) { p.x += p.vx * dt; p.vy += 300 * dt; } }
+      fx = fx.filter(p => p.t > 0);
+      if (battle.result) { endTimer += dt; if (endTimer > 1.4) finishEndScreen(); }
+    }
+  }
+}
+
+function drawBall() {
+  if (mode === 'battle' && ball) circle(lerp(140, ball.x, ball.k), lerp(390, ball.y, ball.k) - Math.sin(ball.k * Math.PI) * 130, 11, '#24242b');
+}
+function render() {
+  hitboxes = [];
+  if (mode === 'title') drawTitleScene(clock);
+  else if (mode === 'camp') drawCampScene(clock);
+  else if (mode === 'review') drawReviewScene(clock);
+  else if (mode === 'shop') drawShopScene(clock);
+  else if (mode === 'map') drawMapScene(clock);
+  else if (mode === 'march') drawMarchScene(clock);
+  else if (mode === 'end') drawEndScene(clock);
+  else if (mode === 'forge' && forge) drawForge(forge, clock);
+  else if (mode === 'battle' && battle) {
+    drawBattle(battle, fx, clock, tool === 'slag' && battle.cd.slag <= 0 && !paused ? pointer : null, shake);
+    if (tool !== 'slag') text(tool === 'mend' ? 'აირჩიე მებრძოლი შესაკეთებლად' : 'აირჩიე მებრძოლი სამკურნალოდ', W / 2, 112, 18, '#8fe0ff');
+    if (paused) { box(0, 0, W, H, 'rgba(0, 0, 0, 0.58)', 0); text('პაუზა', W / 2, H / 2, 44); }
+    refreshTools();
+  }
+  drawTopHud();
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  step(dt);
+  render();
+  drawBall();
+  requestAnimationFrame(loop);
+}
+
+/* ===== ეკრანზე მორგება ===== */
+const stageWrap = document.getElementById('stage-wrap');
+function fit() {
+  const compact = Math.min(innerWidth, innerHeight) < 600;
+  document.body.classList.toggle('compact', compact);
+  document.body.classList.toggle('rotated', compact && innerHeight > innerWidth);
+  stageWrap.style.width = stageWrap.style.height = '';
+  if (compact) {
+    const cab = document.getElementById('cabinet');
+    cab.style.maxWidth = '';
+    const w = Math.floor(Math.min(cab.clientWidth - 106, (cab.clientHeight - 8) * W / H) * 0.95);
+    stageWrap.style.width = w + 'px';
+    stageWrap.style.height = Math.floor(Math.min((cab.clientHeight - 8) * 0.95, w * H / W * 1.12)) + 'px';
+  } else {
+    const w = Math.floor(Math.min(innerWidth - 32, (innerHeight - 90) * W / H) * 0.85);
+    document.getElementById('cabinet').style.maxWidth = (w + 20) + 'px';
+  }
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const px = Math.round(stageWrap.clientWidth * dpr), py = Math.round(stageWrap.clientHeight * dpr);
+  if (canvas.width !== px || canvas.height !== py) { canvas.width = px; canvas.height = py; }
+  cx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+}
+addEventListener('resize', fit);
+
+function addFullButton() {
+  if (!document.fullscreenEnabled || controls.querySelector('[data-full]')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.full = '1'; b.textContent = '⛶ გადიდება';
+  b.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+  controls.appendChild(b);
+}
+function addMenuButton() {
+  if (mode === 'title' || controls.querySelector('[data-menu]')) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.dataset.menu = '1'; b.textContent = '⌂ მენიუ';
+  let sure = false;
+  b.onclick = () => {
+    if ((mode === 'battle' || mode === 'forge') && !sure) {
+      sure = true; b.textContent = 'გასვლა? დააჭირე კიდევ';
+      if (mode === 'battle') paused = true;
+      return;
+    }
+    battle = null; forge = null; paused = false;
+    goTitle();
+  };
+  controls.prepend(b);
+}
+new MutationObserver(() => { addFullButton(); addMenuButton(); }).observe(controls, { childList: true });
+fit();
+
+spawnAmbient(24);
+goTitle();
+requestAnimationFrame(loop);
+window.__game = { get S() { return S; }, get forge() { return forge; }, get battle() { return battle; }, get mode() { return mode; } };
+</script>
+</body>
+</html>
