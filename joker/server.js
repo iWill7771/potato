@@ -53,7 +53,7 @@ function view(r, seat) {
     n: g.n, dealer: g.dealer, turn: g.turn, trump: g.trump, tcard: g.tcard, bids: g.bids.slice(), took: g.took.slice(),
     cnt: g.hands.map((h) => h.length), hand, legal: play ? J.legal(g, seat) : [],
     forb: g.phase === 'bid' && g.turn === seat ? J.forb(g, seat) : -1,
-    trick: g.trick, ls: g.ls, win: g.win, tot: M.tot.slice(), hist: M.hist, last: M.last,
+    trick: g.trick, ls: g.ls, win: g.win, tot: M.tot.slice(), hist: M.hist, last: M.last, plan: M.plan, chat: (r.chat || []).slice(-40),
     winners: M.phase === 'over' ? M.tot.map((x, i) => (x === top ? i : -1)).filter((i) => i >= 0) : [],
     left: M.dl ? Math.max(0, M.dl - Date.now()) : 0, tms: TURN_MS,
   };
@@ -146,7 +146,7 @@ function collect(r) {
   g.phase = 'play'; g.turn = w;
   commit(r);
 }
-// ხელის დასრულება: ქულები + ფულკის პრემია (ყველა დაკვეთა შეასრულა → ემატება საუკეთესო ხელის ქულა)
+// ხელის დასრულება: ქულები + პულკის პრემია (ყველა დაკვეთა შეასრულა → ემატება საუკეთესო ხელის ქულა)
 function endDeal(r) {
   const M = r.M, g = M.g, pl = M.plan[M.i];
   const pts = [0, 1, 2, 3].map((i) => J.score(g.bids[i], g.took[i]));
@@ -229,6 +229,14 @@ function handle(tok, m) {
   }
   if (m.t === 'leave') return leave(tok);
   if (!r) return;
+  if (m.t === 'chat') { // ჩატი: მხოლოდ ოთახში მჯდომებს, სიხშირის შეზღუდვით
+    const s = r.seats.indexOf(tok), x = String(m.x || '').replace(/[<>]/g, '').trim().slice(0, 140);
+    if (s < 0 || !x || Date.now() - (pl.ct || 0) < 600) return;
+    pl.ct = Date.now();
+    (r.chat = r.chat || []).push({ s, x });
+    if (r.chat.length > 60) r.chat.shift();
+    return push(r);
+  }
   if (m.t === 'go') { if (!r.M && r.seats[0] === tok) { begin(r); bc(); } return; }
   if (!r.M) return;
   const s = r.seats.indexOf(tok);
