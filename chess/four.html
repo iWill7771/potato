@@ -1,0 +1,35 @@
+<!doctype html><html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4 კაციანი ჭადრაკი</title>
+<style>body{margin:0;background:#262421;color:#e8e6e3;font-family:system-ui;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px}
+button{font:inherit;border:0;border-radius:8px;padding:10px 16px;background:#81b64c;color:#fff;cursor:pointer}
+#bd{display:grid;grid-template-columns:repeat(14,1fr);--s:min(96vw,100vh - 190px);width:var(--s);height:var(--s);touch-action:manipulation}
+#bd div{display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)/14*.82);line-height:1;aspect-ratio:1;user-select:none;text-shadow:0 0 2px #000,0 0 2px #000}
+.l{background:#dcdcdc}.d{background:#8a8a8a}.last{box-shadow:inset 0 0 0 3px #ffeb3b}.sel{background:#f6e05e!important}.hl{box-shadow:inset 0 0 0 4px #2f855a}
+#pl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#pl span{padding:4px 8px;border-radius:6px;background:#302e2b;border:2px solid transparent}</style></head><body>
+<div id="st">…</div><div id="pl"></div><div id="bd"></div><div><button id="go" hidden>▶ დაწყება (ცარიელ ადგილებზე ბოტები)</button> <button onclick="leave()">მენიუ</button></div>
+<script src="four.js"></script><script>
+const $=i=>document.getElementById(i),C=['#e53e3e','#3182ce','#ecc94b','#38a169'],CN=['წითელი','ლურჯი','ყვითელი','მწვანე'],G={K:'♚',Q:'♛',R:'♜',B:'♝',N:'♞',P:'♟'};
+let me,S,sel=-1,es;
+const api=(p,b)=>fetch('/api4/'+p,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+function leave(){if(me)api('leave',me);sessionStorage.removeItem('four');location.href='/'}
+async function boot(){const q=new URLSearchParams(location.search);let name='';try{name=localStorage.getItem('pname')||''}catch(e){}
+ if(q.has('join')||q.has('new')||q.has('solo')){
+  const o=await api(q.has('join')?'join':'create',{code:q.get('join'),name});if(o.err){$('st').textContent=o.err;return}
+  me={code:o.code,id:o.id,seat:o.seat};sessionStorage.setItem('four',JSON.stringify(me));history.replaceState(0,'','four');
+  if(q.has('solo'))await api('start',me)}
+ else me=JSON.parse(sessionStorage.getItem('four'));
+ if(!me){location.href='/';return}
+ es=new EventSource(`/api/events4?code=${me.code}&id=${me.id}`);es.onmessage=e=>{S=JSON.parse(e.data);sel=-1;draw()};
+ es.onerror=()=>{if(es.readyState===2)$('st').textContent='ოთახი აღარ არსებობს'}}
+const mine=()=>S.started&&!S.over&&S.turn===me.seat&&S.alive[me.seat];
+function draw(){$('go').hidden=S.started||me.seat!==0;
+ $('st').textContent=!S.started?`ოთახი ${me.code} · ელოდება მოთამაშეებს (${S.seats.filter(x=>x).length}/4)`:S.over?(S.over.win<0?'ფრე':`გაიმარჯვა: ${CN[S.over.win]}`):mine()?'შენი სვლაა':`სვლა: ${CN[S.turn]}`;
+ $('pl').innerHTML=S.seats.map((x,i)=>`<span style="color:${C[i]};${S.started&&S.turn===i&&!S.over?'border-color:'+C[i]:''};${S.alive[i]?'':'text-decoration:line-through'}">${x?(x.bot?'🤖 ':'')+x.n:'ცარიელი'}${i===me.seat?' (შენ)':''}</span>`).join('');
+ const tg=sel<0?[]:F.legal(S,me.seat).filter(m=>m.f===sel).map(m=>m.t);let h='';
+ for(let i=0;i<196;i++){const[r,c]=F.rot(i/14|0,i%14,me.seat),s=r*14+c,x=S.B[s];
+  if(!F.ok(r,c)){h+='<div></div>';continue}
+  h+=`<div data-s="${s}" class="${(r+c)&1?'d':'l'}${S.last&&(S.last.f===s||S.last.t===s)?' last':''}${s===sel?' sel':''}${tg.includes(s)?' hl':''}" ${x?`style="color:${C[x[0]]}"`:''}>${x?G[x[1]]+'\uFE0E':''}</div>`}
+ $('bd').innerHTML=h}
+$('bd').onclick=e=>{const d=e.target.closest('[data-s]');if(!d||!mine())return;const s=+d.dataset.s,x=S.B[s];
+ if(sel>=0&&F.legal(S,me.seat).some(m=>m.f===sel&&m.t===s)){api('move',{...me,f:sel,t:s});sel=-1}else sel=x&&+x[0]===me.seat?s:-1;draw()};
+$('go').onclick=()=>api('start',me);boot();
+</script></body></html>

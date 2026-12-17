@@ -153,7 +153,7 @@ button.dg{background:#c0392b;color:#fff;font-weight:600}
 <h1><span>♞</span> ჭადრაკი</h1>
 <div id="menu">
  <div class="card"><h2>👤 მოთამაშე</h2><input id="pn" maxlength="16" placeholder="შენი სახელი"><div id="rt">⭐ რეიტინგი: …</div></div>
- <div class="card"><h2>♟ რეჟიმი</h2><div class="seg" data-k="vm"><button data-v="classic" class="on">კლასიკა</button><button data-v="mini">მინი</button><button data-v="big">დიდი</button><button data-v="custom">Custom</button></div>
+ <div class="card"><h2>♟ რეჟიმი</h2><div class="seg" data-k="vm"><button data-v="classic" class="on">კლასიკა</button><button data-v="mini">მინი</button><button data-v="four">4 კაცი</button><button data-v="custom">Custom</button></div>
   <select id="tpl" style="display:none"></select><button onclick="openEd()">🛠 შაბლონების რედაქტორი</button></div>
  <div class="card"><h2>⏱ დრო</h2><div class="seg" data-k="tc"><button data-v="60">1 წთ</button><button data-v="180">3 წთ</button><button data-v="300" class="on">5 წთ</button><button data-v="600">10 წთ</button></div></div>
  <div class="card"><h2>🤖 ბოტთან თამაში</h2>
@@ -199,10 +199,8 @@ const K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 const BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
 const V={P:100,N:320,B:330,R:500,Q:900,K:0};
 let W=8,H=8,DB=true;
-const BK='RRNNBBQKQBBNNRR';
 const VAR={classic:{k:'classic',n:'კლასიკური',w:8,h:8,s:'rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'},
- mini:{k:'mini',n:'მინი 5×5',w:5,h:5,s:'rnbqkppppp.....PPPPPRNBQK'},
- big:{k:'big',n:'დიდი 15×15',w:15,h:15,s:BK.toLowerCase()+'p'.repeat(15)+'.'.repeat(165)+'P'.repeat(15)+BK}};
+ mini:{k:'mini',n:'მინი 5×5',w:5,h:5,s:'rnbqkppppp.....PPPPPRNBQK'}};
 function parse(v=VAR.classic){W=v.w;H=v.h;DB=H>=8;return{b:[...v.s].map(c=>c==='.'?0:c),t:'w',cr:v.k==='classic'?15:0,ep:-1,u:[]}}
 function ray(b,r,f,D,x,y){for(const[dr,df]of D){let rr=r+dr,ff=f+df;while(rr>=0&&rr<H&&ff>=0&&ff<W){const c=b[rr*W+ff];if(c){if(c===x||c===y)return true;break}rr+=dr;ff+=df}}return false}
 function att(P,s,by){const b=P.b,r=s/W|0,f=s%W,w=by==='w',p=c=>w?c:c.toLowerCase(),pr=w?r+1:r-1;
@@ -367,7 +365,7 @@ function start(mode,o){P=parse(o.v);INIT={w:mat(P.b,'w'),b:mat(P.b,'b')};const e
 function leave(){if(G&&G.es)G.es.close();G=null;closeOv();$('pr').style.display='none';$('game').style.display='none';$('menu').style.display='';loadMe();loadRooms()}
 function toMenu(){if(G&&G.mode==='lan'&&G.ready&&!G.over&&hist.length>=2)
  dlg('თამაშიდან გასვლა დანებებად ჩაითვლება',[['გაუქმება',closeOv],['გასვლა',()=>{api('resign',{code:G.code,id:G.id});leave()},'dg']],'x');else leave()}
-function startBot(){const v=curV();if(v)start('bot',{v,me:pickCol(sg.bc),lvl:+sg.lv,tc:+sg.tc})}
+function startBot(){if(sg.vm==='four'){location.href='four?solo';return}const v=curV();if(v)start('bot',{v,me:pickCol(sg.bc),lvl:+sg.lv,tc:+sg.tc})}
 function again(){start('bot',{v:G.v,me:G.me,lvl:G.lvl,tc:G.tc})}
 const canAct=()=>G&&!G.over&&(G.mode==='bot'||G.ready);
 const myTurn=()=>canAct()&&!G.busy&&P.t===G.me;
@@ -521,12 +519,12 @@ function render(){
 
 // ---------- LAN ----------
 async function api(p,b){try{const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return{err:'სერვერთან კავშირი ვერ მოხერხდა (გაუშვი node server.js და გახსენი http://IP:3000)'}}}
-async function createRoom(){const v=curV();if(!v)return;const o=await api('create',{v,color:pickCol(sg.lc),tc:+sg.tc,pid:PID,name:pname()});o.err?OK(o.err):startLan(o)}
+async function createRoom(){if(sg.vm==='four'){location.href='four?new';return}const v=curV();if(!v)return;const o=await api('create',{v,color:pickCol(sg.lc),tc:+sg.tc,pid:PID,name:pname()});o.err?OK(o.err):startLan(o)}
 async function joinRoom(code){const o=await api('join',{code,pid:PID,name:pname()});if(o.err){OK(o.err);loadRooms()}else startLan(o)}
 async function loadMe(){try{const o=await(await fetch('/api/player?pid='+encodeURIComponent(PID))).json();$('rt').innerHTML=`⭐ რეიტინგი: <b>${o.r}</b> <small>· ${o.g} თამაში</small>`}catch(e){$('rt').textContent='⭐ რეიტინგი: — (სერვერი მიუწვდომელია)'}}
 async function loadRooms(){if($('menu').style.display==='none')return;let h;
  try{const r=await(await fetch('/api/rooms')).json();
-  h=r.length?r.map(x=>`<button onclick="joinRoom('${x.code}')"><span>${esc(x.n)} (${x.r}) · ${esc(x.vn)} · ${x.tc/60} წთ</span><span>შენ: ${x.color==='w'?'♚ შავი':'♔ თეთრი'}</span></button>`).join(''):'<small>ღია ოთახები არ არის — შექმენი ახალი</small>'}
+  h=r.length?r.map(x=>x.four?`<button onclick="location.href='four?join=${x.code}'"><span>${esc(x.n)}</span><span>4 კაცი · ${x.cnt}/4</span></button>`:`<button onclick="joinRoom('${x.code}')"><span>${esc(x.n)} (${x.r}) · ${esc(x.vn)} · ${x.tc/60} წთ</span><span>შენ: ${x.color==='w'?'♚ შავი':'♔ თეთრი'}</span></button>`).join(''):'<small>ღია ოთახები არ არის — შექმენი ახალი</small>'}
  catch(e){h='<small>სერვერი მიუწვდომელია (გაუშვი node server.js)</small>'}
  $('rooms').innerHTML=h}
 setInterval(loadRooms,3000);loadRooms();loadMe();

@@ -27,7 +27,32 @@ function finish(r,res,msg){if(r.over)return;clearTimeout(r.tm);r.over=msg;
  push(r)}
 
 function variant(v){if(!v||![v.w,v.h].every(n=>Number.isInteger(n)&&n>=4&&n<=16)||typeof v.s!=='string'||v.s.length!==v.w*v.h||!/^[KQRBNPkqrbnp.]+$/.test(v.s)||v.s.split('K').length!==2||v.s.split('k').length!==2)return null;
- return{k:['classic','mini','big'].includes(v.k)?v.k:'custom',n:String(v.n||'').replace(/[<>&"]/g,'').slice(0,24),w:v.w,h:v.h,s:v.s}}
+ return{k:['classic','mini'].includes(v.k)?v.k:'custom',n:String(v.n||'').replace(/[<>&"]/g,'').slice(0,24),w:v.w,h:v.h,s:v.s}}
+
+// ---------- 4 კაციანი ----------
+const {F}=require('./four.js'),q4={};
+const state4=r=>({...r.S,started:r.started,seats:r.seats.map(s=>s&&{n:s.n,bot:s.bot})});
+const push4=r=>{const d='data: '+JSON.stringify(state4(r))+'\n\n';r.cl.forEach((id,c)=>c.write(d))};
+function run4(r){clearTimeout(r.tm);if(!r.started||r.S.over||!r.seats[r.S.turn].bot)return;
+ r.tm=setTimeout(()=>{F.apply(r.S,F.bot(r.S));push4(r);run4(r)},700)}
+function api4(p,b,res){
+ const name=String(b.name||'').replace(/[<>&"]/g,'').trim().slice(0,16)||'მოთამაშე';let code=b.code,r=q4[code];
+ if(p==='create'){do code=Math.random().toString(36).slice(2,6).toUpperCase();while(q4[code]||code.length<4);
+  r=q4[code]={S:F.init(),seats:[null,null,null,null],cl:new Map(),started:false,t:Date.now()}}
+ if(!r)return send(res,{err:'ოთახი ვერ მოიძებნა'});
+ const i=r.seats.findIndex(s=>s&&s.id===b.id);
+ if(p==='create'||p==='join'){const k=r.seats.indexOf(null);if(r.started||k<0)return send(res,{err:'ოთახი სავსეა ან თამაში დაწყებულია'});
+  const id=uid();r.seats[k]={id,n:name};push4(r);return send(res,{code,id,seat:k})}
+ if(i<0)return send(res,{err:'?'});
+ if(p==='start'&&i===0&&!r.started){r.seats=r.seats.map(s=>s||{n:'ბოტი',bot:true});r.started=true}
+ else if(p==='move'&&r.started&&!r.S.over&&r.S.turn===i&&!r.seats[i].bot){
+  const m=F.legal(r.S,i).find(m=>m.f===b.f&&m.t===b.t);if(!m)return send(res,{err:'არასწორი სვლა'});F.apply(r.S,m)}
+ else if(p==='leave')gone4(r,code,i);
+ push4(r);run4(r);send(res,{ok:1});
+}
+// გასული მოთამაშე: დაწყებამდე ადგილი თავისუფლდება, თამაშში ბოტი ანაცვლებს
+function gone4(r,code,i){const s=r.seats[i];if(!s)return;
+ if(r.started)s.bot=true;else if(i===0){clearTimeout(r.tm);delete q4[code]}else r.seats[i]=null}
 
 function api(p,b,res){
  if(p==='/api/create'){
@@ -64,7 +89,20 @@ function api(p,b,res){
 
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x');
- if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,vn:r.v.n,n:p.n,r:p.r}}));
+ if(u.pathname==='/api/events4'){
+  const code=u.searchParams.get('code'),id=u.searchParams.get('id'),r=q4[code],s=r&&r.seats.find(s=>s&&s.id===id);
+  if(!s){res.writeHead(404);return res.end()}
+  res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});
+  s.bot=false;r.cl.set(res,id);push4(r);run4(r);const hb=setInterval(()=>res.write(':\n\n'),20000);
+  req.on('close',()=>{r.cl.delete(res);clearInterval(hb);setTimeout(()=>{const i=r.seats.indexOf(s);
+   if(i>=0&&![...r.cl.values()].includes(id)){gone4(r,code,i);push4(r);run4(r)}
+   if(!r.cl.size){clearTimeout(r.tm);delete q4[code]}},15000)});
+  return;
+ }
+ const f={'/four':['four.html','text/html'],'/four.js':['four.js','text/javascript']}[u.pathname];
+ if(f){res.writeHead(200,{'Content-Type':f[1]+'; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,f[0])))}
+ const open4=Object.entries(q4).filter(([k,r])=>!r.started&&r.seats.includes(null)).map(([code,r])=>({four:1,code,n:r.seats[0].n,cnt:r.seats.filter(x=>x).length}));
+ if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,open4.concat(Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,vn:r.v.n,n:p.n,r:p.r}})));
  if(req.method==='GET'&&u.pathname==='/api/player'){const p=pl[PK(u.searchParams.get('pid'))];return send(res,{r:p?p.r:1000,g:p?p.g:0})}
  if(req.method==='GET'&&u.pathname==='/api/events'){
   const r=rooms[u.searchParams.get('code')];if(!r){res.writeHead(404);return res.end()}
@@ -77,7 +115,7 @@ http.createServer((req,res)=>{
  }
  if(req.method==='POST'){
   let body='';req.on('data',d=>body+=d);
-  req.on('end',()=>{let b={};try{b=JSON.parse(body)}catch{}api(u.pathname,b,res)});
+  req.on('end',()=>{let b={};try{b=JSON.parse(body)||{}}catch{}u.pathname.startsWith('/api4/')?api4(u.pathname.slice(6),b,res):api(u.pathname,b,res)});
   return;
  }
  fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{
