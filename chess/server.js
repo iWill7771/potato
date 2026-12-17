@@ -22,22 +22,26 @@ function timeout(r){if(r.over)return;const t=r.moves.length%2?'b':'w';if(clock(r
  finish(r,t==='w'?'b':'w','დრო ამოიწურა — '+(t==='w'?'შავმა':'თეთრმა')+' გაიმარჯვა')}
 // თამაშის დასრულება + Elo რეიტინგი (K=32). იგივე pid-ით ორივე მხარე = ურეიტინგო (ტესტისთვის)
 function finish(r,res,msg){if(r.over)return;clearTimeout(r.tm);r.over=msg;
- if(r.w&&r.b&&r.wp!==r.bp){const a=pl[r.wp],b=pl[r.bp],ea=1/(1+Math.pow(10,(b.r-a.r)/400)),
+ if(r.w&&r.b&&r.wp!==r.bp&&r.v.k!=='custom'){const a=pl[r.wp],b=pl[r.bp],ea=1/(1+Math.pow(10,(b.r-a.r)/400)),
   sa=res==='w'?1:res==='b'?0:.5,d=Math.round(32*(sa-ea));a.r+=d;b.r-=d;a.g++;b.g++;r.rd={w:d,b:-d};save()}
  push(r)}
 
+function variant(v){if(!v||![v.w,v.h].every(n=>Number.isInteger(n)&&n>=4&&n<=16)||typeof v.s!=='string'||v.s.length!==v.w*v.h||!/^[KQRBNPkqrbnp.]+$/.test(v.s)||v.s.split('K').length!==2||v.s.split('k').length!==2)return null;
+ return{k:['classic','mini','big'].includes(v.k)?v.k:'custom',n:String(v.n||'').replace(/[<>&"]/g,'').slice(0,24),w:v.w,h:v.h,s:v.s}}
+
 function api(p,b,res){
  if(p==='/api/create'){
+  const v=variant(b.v);if(!v)return send(res,{err:'არასწორი შაბლონი'});
   let code;do code=Math.random().toString(36).slice(2,6).toUpperCase();while(rooms[code]||code.length<4);
   const col=b.color==='w'||b.color==='b'?b.color:Math.random()<.5?'w':'b',id=uid(),tc=TCS.includes(+b.tc)?+b.tc:300;
-  rooms[code]={moves:[],cl:new Set(),w:null,b:null,wp:null,bp:null,over:null,rd:null,tm:null,tc,t:Date.now()};
+  rooms[code]={moves:[],cl:new Set(),w:null,b:null,wp:null,bp:null,over:null,rd:null,tm:null,v,tc,t:Date.now()};
   rooms[code][col]=id;rooms[code][col+'p']=touch(b.pid,b.name);
-  return send(res,{code,id,color:col,tc});
+  return send(res,{code,id,color:col,tc,v});
  }
  const r=rooms[b.code];if(!r)return send(res,{err:'ოთახი ვერ მოიძებნა'});
  if(p==='/api/join'){
   const col=!r.w?'w':!r.b?'b':null;if(!col)return send(res,{err:'ოთახი სავსეა'});
-  const id=uid();r[col]=id;r[col+'p']=touch(b.pid,b.name);push(r);return send(res,{code:b.code,id,color:col,tc:r.tc});
+  const id=uid();r[col]=id;r[col+'p']=touch(b.pid,b.name);push(r);return send(res,{code:b.code,id,color:col,tc:r.tc,v:r.v});
  }
  if(p==='/api/move'){
   const turn=r.moves.length%2?'b':'w';
@@ -60,7 +64,7 @@ function api(p,b,res){
 
 http.createServer((req,res)=>{
  const u=new URL(req.url,'http://x');
- if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,n:p.n,r:p.r}}));
+ if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,vn:r.v.n,n:p.n,r:p.r}}));
  if(req.method==='GET'&&u.pathname==='/api/player'){const p=pl[PK(u.searchParams.get('pid'))];return send(res,{r:p?p.r:1000,g:p?p.g:0})}
  if(req.method==='GET'&&u.pathname==='/api/events'){
   const r=rooms[u.searchParams.get('code')];if(!r){res.writeHead(404);return res.end()}

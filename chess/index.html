@@ -33,17 +33,17 @@ input{background:#1f1d1b;border:1px solid #4a4743;cursor:text;text-align:center;
 .pl .cp em{display:flex;margin-right:10px}
 .pl .cp .pc{width:20px;height:20px;margin-right:-9px}
 .pl .df{color:var(--ac);font-weight:700;font-size:15px}
-#bd{touch-action:none;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));width:var(--bs);height:var(--bs);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #0008}
-.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/8*.8);line-height:1;cursor:pointer;user-select:none}
+#bd{align-self:center;touch-action:none;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));width:var(--bs);height:var(--bs);border-radius:6px;overflow:hidden;box-shadow:0 6px 20px #0008}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--bs)/var(--n,8)*.8);line-height:1;cursor:pointer;user-select:none}
 .l{background-color:var(--sl)}.d{background-color:var(--sd)}
-.sq i{position:absolute;font:700 calc(var(--bs)/8*.17)/1 system-ui;font-style:normal;pointer-events:none;z-index:2}
+.sq i{position:absolute;font:700 calc(var(--bs)/var(--n,8)*.17)/1 system-ui;font-style:normal;pointer-events:none;z-index:2}
 .sq i.rk{top:4%;left:5%}.sq i.fl{bottom:4%;right:5%}
 .l i{color:var(--sd)}.d i{color:var(--sl)}
 .last{background-image:linear-gradient(#ffeb3b80,#ffeb3b80)}
 .sel{background-image:linear-gradient(#ffeb3bb3,#ffeb3bb3)}
 .chk{background-image:radial-gradient(circle,#ff4d4d 0,#ff4d4d99 35%,transparent 75%)}
 .hl::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:#00000030;z-index:2;pointer-events:none}
-.cap::after{content:'';position:absolute;inset:3%;border-radius:50%;border:calc(var(--bs)/8*.09) solid #00000030;z-index:2;pointer-events:none}
+.cap::after{content:'';position:absolute;inset:3%;border-radius:50%;border:calc(var(--bs)/var(--n,8)*.09) solid #00000030;z-index:2;pointer-events:none}
 .sq span{position:relative;z-index:1}
 .pw{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 3px #0008}
 .pb{color:#1c1c1c;text-shadow:0 0 1px #fff8,0 1px 2px #0006}
@@ -145,10 +145,16 @@ button:disabled{opacity:.35;cursor:default;filter:none}
 #ovs{color:var(--mu);font-size:15px}#ovs:empty{display:none}#ovs b{color:var(--tx)}
 button.dg{background:#c0392b;color:#fff;font-weight:600}
 #nv button{font-size:18px;padding:6px 4px}
+#ed{display:none;position:fixed;inset:0;overflow:auto;background:var(--bg);z-index:15;padding:10px;flex-direction:column;align-items:center;gap:10px}
+#ed input{letter-spacing:0;text-transform:none;width:100%}
+#eb{display:grid;width:min(94vw,520px)}#eb .sq{aspect-ratio:1}
+#ep{display:grid;grid-template-columns:repeat(7,44px);gap:4px}#ep button{height:44px;padding:3px}#ep .on{background:var(--ac)}#ep .pc{width:100%;height:100%}
 </style></head><body>
 <h1><span>♞</span> ჭადრაკი</h1>
 <div id="menu">
  <div class="card"><h2>👤 მოთამაშე</h2><input id="pn" maxlength="16" placeholder="შენი სახელი"><div id="rt">⭐ რეიტინგი: …</div></div>
+ <div class="card"><h2>♟ რეჟიმი</h2><div class="seg" data-k="vm"><button data-v="classic" class="on">კლასიკა</button><button data-v="mini">მინი</button><button data-v="big">დიდი</button><button data-v="custom">Custom</button></div>
+  <select id="tpl" style="display:none"></select><button onclick="openEd()">🛠 შაბლონების რედაქტორი</button></div>
  <div class="card"><h2>⏱ დრო</h2><div class="seg" data-k="tc"><button data-v="60">1 წთ</button><button data-v="180">3 წთ</button><button data-v="300" class="on">5 წთ</button><button data-v="600">10 წთ</button></div></div>
  <div class="card"><h2>🤖 ბოტთან თამაში</h2>
   <div class="seg" data-k="lv"><button data-v="1">მარტივი</button><button data-v="2" class="on">საშუალო</button><button data-v="3">რთული</button></div>
@@ -179,72 +185,80 @@ button.dg{background:#c0392b;color:#fff;font-weight:600}
   <div class="bt"><button onclick="toMenu()">მენიუ</button><button id="rs" onclick="resign()">დანებება</button></div>
  </div>
 </div></div>
+<div id="ed"><div class="card"><select id="es" onchange="edLoad(+this.value)"></select><input id="en" maxlength="24" placeholder="შაბლონის სახელი">
+ <div class="bt">სიგანე<input id="ew" type="number" min="4" max="16" onchange="edSize()">სიმაღლე<input id="eh" type="number" min="4" max="16" onchange="edSize()"></div></div>
+ <div id="ep"></div><div id="eb"></div>
+ <div class="card"><div class="bt"><button class="pr" onclick="edSave()">შენახვა</button><button onclick="edDel()">წაშლა</button><button onclick="$('ed').style.display='none'">დახურვა</button></div></div></div>
 <div id="ov"><div class="card"><h2 id="ovt"></h2><div id="ovs"></div><div class="bt" id="ovb"></div></div></div>
 <div id="pr"></div>
 <script>
 //ENGINE
-const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 const isW=c=>c<'a',col=c=>isW(c)?'w':'b';
 const N8=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 const K8=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 const BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
 const V={P:100,N:320,B:330,R:500,Q:900,K:0};
-function parse(){const b=[];for(const ch of START.replace(/\//g,''))isNaN(ch)?b.push(ch):b.push(...Array(+ch).fill(0));return{b,t:'w',cr:15,ep:-1,u:[]}}
-function ray(b,r,f,D,x,y){for(const[dr,df]of D){let rr=r+dr,ff=f+df;while(rr>=0&&rr<8&&ff>=0&&ff<8){const c=b[rr*8+ff];if(c){if(c===x||c===y)return true;break}rr+=dr;ff+=df}}return false}
-function att(P,s,by){const b=P.b,r=s>>3,f=s&7,w=by==='w',p=c=>w?c:c.toLowerCase(),pr=w?r+1:r-1;
- if(pr>=0&&pr<8)for(const d of[-1,1]){const ff=f+d;if(ff>=0&&ff<8&&b[pr*8+ff]===p('P'))return true}
- for(const[D,k]of[[N8,'N'],[K8,'K']])for(const[dr,df]of D){const rr=r+dr,ff=f+df;if(rr>=0&&rr<8&&ff>=0&&ff<8&&b[rr*8+ff]===p(k))return true}
+let W=8,H=8,DB=true;
+const BK='RRNNBBQKQBBNNRR';
+const VAR={classic:{k:'classic',n:'კლასიკური',w:8,h:8,s:'rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'},
+ mini:{k:'mini',n:'მინი 5×5',w:5,h:5,s:'rnbqkppppp.....PPPPPRNBQK'},
+ big:{k:'big',n:'დიდი 15×15',w:15,h:15,s:BK.toLowerCase()+'p'.repeat(15)+'.'.repeat(165)+'P'.repeat(15)+BK}};
+function parse(v=VAR.classic){W=v.w;H=v.h;DB=H>=8;return{b:[...v.s].map(c=>c==='.'?0:c),t:'w',cr:v.k==='classic'?15:0,ep:-1,u:[]}}
+function ray(b,r,f,D,x,y){for(const[dr,df]of D){let rr=r+dr,ff=f+df;while(rr>=0&&rr<H&&ff>=0&&ff<W){const c=b[rr*W+ff];if(c){if(c===x||c===y)return true;break}rr+=dr;ff+=df}}return false}
+function att(P,s,by){const b=P.b,r=s/W|0,f=s%W,w=by==='w',p=c=>w?c:c.toLowerCase(),pr=w?r+1:r-1;
+ if(pr>=0&&pr<H)for(const d of[-1,1]){const ff=f+d;if(ff>=0&&ff<W&&b[pr*W+ff]===p('P'))return true}
+ for(const[D,k]of[[N8,'N'],[K8,'K']])for(const[dr,df]of D){const rr=r+dr,ff=f+df;if(rr>=0&&rr<H&&ff>=0&&ff<W&&b[rr*W+ff]===p(k))return true}
  return ray(b,r,f,BD,p('B'),p('Q'))||ray(b,r,f,RD,p('R'),p('Q'))}
 const opp=t=>t==='w'?'b':'w';
 const ksq=P=>P.b.indexOf(P.t==='w'?'K':'k');
 const inChk=P=>att(P,ksq(P),opp(P.t));
 function gen(P,caps){const b=P.b,w=P.t==='w',M=[];
  const add=(f,t,pr,ex)=>M.push({f,t,pr,ex});
- for(let s=0;s<64;s++){const c=b[s];if(!c||isW(c)!==w)continue;
-  const r=s>>3,f=s&7,u=c.toUpperCase();
-  if(u==='P'){const d=w?-1:1,r1=r+d,isPr=r1===(w?0:7);
+ for(let s=0;s<b.length;s++){const c=b[s];if(!c||isW(c)!==w)continue;
+  const r=s/W|0,f=s%W,u=c.toUpperCase();
+  if(u==='P'){const d=w?-1:1,r1=r+d,isPr=r1===(w?0:H-1);
    const prom=to=>{if(isPr)for(const q of'QRBN')add(s,to,q);else add(s,to)};
-   if(!b[r1*8+f]){if(!caps||isPr)prom(r1*8+f);
-    if(!caps&&r===(w?6:1)&&!b[(r+2*d)*8+f])add(s,(r+2*d)*8+f)}
-   for(const df of[-1,1]){const ff=f+df;if(ff<0||ff>7)continue;const to=r1*8+ff,x=b[to];
+   if(!b[r1*W+f]){if(!caps||isPr)prom(r1*W+f);
+    if(!caps&&DB&&r===(w?H-2:1)&&!b[(r+2*d)*W+f])add(s,(r+2*d)*W+f)}
+   for(const df of[-1,1]){const ff=f+df;if(ff<0||ff>=W)continue;const to=r1*W+ff,x=b[to];
     if(x){if(isW(x)!==w)prom(to)}else if(to===P.ep)add(s,to,0,'ep')}
   }else if(u==='N'||u==='K'){
-   for(const[dr,df]of(u==='N'?N8:K8)){const rr=r+dr,ff=f+df;if(rr<0||rr>7||ff<0||ff>7)continue;const to=rr*8+ff,x=b[to];if(x?isW(x)!==w:!caps)add(s,to)}
-   if(u==='K'&&!caps){const base=w?60:4,en=w?'b':'w',ks=w?1:4,qs=w?2:8,R=w?'R':'r';
+   for(const[dr,df]of(u==='N'?N8:K8)){const rr=r+dr,ff=f+df;if(rr<0||rr>=H||ff<0||ff>=W)continue;const to=rr*W+ff,x=b[to];if(x?isW(x)!==w:!caps)add(s,to)}
+   if(u==='K'&&!caps&&P.cr){const base=w?60:4,en=w?'b':'w',ks=w?1:4,qs=w?2:8,R=w?'R':'r';
     if(s===base&&!att(P,base,en)){
      if((P.cr&ks)&&!b[base+1]&&!b[base+2]&&b[base+3]===R&&!att(P,base+1,en)&&!att(P,base+2,en))add(s,base+2,0,'cs');
      if((P.cr&qs)&&!b[base-1]&&!b[base-2]&&!b[base-3]&&b[base-4]===R&&!att(P,base-1,en)&&!att(P,base-2,en))add(s,base-2,0,'cs')}}
   }else{
    for(const[dr,df]of(u==='B'?BD:u==='R'?RD:BD.concat(RD))){let rr=r+dr,ff=f+df;
-    while(rr>=0&&rr<8&&ff>=0&&ff<8){const to=rr*8+ff,x=b[to];
+    while(rr>=0&&rr<H&&ff>=0&&ff<W){const to=rr*W+ff,x=b[to];
      if(!x){if(!caps)add(s,to)}else{if(isW(x)!==w)add(s,to);break}
      rr+=dr;ff+=df}}
   }}
  return M}
 function make(P,m){const b=P.b,c=b[m.f],w=isW(c),u={m,cap:b[m.t],cr:P.cr,ep:P.ep,pc:c};
  b[m.t]=m.pr?(w?m.pr:m.pr.toLowerCase()):c;b[m.f]=0;
- if(m.ex==='ep'){const x=m.t+(w?8:-8);u.epc=b[x];b[x]=0}
+ if(m.ex==='ep'){const x=m.t+(w?W:-W);u.epc=b[x];b[x]=0}
  if(m.ex==='cs'){if(m.t>m.f){b[m.f+1]=b[m.f+3];b[m.f+3]=0}else{b[m.f-1]=b[m.f-4];b[m.f-4]=0}}
  for(const s of[m.f,m.t])P.cr&=({60:~3,63:~1,56:~2,4:~12,7:~4,0:~8})[s]??15;
- P.ep=(c.toUpperCase()==='P'&&Math.abs(m.t-m.f)===16)?(m.f+m.t)>>1:-1;
+ P.ep=(c.toUpperCase()==='P'&&Math.abs(m.t-m.f)===2*W)?(m.f+m.t)>>1:-1;
  P.t=w?'b':'w';P.u.push(u)}
 function unmake(P){const u=P.u.pop(),m=u.m,b=P.b,w=isW(u.pc);
  b[m.f]=u.pc;b[m.t]=u.cap;
- if(m.ex==='ep')b[m.t+(w?8:-8)]=u.epc;
+ if(m.ex==='ep')b[m.t+(w?W:-W)]=u.epc;
  if(m.ex==='cs'){if(m.t>m.f){b[m.f+3]=b[m.f+1];b[m.f+1]=0}else{b[m.f-4]=b[m.f-1];b[m.f-1]=0}}
  P.cr=u.cr;P.ep=u.ep;P.t=w?'w':'b'}
 function legal(P){const t=P.t,o=opp(t),M=[];
  for(const m of gen(P)){make(P,m);if(!att(P,P.b.indexOf(t==='w'?'K':'k'),o))M.push(m);unmake(P)}
  return M}
 function ev(P){const b=P.b;let s=0,mat=0,wk=0,bk=0;
- for(let i=0;i<64;i++){const c=b[i];if(!c)continue;const u=c.toUpperCase();if(u!=='P'&&u!=='K')mat+=V[u]}
- for(let i=0;i<64;i++){const c=b[i];if(!c)continue;
-  const w=isW(c),u=c.toUpperCase(),r=i>>3,f=i&7,rr=w?7-r:r,cen=3.5-Math.max(Math.abs(r-3.5),Math.abs(f-3.5));
+ for(let i=0;i<b.length;i++){const c=b[i];if(!c)continue;const u=c.toUpperCase();if(u!=='P'&&u!=='K')mat+=V[u]}
+ for(let i=0;i<b.length;i++){const c=b[i];if(!c)continue;
+  const w=isW(c),u=c.toUpperCase(),r=i/W|0,f=i%W,rr=w?H-1-r:r,cen=(Math.min(W,H)-1)/2-Math.max(Math.abs(r-(H-1)/2),Math.abs(f-(W-1)/2));
   let v=V[u];
-  if(u==='P')v+=rr*8+cen*3+(rr>=5?rr*6:0);
+  if(u==='P')v+=rr*8+cen*3+(rr>=H-3?rr*6:0);
   else if(u==='N')v+=cen*12;
   else if(u==='B')v+=cen*6;
-  else if(u==='R')v+=rr===6?25:0;
+  else if(u==='R')v+=rr===H-2?25:0;
   else if(u==='Q')v+=cen*2;
   else v+=mat>2600?-cen*10+(rr===0?15:0):cen*12;
   s+=w?v:-v}
@@ -279,7 +293,7 @@ function think(P,lvl,tms){const M=legal(P);if(!M.length)return null;if(M.length=
 //END
 // ---------- UI ----------
 const $=id=>document.getElementById(id);
-const INIT={P:8,N:2,B:2,R:2,Q:1};
+let INIT;const FL='abcdefghijklmnop';
 const LK=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const SK=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -295,7 +309,7 @@ let P,G=null,sel=-1,legalM=[],keys=[],flip=false,hist=[],snd=true,popSq=-1,ac;
 const sg={lv:2,bc:'w',lc:'w',tc:300};
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sg[s.dataset.k]=b.dataset.v});
-const sqn=s=>'abcdefgh'[s&7]+(8-(s>>3));
+const sqn=s=>FL[s%W]+(H-(s/W|0));
 const key=()=>P.b.join('')+P.t+P.cr+P.ep;
 const pickCol=v=>v==='r'?(Math.random()<.5?'w':'b'):v;
 function beep(cap){if(!snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
@@ -315,16 +329,46 @@ function showOver(){if(!G||!G.over)return;let sub='';
  if(G.mode==='lan'&&G.rd&&G.pn&&G.pn[G.me]){const d=G.rd[G.me];sub=`რეიტინგი: <b>${G.pn[G.me].r}</b> <b style="color:${d>=0?'var(--ac)':'#e5534b'}">(${d>=0?'+':''}${d})</b>`}
  dlg(G.msg,[['დაფა',closeOv],['მენიუ',leave]].concat(G.mode==='bot'?[['თავიდან',again,'pr']]:[]),'over',sub)}
 
+// ---------- შაბლონები ----------
+const tpls=()=>{try{return JSON.parse(LK('tpls','[]'))}catch(e){return[]}};
+function fillTpl(i=0){const o=tpls().map((x,k)=>`<option value="${k}">${esc(x.n)} (${x.w}×${x.h})</option>`).join('');
+ $('tpl').innerHTML=o||'<option value="-1">შაბლონი ჯერ არ არის</option>';$('es').innerHTML='<option value="-1">➕ ახალი შაბლონი</option>'+o;if(o)$('tpl').value=i}
+fillTpl();
+document.querySelector('[data-k=vm]').addEventListener('click',()=>$('tpl').style.display=sg.vm==='custom'?'':'none');
+function curV(){if(sg.vm!=='custom')return VAR[sg.vm];const t=tpls()[+$('tpl').value];if(!t)OK('ჯერ შექმენი და შეინახე შაბლონი');return t}
+let E,pick='Q';
+function openEd(){$('ed').style.display='flex';const i=tpls().length?Math.max(0,+$('tpl').value):-1;edLoad(i)}
+function edLoad(i){const t=tpls()[i];$('es').value=t?i:-1;$('en').value=t?t.n:'';
+ E={i:t?i:-1,w:t?t.w:8,h:t?t.h:8,c:t?[...t.s]:Array(64).fill('.')};if(!t){E.c[4]='k';E.c[60]='K'}
+ $('ew').value=E.w;$('eh').value=E.h;edDraw()}
+function edDraw(){$('ep').innerHTML=[...'KQRBNP.kqrbnp'].map(c=>`<button data-c="${c}" class="${c===pick?'on':''}">${c==='.'?'⌫':`<i class="pc ${col(c)}${c.toUpperCase()}"></i>`}</button>`).join('');
+ const b=$('eb');b.style.gridTemplateColumns=`repeat(${E.w},1fr)`;
+ b.innerHTML=E.c.map((c,i)=>`<div class="sq ${((i/E.w|0)+i%E.w)&1?'d':'l'}" data-i="${i}">${c==='.'?'':`<span class="pc ${col(c)}${c.toUpperCase()}"></span>`}</div>`).join('')}
+$('ep').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.c;edDraw()}};
+$('eb').onclick=e=>{const d=e.target.closest('[data-i]');if(!d)return;const i=+d.dataset.i;
+ if(pick==='K'||pick==='k')E.c=E.c.map(c=>c===pick?'.':c);E.c[i]=E.c[i]===pick?'.':pick;edDraw()};
+// ზომის შეცვლისას თეთრები ქვედა კიდეს მიჰყვება, შავები ზედას
+function edSize(){const lim=v=>Math.max(4,Math.min(16,v|0||8)),w=lim($('ew').value),h=lim($('eh').value),c=Array(w*h).fill('.');
+ E.c.forEach((x,i)=>{if(x==='.')return;const f=i%E.w,r=(i/E.w|0)+(isW(x)?h-E.h:0);if(f<w&&r>=0&&r<h)c[r*w+f]=x});
+ Object.assign(E,{w,h,c});$('ew').value=w;$('eh').value=h;edDraw()}
+function edSave(){const s=E.c.join(''),t={k:'custom',n:$('en').value.trim()||'ჩემი შაბლონი',w:E.w,h:E.h,s};
+ if(!s.includes('K')||!s.includes('k'))return OK('ორივე მხარეს სჭირდება მეფე');
+ if(s.slice(0,E.w).includes('P')||s.slice(-E.w).includes('p'))return OK('პაიკი გარდაქმნის ხაზზე ვერ დადგება');
+ const Q=parse(t);if(att(Q,Q.b.indexOf('k'),'w'))return OK('საწყის პოზიციაში შავი მეფე შაჰის ქვეშაა');
+ if(!legal(Q).length)return OK('თეთრს არცერთი სვლა არ აქვს');
+ const a=tpls(),i=E.i<0?a.length:E.i;a[i]=t;SK('tpls',JSON.stringify(a));E.i=i;fillTpl(i);$('es').value=i;OK('შაბლონი შენახულია')}
+function edDel(){if(E.i<0)return;const a=tpls();a.splice(E.i,1);SK('tpls',JSON.stringify(a));fillTpl();edLoad(-1)}
+
 // ---------- game flow ----------
-function start(mode,o){P=parse();G=Object.assign({mode,over:false,busy:false,shown:false,sn:[P.b.slice()],lm:[],ts:[],off:0,vi:-1,pms:[]},o);
+function start(mode,o){P=parse(o.v);INIT={w:mat(P.b,'w'),b:mat(P.b,'b')};const e=$('bd');e.style.gridTemplate=`repeat(${H},minmax(0,1fr))/repeat(${W},minmax(0,1fr))`;e.style.setProperty('--n',Math.max(W,H));e.style.width=`calc(var(--bs)*${W/Math.max(W,H)})`;e.style.height=`calc(var(--bs)*${H/Math.max(W,H)})`;G=Object.assign({mode,over:false,busy:false,shown:false,sn:[P.b.slice()],lm:[],ts:[],off:0,vi:-1,pms:[]},o);
  hist=[];keys=[key()];sel=-1;popSq=-1;flip=G.me==='b';legalM=legal(P);closeOv();
  $('menu').style.display='none';$('game').style.display='flex';$('rs').style.display='';
  render();if(mode==='bot'&&P.t!==G.me)botTurn()}
 function leave(){if(G&&G.es)G.es.close();G=null;closeOv();$('pr').style.display='none';$('game').style.display='none';$('menu').style.display='';loadMe();loadRooms()}
 function toMenu(){if(G&&G.mode==='lan'&&G.ready&&!G.over&&hist.length>=2)
  dlg('თამაშიდან გასვლა დანებებად ჩაითვლება',[['გაუქმება',closeOv],['გასვლა',()=>{api('resign',{code:G.code,id:G.id});leave()},'dg']],'x');else leave()}
-function startBot(){start('bot',{me:pickCol(sg.bc),lvl:+sg.lv,tc:+sg.tc})}
-function again(){start('bot',{me:G.me,lvl:G.lvl,tc:G.tc})}
+function startBot(){const v=curV();if(v)start('bot',{v,me:pickCol(sg.bc),lvl:+sg.lv,tc:+sg.tc})}
+function again(){start('bot',{v:G.v,me:G.me,lvl:G.lvl,tc:G.tc})}
 const canAct=()=>G&&!G.over&&(G.mode==='bot'||G.ready);
 const myTurn=()=>canAct()&&!G.busy&&P.t===G.me;
 const preMode=()=>canAct()&&P.t!==G.me;
@@ -337,9 +381,9 @@ function endCheck(){let msg=null,res='d';
 function san(m){const c=P.b[m.f],u=c.toUpperCase(),cap=P.b[m.t]||m.ex==='ep';
  if(m.ex==='cs')return m.t>m.f?'O-O':'O-O-O';
  let s='';
- if(u==='P'){if(cap)s+='abcdefgh'[m.f&7]}
+ if(u==='P'){if(cap)s+=FL[m.f%W]}
  else{s+=u;const o=legalM.filter(q=>q.f!==m.f&&P.b[q.f]===c&&q.t===m.t);
-  if(o.length){if(!o.some(q=>(q.f&7)===(m.f&7)))s+='abcdefgh'[m.f&7];else if(!o.some(q=>(q.f>>3)===(m.f>>3)))s+=8-(m.f>>3);else s+=sqn(m.f)}}
+  if(o.length){if(!o.some(q=>q.f%W===m.f%W))s+=FL[m.f%W];else if(!o.some(q=>(q.f/W|0)===(m.f/W|0)))s+=H-(m.f/W|0);else s+=sqn(m.f)}}
  return s+(cap?'x':'')+sqn(m.t)+(m.pr?'='+m.pr:'')}
 function play(m,remote){
  const s=san(m),cap=!!(P.b[m.t]||m.ex==='ep');
@@ -359,18 +403,18 @@ function doPremove(){if(!G||G.over||!G.pms.length||P.t!==G.me)return;const p=G.p
 // ---------- premove ----------
 function virt(){const b=P.b.slice();
  for(const m of G.pms){const c=b[m.f];if(!c)continue;const w=col(c)==='w';
-  if(c.toUpperCase()==='P'&&!b[m.t]&&(m.f&7)!==(m.t&7)&&(m.f>>3)===(w?3:4)){const x=b[m.t+(w?8:-8)];if(x&&x.toUpperCase()==='P'&&col(x)!==col(c))b[m.t+(w?8:-8)]=0}
-  if(c.toUpperCase()==='K'&&Math.abs(m.t-m.f)===2){const d=m.t>m.f,rf=d?m.f+3:m.f-4;if(b[rf]&&b[rf].toUpperCase()==='R'&&col(b[rf])===col(c)){b[d?m.f+1:m.f-1]=b[rf];b[rf]=0}}
+  if(c.toUpperCase()==='P'&&!b[m.t]&&m.f%W!==m.t%W&&(m.f/W|0)===(w?3:H-4)){const x=b[m.t+(w?W:-W)];if(x&&x.toUpperCase()==='P'&&col(x)!==col(c))b[m.t+(w?W:-W)]=0}
+  if(P.cr&&c.toUpperCase()==='K'&&Math.abs(m.t-m.f)===2){const d=m.t>m.f,rf=d?m.f+3:m.f-4;if(b[rf]&&b[rf].toUpperCase()==='R'&&col(b[rf])===col(c)){b[d?m.f+1:m.f-1]=b[rf];b[rf]=0}}
   b[m.t]=m.pr?(w?m.pr:m.pr.toLowerCase()):c;b[m.f]=0}
  return b}
 const VB=()=>preMode()&&G.pms.length?virt():P.b;
 // გეომეტრიულად შესაძლო სვლები (ბლოკერებისა და შაჰის გარეშე) — რეალურად სრულდება მხოლოდ თუ იმ მომენტში ლეგალურია
-function pdest(s,B){const c=B[s],u=c.toUpperCase(),r=s>>3,f=s&7,w=col(c)==='w',o=[],ok=(a,b)=>a>=0&&a<8&&b>=0&&b<8;
- if(u==='P'){const d=w?-1:1;if(ok(r+d,f))o.push((r+d)*8+f);if(r===(w?6:1))o.push((r+2*d)*8+f);
-  for(const df of[-1,1])if(ok(r+d,f+df))o.push((r+d)*8+f+df)}
- else if(u==='N'||u==='K'){for(const[a,b]of(u==='N'?N8:K8))if(ok(r+a,f+b))o.push((r+a)*8+f+b);
-  if(u==='K'&&s===(w?60:4))o.push(s+2,s-2)}
- else for(const[a,b]of(u==='B'?BD:u==='R'?RD:BD.concat(RD))){let rr=r+a,ff=f+b;while(ok(rr,ff)){o.push(rr*8+ff);rr+=a;ff+=b}}
+function pdest(s,B){const c=B[s],u=c.toUpperCase(),r=s/W|0,f=s%W,w=col(c)==='w',o=[],ok=(a,b)=>a>=0&&a<H&&b>=0&&b<W;
+ if(u==='P'){const d=w?-1:1;if(ok(r+d,f))o.push((r+d)*W+f);if(DB&&r===(w?H-2:1))o.push((r+2*d)*W+f);
+  for(const df of[-1,1])if(ok(r+d,f+df))o.push((r+d)*W+f+df)}
+ else if(u==='N'||u==='K'){for(const[a,b]of(u==='N'?N8:K8))if(ok(r+a,f+b))o.push((r+a)*W+f+b);
+  if(P.cr&&u==='K'&&s===(w?60:4))o.push(s+2,s-2)}
+ else for(const[a,b]of(u==='B'?BD:u==='R'?RD:BD.concat(RD))){let rr=r+a,ff=f+b;while(ok(rr,ff)){o.push(rr*W+ff);rr+=a;ff+=b}}
  return o}
 function askPromo(ms,cb){const w=G.me==='w';
  $('pr').innerHTML=ms.map((m,i)=>`<button data-i="${i}"><i class="pc ${w?'w':'b'}${m.pr}"></i></button>`).join('');
@@ -378,14 +422,14 @@ function askPromo(ms,cb){const w=G.me==='w';
  $('pr').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pr').style.display='none';cb(ms[+b.dataset.i])}}
 function tryMove(f,t){
  if(preMode()){const B=VB();if(f===t||!B[f]||!pdest(f,B).includes(t))return false;
-  const pro=B[f].toUpperCase()==='P'&&(t>>3)===(G.me==='w'?0:7),set=m=>{G.pms.push(m);sel=-1;render()};
+  const pro=B[f].toUpperCase()==='P'&&(t/W|0)===(G.me==='w'?0:H-1),set=m=>{G.pms.push(m);sel=-1;render()};
   if(pro)askPromo(['Q','R','B','N'].map(pr=>({f,t,pr})),set);else set({f,t});return true}
  const ms=legalM.filter(m=>m.f===f&&m.t===t);if(!ms.length)return false;ms[0].pr?askPromo(ms,play):play(ms[0]);return true}
 
 // ---------- board input ----------
 let dr=null;
-function sqAt(x,y){const r=$('bd').getBoundingClientRect(),n=r.width/8,cx=Math.floor((x-r.left)/n),cy=Math.floor((y-r.top)/n);
- if(cx<0||cx>7||cy<0||cy>7)return -1;const i=cy*8+cx;return flip?63-i:i}
+function sqAt(x,y){const r=$('bd').getBoundingClientRect(),n=r.width/W,cx=Math.floor((x-r.left)/n),cy=Math.floor((y-r.top)/n);
+ if(cx<0||cx>=W||cy<0||cy>=H)return -1;const i=cy*W+cx;return flip?W*H-1-i:i}
 function dragEnd(){if(dr&&dr.gh)dr.gh.remove();dr=null}
 $('bd').onpointerdown=e=>{if(e.button===2){if(G&&e.pointerType!=='touch'){dragEnd();G.pms=[];sel=-1;render()}return}
  if(e.button>0||!canAct())return;e.preventDefault();
@@ -398,7 +442,7 @@ $('bd').onpointerdown=e=>{if(e.button===2){if(G&&e.pointerType!=='touch'){dragEn
  else{sel=-1;render()}};
 $('bd').onpointermove=e=>{if(!dr||!dr.sp)return;
  if(!dr.moved){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<6)return;dr.moved=true;
-  const n=$('bd').getBoundingClientRect().width/8,gh=document.createElement('div');gh.className='sq';
+  const n=$('bd').getBoundingClientRect().width/W,gh=document.createElement('div');gh.className='sq';
   gh.style.cssText=`position:fixed;width:${n}px;height:${n}px;pointer-events:none;z-index:50;filter:drop-shadow(0 6px 6px #0009)`;
   const sp=dr.sp.cloneNode(true);sp.classList.remove('pop');gh.appendChild(sp);$('bd').appendChild(gh);dr.gh=gh;dr.n=n;dr.sp.style.opacity='.25'}
  dr.gh.style.left=(e.clientX-dr.n/2)+'px';dr.gh.style.top=(e.clientY-dr.n/2)+'px'};
@@ -436,9 +480,9 @@ setInterval(()=>{if(!G||$('game').style.display==='none')return;paintClk();
 
 // ---------- render ----------
 function mat(B,c){const n={P:0,N:0,B:0,R:0,Q:0};for(const x of B)if(x&&col(x)===c&&x.toUpperCase()!=='K')n[x.toUpperCase()]++;return n}
-function lost(n){let pr=0;const o={};for(const k of'NBRQ'){pr+=Math.max(0,n[k]-INIT[k]);o[k]=Math.max(0,INIT[k]-n[k])}o.P=Math.max(0,8-n.P-pr);return o}
+function lost(n,I){let pr=0;const o={};for(const k of'NBRQ'){pr+=Math.max(0,n[k]-I[k]);o[k]=Math.max(0,I[k]-n[k])}o.P=Math.max(0,I.P-n.P-pr);return o}
 const val=n=>n.P+3*(n.N+n.B)+5*n.R+9*n.Q;
-function bar(id,c,B){const e=$(id),a=mat(B,c),b=mat(B,opp(c)),cp=lost(b),pn=G.pn&&G.pn[c];let h='';
+function bar(id,c,B){const e=$(id),a=mat(B,c),b=mat(B,opp(c)),cp=lost(b,INIT[opp(c)]),pn=G.pn&&G.pn[c];let h='';
  for(const k of'PNBRQ')if(cp[k])h+=`<em>${`<i class="pc ${opp(c)}${k}"></i>`.repeat(cp[k])}</em>`;
  e.className='pl'+(!G.over&&P.t===c?' act':'');
  e.querySelector('.dot').className='dot '+c;
@@ -461,13 +505,13 @@ function render(){
  const ks=B.indexOf(t==='w'?'K':'k'),ch=!vt&&ks>=0&&att({b:B},ks,opp(t))?ks:-1;
  const tg=live&&sel>=0?(myTurn()?legalM.filter(m=>m.f===sel):preMode()?pdest(sel,B).map(x=>({f:sel,t:x})):[]):[];
  const bc=flip?'b':'w',pq=new Set();for(const m of G.pms){pq.add(m.f);pq.add(m.t)}let h='';
- for(let i=0;i<64;i++){const s=flip?63-i:i,c=B[s],r=s>>3,f=s&7;
+ for(let i=0;i<W*H;i++){const s=flip?W*H-1-i:i,c=B[s],r=s/W|0,f=s%W;
   let cl='sq '+((r+f)&1?'d':'l');
   if(lm&&(s===lm.f||s===lm.t))cl+=' last';
   if(live&&s===sel)cl+=' sel';if(s===ch)cl+=' chk';
   if(pq.has(s))cl+=' pm';
   const mv=tg.find(m=>m.t===s);if(mv)cl+=(c||mv.ex==='ep')?' cap':' hl';
-  const lab=(i%8===0?`<i class="rk">${8-r}</i>`:'')+(i>=56?`<i class="fl">${'abcdefgh'[f]}</i>`:'');
+  const lab=(i%W===0?`<i class="rk">${H-r}</i>`:'')+(i>=W*H-W?`<i class="fl">${FL[f]}</i>`:'');
   h+=`<div class="${cl}" data-s="${s}">${lab}${c?`<span class="pc ${col(c)}${c.toUpperCase()}${live&&s===popSq?' pop':''}"></span>`:''}</div>`}
  $('bd').innerHTML=h;popSq=-1;
  if(dr){dr.sp=$('bd').querySelector(`[data-s="${dr.s}"] span`);if(dr.moved&&dr.gh){dr.sp.style.opacity='.25';$('bd').appendChild(dr.gh)}}
@@ -477,16 +521,16 @@ function render(){
 
 // ---------- LAN ----------
 async function api(p,b){try{const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return await r.json()}catch(e){return{err:'სერვერთან კავშირი ვერ მოხერხდა (გაუშვი node server.js და გახსენი http://IP:3000)'}}}
-async function createRoom(){const o=await api('create',{color:pickCol(sg.lc),tc:+sg.tc,pid:PID,name:pname()});o.err?OK(o.err):startLan(o)}
+async function createRoom(){const v=curV();if(!v)return;const o=await api('create',{v,color:pickCol(sg.lc),tc:+sg.tc,pid:PID,name:pname()});o.err?OK(o.err):startLan(o)}
 async function joinRoom(code){const o=await api('join',{code,pid:PID,name:pname()});if(o.err){OK(o.err);loadRooms()}else startLan(o)}
 async function loadMe(){try{const o=await(await fetch('/api/player?pid='+encodeURIComponent(PID))).json();$('rt').innerHTML=`⭐ რეიტინგი: <b>${o.r}</b> <small>· ${o.g} თამაში</small>`}catch(e){$('rt').textContent='⭐ რეიტინგი: — (სერვერი მიუწვდომელია)'}}
 async function loadRooms(){if($('menu').style.display==='none')return;let h;
  try{const r=await(await fetch('/api/rooms')).json();
-  h=r.length?r.map(x=>`<button onclick="joinRoom('${x.code}')"><span>${esc(x.n)} (${x.r}) · ${x.tc/60} წთ</span><span>შენ: ${x.color==='w'?'♚ შავი':'♔ თეთრი'}</span></button>`).join(''):'<small>ღია ოთახები არ არის — შექმენი ახალი</small>'}
+  h=r.length?r.map(x=>`<button onclick="joinRoom('${x.code}')"><span>${esc(x.n)} (${x.r}) · ${esc(x.vn)} · ${x.tc/60} წთ</span><span>შენ: ${x.color==='w'?'♚ შავი':'♔ თეთრი'}</span></button>`).join(''):'<small>ღია ოთახები არ არის — შექმენი ახალი</small>'}
  catch(e){h='<small>სერვერი მიუწვდომელია (გაუშვი node server.js)</small>'}
  $('rooms').innerHTML=h}
 setInterval(loadRooms,3000);loadRooms();loadMe();
-function startLan(o){start('lan',{me:o.color,code:o.code,id:o.id,ready:false,tc:o.tc});
+function startLan(o){start('lan',{v:o.v,me:o.color,code:o.code,id:o.id,ready:false,tc:o.tc});
  const g=G;g.es=new EventSource(`/api/events?code=${o.code}&id=${o.id}`);
  g.es.onmessage=e=>{if(g!==G)return;const s=JSON.parse(e.data);
   g.ready=s.joined;g.tc=s.tc;g.pn=s.p;g.off=s.now-Date.now();
