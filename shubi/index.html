@@ -297,6 +297,15 @@ body.rot #bt>.row #bPause{left:30px}
 body.rot #bt>.row #bMute{left:74px}
 body.rot #bt>.row #bSur{right:74px}
 body.rot #bt>.row #bFull{right:30px}
+/* ერთი მოთამაშე: ჯარისკაცები მარცხნივ, გაშვება და იერიში მარჯვნივ */
+body.wide #bt:not(.duo){grid-template-columns:104px minmax(0,1fr) 84px}
+body.wide #bt:not(.duo) .side{grid-area:1/1}
+body.wide #bt:not(.duo) .u{height:54px}
+body.wide #bt:not(.duo) .u canvas{width:44px;height:44px}
+body.wide #bt:not(.duo) .ch,body.wide #bt:not(.duo) .rel{position:absolute;right:max(3px,env(safe-area-inset-right));width:84px}
+body.wide #bt:not(.duo) .rel{bottom:40px;height:84px;font-size:13px}
+body.wide #bt:not(.duo) .ch{bottom:132px;height:64px;font-size:12px}
+body.rot #bt:not(.duo) .ch,body.rot #bt:not(.duo) .rel{right:30px}
 </style>
 </head>
 <body>
@@ -396,6 +405,11 @@ function actx(){ac=ac||new AudioContext();if(ac.state==='suspended'&&!document.h
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{try{actx()}catch(e){}},true));
 let noiseBuf=null;const sfxAt={};
 // ტონი (f0→f1) ან გაფილტრული ხმაური
+let softBus=null;
+function soft(){
+  if(!softBus){softBus=ac.createBiquadFilter();softBus.type='lowpass';softBus.frequency.value=2600;softBus.Q.value=.5;softBus.connect(ac.destination)}
+  return softBus;
+}
 function voice(noise,f0,f1,dur,vol,type,delay){
   const t=ac.currentTime+(delay||0),g=ac.createGain();let src,out;
   if(noise){
@@ -403,20 +417,20 @@ function voice(noise,f0,f1,dur,vol,type,delay){
     src=ac.createBufferSource();src.buffer=noiseBuf;out=ac.createBiquadFilter();out.type=type||'bandpass';out.Q.value=1.2;
     out.frequency.setValueAtTime(f0,t);out.frequency.exponentialRampToValueAtTime(f1,t+dur);src.connect(out);
   }else{src=out=ac.createOscillator();src.type=type||'triangle';src.frequency.setValueAtTime(f0,t);src.frequency.exponentialRampToValueAtTime(f1,t+dur)}
-  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  out.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.02);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  out.connect(g).connect(soft());src.start(t);src.stop(t+dur+.02);
 }
 const SFX={
-  swing:()=>voice(1,500,2600,.16,.09),
-  clang:()=>{const f=900+Math.random()*500;voice(0,f,f*.97,.22,.05,'square');voice(0,f*2.76,f*2.7,.3,.035,'sine');voice(1,5000,3000,.05,.1,'highpass')},
-  thud:()=>{voice(0,160,55,.14,.16,'sine');voice(1,900,200,.09,.12,'lowpass')},
-  bow:()=>{voice(0,240,90,.18,.12,'sawtooth');voice(1,1500,4500,.2,.06)},
-  hit:()=>{voice(1,2200,400,.07,.16,'lowpass');voice(0,220,80,.08,.1)},
-  throw:()=>voice(1,300,1400,.3,.11),
-  magic:()=>{voice(0,400,1600,.4,.06,'sine');voice(0,605,2400,.4,.04,'sine')},
-  boom:()=>{voice(1,1200,80,.45,.22,'lowpass');voice(0,120,40,.4,.15,'sine')},
-  die:()=>{const f=190+Math.random()*90;voice(0,f,f*.45,.28,.07,'sawtooth')},
-  horn:()=>{voice(0,196,200,.9,.09,'sawtooth');voice(0,294,300,.9,.07,'sawtooth')},
+  swing:()=>voice(1,400,1200,.18,.05),
+  clang:()=>{const f=700+Math.random()*250;voice(0,f,f*.97,.2,.035,'triangle');voice(0,f*2,f*1.96,.16,.012,'sine')},
+  thud:()=>{voice(0,140,60,.16,.1,'sine');voice(1,500,180,.1,.05,'lowpass')},
+  bow:()=>{voice(0,220,110,.16,.06,'triangle');voice(1,900,1800,.18,.025)},
+  hit:()=>{voice(1,900,250,.08,.07,'lowpass');voice(0,180,80,.1,.06,'sine')},
+  throw:()=>voice(1,250,800,.28,.05),
+  magic:()=>{voice(0,400,1200,.4,.035,'sine');voice(0,605,1800,.4,.02,'sine')},
+  boom:()=>{voice(1,600,80,.45,.12,'lowpass');voice(0,100,45,.4,.11,'sine')},
+  die:()=>{const f=160+Math.random()*50;voice(0,f,f*.6,.25,.04,'sine')},
+  horn:()=>{voice(0,196,200,.9,.07,'triangle');voice(0,294,296,.9,.05,'triangle')},
   win:()=>[392,494,587,784].forEach((f,i)=>voice(0,f,f,.35,.1,'triangle',i*.16)),
   lose:()=>[392,330,262,196].forEach((f,i)=>voice(0,f,f*.97,.4,.1,'triangle',i*.2))
 };
@@ -668,6 +682,7 @@ function startBattle(cfg){
 }
 function overlay(h){$('#ovb').innerHTML=h;$('#ov').hidden=false}
 function hud(){
+  $('#bt').classList.toggle('duo',!G.online&&!G.sides[1].ai);
   [0,1].forEach(i=>{const s=G.sides[i],el=$('#h'+i);if(s.ai||G.online&&i!==G.seat){el.innerHTML='';return}
     el.innerHTML=s.slots.map((t,k)=>`<button class="u" data-k="${k}">${ic(t,F[s.f].c)}<span>${U[t].n}</span><i></i></button>`).join('')+`<button class="ch"><b>იერიში</b><span></span></button><button class="main rel">გაშვება</button>`;
     paintIcons(el);
