@@ -264,24 +264,39 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 @media(orientation:portrait) and (max-width:700px){.turn{display:block}}
 @media(orientation:landscape) and (max-height:500px){
-  body.fighting{overflow:hidden}
-  #bt{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))}
-  #cvw{flex:1;min-height:0;border:0;background:none}
-  #cv{width:100%;height:100%;object-fit:contain}
-  .hud{flex-wrap:nowrap;margin-top:3px;padding:3px}
-  .side{display:flex;flex-wrap:nowrap;flex:1;min-width:0}
-  .u,.ch,.rel{flex:1;min-height:46px}
-  .u span{display:none}
-  .u canvas{width:34px;height:34px}
-  #bt>.row{display:contents}
-  #bPause,#bSur{position:fixed;top:6px;z-index:5;padding:6px 10px;font-size:12px}
-  #bPause{left:max(6px,env(safe-area-inset-left))}
-  #bMute{position:fixed;top:44px;left:max(6px,env(safe-area-inset-left));z-index:5;padding:5px 9px;font-size:13px}
-  #bSur{right:max(6px,env(safe-area-inset-right))}
   #menu h1{font-size:30px}
   .crest,.menu-sub{display:none}
   .menu-btns{grid-template-columns:1fr 1fr;max-width:none}
 }
+/* დიდი ველი: კანვასი მთელ სიმაღლეზე, ღილაკები გვერდებზე */
+body.wide{overflow:hidden}
+body.wide #bt{position:fixed;inset:0;z-index:30;margin:0;max-width:none;width:100%;height:100vh;height:100dvh;display:grid;grid-template-columns:84px minmax(0,1fr) 84px;grid-template-rows:minmax(0,1fr);gap:4px;padding:3px max(3px,env(safe-area-inset-right)) 3px max(3px,env(safe-area-inset-left));background:var(--obsidian)}
+body.rot #bt{inset:auto;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg);padding:3px 30px}
+body.wide #cvw{grid-area:1/2;min-height:0;margin:0;border:0;background:none;box-shadow:none}
+body.wide #cv{width:100%;height:100%;object-fit:contain}
+body.wide .hud{display:contents}
+body.wide .side{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;min-width:0;min-height:0;overflow-y:auto;margin-bottom:34px}
+body.wide .side:empty{display:none}
+body.wide #h0{grid-area:1/1}
+body.wide #h1{grid-area:1/3}
+body.wide .u,body.wide .ch,body.wide .rel{width:auto;min-width:0;min-height:0;height:40px;padding:2px;font-size:10px;border-radius:8px}
+body.wide .u span,body.wide .turn,body.wide #keys{display:none}
+body.wide .u canvas{width:32px;height:32px}
+body.wide .ch,body.wide .rel{grid-column:1/-1}
+body.wide .rel{height:52px;font-size:12px}
+body.wide #bt>.row{display:contents}
+body.wide #bt>.row button{position:absolute;bottom:3px;z-index:5;width:40px;height:30px;padding:0;font-size:13px;overflow:hidden;white-space:nowrap}
+body.wide #bPause,body.wide #bSur{font-size:0!important}
+body.wide #bPause::after{content:'⏸';font-size:14px}
+body.wide #bSur::after{content:'✕';font-size:14px}
+body.wide #bPause{left:max(3px,env(safe-area-inset-left))}
+body.wide #bMute{left:calc(max(3px,env(safe-area-inset-left)) + 44px)}
+body.wide #bSur{right:calc(max(3px,env(safe-area-inset-right)) + 44px)}
+body.wide #bFull{right:max(3px,env(safe-area-inset-right))}
+body.rot #bt>.row #bPause{left:30px}
+body.rot #bt>.row #bMute{left:74px}
+body.rot #bt>.row #bSur{right:74px}
+body.rot #bt>.row #bFull{right:30px}
 </style>
 </head>
 <body>
@@ -322,7 +337,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="hud"><div class="side" id="h0"></div><div class="side" id="h1"></div></div>
   <p class="turn gold">↻ გადააბრუნე ტელეფონი ჰორიზონტალურად, უფრო დიდი ველი გექნება.</p>
   <p class="hint turn">შეეხე ხაზს, რომ მეომარი გაუშვა.</p>
-  <div class="row"><button id="bPause">პაუზა</button><button id="bSur">დანებება</button><button id="bMute" aria-label="ხმა">🔊</button><span class="sp"></span><span class="hint" id="keys"></span></div>
+  <div class="row"><button id="bPause">პაუზა</button><button id="bSur">დანებება</button><button id="bMute" aria-label="ხმა">🔊</button><button id="bFull" aria-label="სრული ეკრანი">⛶</button><span class="sp"></span><span class="hint" id="keys"></span></div>
 </main>
 
 <script>
@@ -341,7 +356,7 @@ const F=[
 const U={
   spear:{n:'შუბოსანი',price:250,speed:5,hp:40,cd:50,range:130,w:'spear',walk:[12,[0.9167,'s'],[]],sw:[[15,0,[[4,10,130,'spear']]],[15,0,[[4,20,130,'spear']]],[15,0,[[4,10,130,'spear']]]]},
   sword:{n:'მახვილოსანი',price:600,speed:3,hp:100,cd:70,range:100,w:'sword',shield:1,walk:[12,[0.9167,'s'],[]],sw:[[13,0,[[5,25,100,'sword']]],[13,0,[[5,25,100,'sword']]],[10,0,[[7,30,95,0]]],[16,0,[[7,35,115,'sword']]]]},
-  archer:{n:'მშვილდოსანი',price:500,speed:2,hp:15,cd:70,range:1500,w:'bow',walk:[40,[0.975,'s'],[]],sw:[[33,0,[[17,'Arrow']]]]},
+  archer:{n:'მშვილდოსანი',price:500,speed:2,hp:15,cd:60,range:1500,w:'bow',walk:[40,[0.975,'s'],[]],sw:[[33,0,[[17,'Arrow']]]]},
   scout:{n:'მზვერავი',price:400,speed:10,hp:10,cd:60,range:60,w:'sword',walk:[12,[0.9167,'s'],[]],sw:[[17,0,[[8,10,60,0]]],[17,0,[[8,10,60,0]]]]},
   halberd:{n:'ალებარდისტი',price:500,speed:2,hp:40,cd:60,range:130,w:'halberd',walk:[12,[0.9167,'s'],[]],sw:[[22,0,[[7,35,130,'halberd']]],[22,0,[[10,40,130,'halberd']]]]},
   axe:{n:'ცულოსანი',price:500,speed:5,hp:80,cd:100,range:110,w:'axe',walk:[12,[0.9167,'s'],[]],sw:[[15,[0.9333,'s'],[[7,35,70,'axe']]],[15,[0.9333,'s'],[[8,45,70,'axe']]]]},
@@ -368,13 +383,13 @@ let C=null,G=null,rnd=Math.random;
 let opt=Object.assign({diff:100,sound:true,music:true},store.get('shd_opt'));opt.diff=Math.min(100,opt.diff);
 let stats=Object.assign({wins:0,losses:0,kills:0},store.get('shd_stats'));
 const save=()=>store.set('shd_camp',C);
-function show(id){ document.body.classList.toggle('fighting',id==='bt'); ['menu','page','map','bt'].forEach(k=>$('#'+k).hidden=k!==id); scrollTo(0,0); $('#menuBg').hidden=id!=='menu'; }
+function show(id){ setTimeout(layout); document.body.classList.toggle('fighting',id==='bt'); ['menu','page','map','bt'].forEach(k=>$('#'+k).hidden=k!==id); scrollTo(0,0); $('#menuBg').hidden=id!=='menu'; }
 function menu(){leaveNet();G=null;$('#mCont').hidden=!store.get('shd_camp');show('menu')}
 function page(html){$('#page').innerHTML=html;show('page')}
 
 // ---------- sound ----------
 let ac=null;
-function beep(f,d,v){if(!opt.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d,v){if(!opt.sound||document.hidden)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 // ---------- sound effects & music ----------
 function actx(){ac=ac||new AudioContext();if(ac.state==='suspended'&&!document.hidden)ac.resume();return ac}
@@ -406,7 +421,7 @@ const SFX={
   lose:()=>[392,330,262,196].forEach((f,i)=>voice(0,f,f*.97,.4,.1,'triangle',i*.2))
 };
 // ერთი და იგივე ხმა ძალიან ხშირად არ მეორდება, რომ ბევრი მეომრისას ხმაური არ გახდეს
-function sfx(n){if(!opt.sound)return;try{actx();if(ac.currentTime-(sfxAt[n]||0)<.07)return;sfxAt[n]=ac.currentTime;SFX[n]()}catch(e){}}
+function sfx(n){if(!opt.sound||document.hidden)return;try{actx();if(ac.currentTime-(sfxAt[n]||0)<.07)return;sfxAt[n]=ac.currentTime;SFX[n]()}catch(e){}}
 let musBuf=null,musSrc=null,musLoad=false,musPos=0,musStart=0;
 function music(on){
   try{
@@ -526,7 +541,7 @@ const statBar=(lbl,val,max,txt)=>`<div class="sb"><span>${lbl}</span><div><i sty
 function shop(){
   if(C.owned.length===20)return page(`<div class="panel" style="text-align:center;padding:42px 24px"><h1>მთელი ქვეყანა შენია!</h1><p>მოკლული მტერი: <b class="gold">${C.kills}</b></p><button class="main" id="winMenu">მენიუ</button></div>`),$('#winMenu').onclick=menu;
   const col=F[C.f].c;
-  page(`<div class="topbar"><h2>ყაზარმა</h2><span class="pill"><span class="dot" style="background:${col};color:${col}"></span>${F[C.f].n}</span><span class="sp"></span><span class="pill">ოქრო: <b class="gold">${C.money}</b></span><span class="pill">მოკლული: <b>${C.kills}</b></span><span class="pill">მხარე: <b>${C.owned.length}/20</b></span></div>
+  page(`<div class="row"><button id="back">მენიუ</button><span class="sp"></span><button class="main" id="go">რუკა →</button></div><div class="topbar"><h2>ყაზარმა</h2><span class="pill"><span class="dot" style="background:${col};color:${col}"></span>${F[C.f].n}</span><span class="sp"></span><span class="pill">ოქრო: <b class="gold">${C.money}</b></span><span class="pill">მოკლული: <b>${C.kills}</b></span><span class="pill">მხარე: <b>${C.owned.length}/20</b></span></div>
   <div class="barracks-grid">
     <section class="panel">
       <h3>გაუმჯობესებები</h3>
@@ -543,8 +558,7 @@ function shop(){
   <div class="panel" style="margin-top:16px">
     <h3>ახალი რაზმის ყიდვა</h3>
     <div class="grid">${Object.entries(U).filter(([k])=>!C.slots.includes(k)).map(([k,u])=>`<button class="card" style="--fc:${col}" data-buy="${k}" ${C.money<u.price||C.slots.length>=8?'disabled':''}><div class="card-head">${ic(k,col)}<div><b>${u.n}</b><small class="gold">${u.price} ოქრო</small></div></div><div class="stat-bars">${statBar('სიცოცხ.',u.hp,220,u.hp)}${statBar('სიჩქარე',u.speed,10,u.speed)}${statBar('მანძილი',u.range,1700,u.range)}${statBar('აღდგენა',420-u.cd,400,(u.cd/24).toFixed(1)+'წმ')}</div></button>`).join('')}</div>
-  </div>
-  <div class="row"><button id="back">მენიუ</button><span class="sp"></span><button class="main" id="go">რუკა →</button></div>`);
+  </div>`);
   const P=$('#page');paintIcons(P);
   P.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{C.money-=+b.dataset.c;C.up[b.dataset.up]=(C.up[b.dataset.up]||0)+1;save();keep()});
   P.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{C.money-=U[b.dataset.buy].price;C.slots.push(b.dataset.buy);save();keep()});
@@ -633,7 +647,7 @@ function map(){
 
 // ---------- battle ----------
 const W=960,H=540,LANES=8,laneY=n=>244+n*39;
-const FPS=24,TIME=7200,GOAL=25,CHARGE=40,X=x=>30+(x-50)*900/2750;
+const FPS=24,TIME=7200,GOAL=25,CHARGE=20,X=x=>30+(x-50)*900/2750;
 function side(f,slots,up,ai){return{f,slots,up,ai,sel:0,lane:3,t:0,charge:0,kills:0,money:0}}
 function campaignBattle(r){
   const n=C.owned.length,f=C.owner[r];
@@ -855,23 +869,48 @@ addEventListener('keydown',e=>{
   if(c==='KeyA')cyc(0,-1);if(c==='KeyD')cyc(0,1);if(c==='Space')release(0);if(c==='KeyQ')charge(0);
   if(c==='ArrowLeft')cyc(p,-1);if(c==='ArrowRight')cyc(p,1);if(c==='Enter'||c==='NumpadEnter')release(p);if(c==='ShiftRight'||c==='Slash')charge(p);
 });
-addEventListener('blur',()=>{if(G&&!G.over&&!G.paused)pause()});
-function aim(e){if(!G||G.over||G.paused)return;const r=cv.getBoundingClientRect(),k=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*k)/2)/k,y=(e.clientY-r.top-(r.height-H*k)/2)/k;
+function aim(e){if(!G||G.over||G.paused)return;const r=cv.getBoundingClientRect(),rot=document.body.classList.contains('rot');
+  const cw=rot?r.height:r.width,ch=rot?r.width:r.height,px=rot?e.clientY-r.top:e.clientX-r.left,py=rot?r.right-e.clientX:e.clientY-r.top;
+  const k=Math.min(cw/W,ch/H),x=(px-(cw-W*k)/2)/k,y=(py-(ch-H*k)/2)/k;
   const i=G.online?G.seat:!G.sides[1].ai&&x>W/2?1:0;G.sides[i].lane=Math.max(0,Math.min(LANES-1,Math.round((y+10-laneY(0))/39)));return i}
 cv.addEventListener('pointerdown',e=>{const i=aim(e);if(i!=null)release(i)});
 function pause(){if(!G||G.over||G.online)return;G.paused=!G.paused;if(G.paused){overlay('<h2>პაუზა</h2><button class="main" id="res">გაგრძელება</button>');$('#res').onclick=pause}else $('#ov').hidden=true}
+let big=false;
+const portrait=matchMedia('(orientation:portrait)'),shortLand=matchMedia('(orientation:landscape) and (max-height:500px)');
+function layout(){
+  const fight=!$('#bt').hidden,c=document.body.classList;
+  c.toggle('wide',fight&&(big||shortLand.matches));c.toggle('rot',fight&&big&&portrait.matches);
+}
+$('#bFull').onclick=async e=>{
+  e.target.blur();big=!big;layout();
+  const d=document.documentElement;
+  try{
+    if(big){await (d.requestFullscreen||d.webkitRequestFullscreen).call(d);await screen.orientation.lock('landscape')}
+    else if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  }catch(err){} // iPhone: სრული ეკრანი არ აქვს, ველი CSS-ით ტრიალდება
+  layout();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){big=false;layout()}});
+addEventListener('resize',layout);
 const muteIcon=()=>$('#bMute').textContent=opt.sound?'🔊':'🔇';
 $('#bMute').onclick=e=>{e.target.blur();opt.sound=!opt.sound;store.set('shd_opt',opt);muteIcon()};muteIcon();
 $('#bPause').onclick=e=>{e.target.blur();pause()};
 $('#bSur').onclick=e=>{e.target.blur();if(!G||G.over)return;if(G.online)return api('surrender');if(G.region==null)return menu();$('#ov').hidden=true;finish(1)};
 let last=0;
+function advance(t,max){
+  const dt=Math.max(0,Math.min(max,(t-last)/1000||0));last=t;
+  if(!G||$('#bt').hidden)return;
+  if(G.online)netStep(dt);else if(!G.paused&&!G.over)step(dt);
+}
+// დამალულ ტაბში requestAnimationFrame ჩერდება, ამიტომ საათს Worker ატარებს
+const hiddenTick=()=>{if(document.hidden)advance(performance.now(),1.5)};
+try{new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'],{type:'text/javascript'}))).onmessage=hiddenTick}catch(e){setInterval(hiddenTick,250)}
 function loop(t){
   requestAnimationFrame(loop);
   drawMenuBg(t);
   music(!!G&&!G.over&&!G.paused&&!$('#bt').hidden&&opt.music&&opt.sound);
-  const dt=Math.min(.05,(t-last)/1000||0);last=t;
+  advance(t,.05);
   if(!G||$('#bt').hidden)return;
-  if(G.online)netStep(dt);else if(!G.paused&&!G.over)step(dt);
   if(G){draw();paintHud();if(G.online&&ping){ctx.textAlign='left';ctx.fillStyle=ping>250?'#ff9b8f':'#fbf5e6';ctx.fillText(ping+' ms',8,H-8)}}
 }
 requestAnimationFrame(loop);
@@ -887,7 +926,7 @@ function twoSetup(a,b){
 const HELP=`<p style="text-align:left">მიზანია შენმა მეომრებმა მოწინააღმდეგის კიდემდე მიაღწიონ. ყოველი გასული მეომარი ზედა ზოლს შენკენ წევს. ზოლის ბოლომდე შევსება, ან დროის ამოწურვისას უპირატესობა, გამარჯვებაა.</p>
 <p style="text-align:left"><b>A / D</b> რაზმის არჩევა · <b>W / S</b> ხაზის არჩევა · <b>Space</b> გაშვება · <b>Q</b> იერიში · <b>P</b> პაუზა. მაუსით ან თითით მინდორზე დაჭერაც უშვებს.</p>
 <p style="text-align:left">მეომარი პირდაპირ მიდის და მხოლოდ თავის ხაზზე მყოფ მტერს ებრძვის, ამიტომ მტერს გზა გადაუღობე, თავისუფალი ხაზით კი შენები გაუშვი.</p>
-<p style="text-align:left">სულ 8 ხაზია. გაშვების შემდეგ ტაიმერი ყველა რაზმისთვის ერთია, ხოლო ლოდინის დრო არჩეულ მეომარზეა დამოკიდებული. იერიში 40 მოკვლის შემდეგ არჩეულ მეომარს რვავე ხაზზე ერთად უშვებს. გამარჯვებისთვის 25 ქულის უპირატესობაა საჭირო, ან წინ უნდა იყო, როცა 5 წუთი ამოიწურება.</p>`;
+<p style="text-align:left">სულ 8 ხაზია. გაშვების შემდეგ ტაიმერი ყველა რაზმისთვის ერთია, ხოლო ლოდინის დრო არჩეულ მეომარზეა დამოკიდებული. იერიში 20 მოკვლის შემდეგ არჩეულ მეომარს რვავე ხაზზე ერთად უშვებს. გამარჯვებისთვის 25 ქულის უპირატესობაა საჭირო, ან წინ უნდა იყო, როცა 5 წუთი ამოიწურება.</p>`;
 $('#mHelp').onclick=()=>{page(`<div class="topbar"><h2>ინსტრუქცია</h2></div><div class="panel">${HELP}<div class="row"><button id="back">მენიუ</button></div></div>`);$('#back').onclick=menu};
 $('#mOpt').onclick=options;
 function options(){
