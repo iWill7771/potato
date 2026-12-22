@@ -363,7 +363,7 @@ const NAMES=['ნისლიანი','ქვახიდი','წიფლა
 const BIOMES=['mist','bridge','forest','salt','gate','cliff','marsh','crag','peak','pine','lake','plain','hill','spring','iron','sun','shadow','wind','ash','citadel'];
 
 // ---------- state ----------
-let C=null,G=null;
+let C=null,G=null,rnd=Math.random;
 let opt=Object.assign({diff:100,sound:true},store.get('shd_opt'));opt.diff=Math.min(100,opt.diff);
 let stats=Object.assign({wins:0,losses:0,kills:0},store.get('shd_stats'));
 const save=()=>store.set('shd_camp',C);
@@ -601,6 +601,7 @@ function campaignBattle(r){
   startBattle({region:r,level:n,sides:[side(C.f,C.slots.slice(),C.up,false),side(f,tiers[Math.min(8,Math.floor((n-1)/2))],up,true)]});
 }
 function startBattle(cfg){
+  rnd=Math.random;
   $('#bPause').hidden=false;G=Object.assign(cfg,{units:[],shots:[],marks:[],pops:[],score:0,time:TIME,frame:0,acc:0,paused:false,over:false,allow:(Math.random()*4|0)-1});
   $('#ov').hidden=true;show('bt');$('#bSur').textContent=G.region==null?'მენიუ':'დანებება';
   $('#keys').textContent=G.sides[1].ai?'A/D რაზმი · W/S ხაზი · Space გაშვება · Q იერიში · P პაუზა':'1: A/D W/S Space Q · 2: ←/→ ↑/↓ Enter Shift(მარჯვ.)';
@@ -609,7 +610,7 @@ function startBattle(cfg){
 }
 function overlay(h){$('#ovb').innerHTML=h;$('#ov').hidden=false}
 function hud(){
-  [0,1].forEach(i=>{const s=G.sides[i],el=$('#h'+i);if(s.ai){el.innerHTML='';return}
+  [0,1].forEach(i=>{const s=G.sides[i],el=$('#h'+i);if(s.ai||G.online&&i!==G.seat){el.innerHTML='';return}
     el.innerHTML=s.slots.map((t,k)=>`<button class="u" data-k="${k}">${ic(t,F[s.f].c)}<span>${U[t].n}</span><i></i></button>`).join('')+`<button class="ch"><b>იერიში</b><span></span></button><button class="main rel">გაშვება</button>`;
     paintIcons(el);
     el.querySelectorAll('.u').forEach(b=>b.onclick=()=>{s.sel=+b.dataset.k});
@@ -618,42 +619,42 @@ function hud(){
   });
 }
 function paintHud(){
-  [0,1].forEach(i=>{const s=G.sides[i];if(s.ai)return;const el=$('#h'+i);
-    el.querySelectorAll('.u').forEach((b,k)=>{b.classList.toggle('on',k===s.sel);b.querySelector('i').style.height=Math.max(0,100*(1-s.t/U[s.slots[k]].cd))+'%'});
+  [0,1].forEach(i=>{const s=G.sides[i];if(s.ai||G.online&&i!==G.seat)return;const el=$('#h'+i);
+    el.querySelectorAll('.u').forEach((b,k)=>{b.classList.toggle('on',k===s.sel);b.querySelector('i').style.height=Math.max(0,100*(1-(G.online&&G.ghost?0:s.t)/U[s.slots[k]].cd))+'%'});
     const ch=el.querySelector('.ch');ch.classList.toggle('ready',s.charge>=CHARGE);ch.querySelector('span').textContent=s.charge>=CHARGE?'მზადაა!':s.charge+'/'+CHARGE;
   });
 }
 const lvl=(i,k)=>(G.sides[i].up[k]||0)+(F[G.sides[i].f].m[k]||0);
 function spawn(i,type,lane){
   const u=U[type],hp=u.hp+10*lvl(i,'armor');
-  G.units.push({side:i,type,lane,x:i?2800:50,y:laneY(lane),hp,max:hp,speed:u.speed+Math.random()/2,anim:null,f:0,tg:null,swing:0,moving:false,flash:0,phase:Math.random()*9});
+  G.units.push({side:i,type,lane,x:i?2800:50,y:laneY(lane),hp,max:hp,speed:u.speed+rnd()/2,anim:null,f:0,tg:null,swing:0,moving:false,flash:0,phase:rnd()*9});
 }
 const ready=s=>s.t>=U[s.slots[s.sel]].cd;
 function release(i){
   if(!G||G.paused||G.over)return;const s=G.sides[i];if(!ready(s))return;
-  if(G.online)return beep(380,.09),api('rel',{sel:s.sel,lane:s.lane});
+  if(G.online)return send(s,'rel',[s.lane]);
   spawn(i,s.slots[s.sel],s.lane);s.t=0;beep(i?300:380,.09);
 }
 function charge(i){
   if(!G||G.paused||G.over)return;const s=G.sides[i];if(!ready(s)||s.charge<CHARGE)return;
-  if(G.online)return api('charge',{sel:s.sel,lane:s.lane});
+  if(G.online)return send(s,'charge',[...Array(LANES).keys()]);
   for(let n=0;n<LANES;n++)spawn(i,s.slots[s.sel],n);s.charge=0;s.t=0;beep(180,.5,.1);
 }
 function hurt(v,power,by){
   if(v.hp<=0)return;
-  const dmg=Math.random()*Math.max(0,power)|0;
+  const dmg=rnd()*Math.max(0,power)|0;
   v.hp-=dmg;v.flash=3;
   if(dmg>0)G.pops.push({x:v.x,y:v.y-42,t:'-'+dmg,a:1,vy:-.9});
   if(v.hp<=0){const s=G.sides[by];s.kills++;s.charge++;s.money+=Math.ceil(U[v.type].price/50);G.marks.push({x:v.x,y:v.y,c:F[G.sides[v.side].f].c,a:1});beep(90,.12)}
 }
 function think(){
   G.sides.forEach((s,i)=>{
-    if(!s.ai||Math.random()*100>=opt.diff)return;
+    if(!s.ai||rnd()*100>=opt.diff)return;
     const net=Array(LANES).fill(0);for(const u of G.units)net[u.lane]+=u.side===i?-1:1;
-    let found=false;for(let n=0;n<LANES;n++)if(net[n]>G.allow){s.lane=n;found=true;if(Math.random()<=.6)break}
-    if(!found&&Math.random()>.98)s.lane=Math.max(0,Math.min(LANES-1,s.lane+(Math.random()<.5?-1:1)));
-    if(Math.random()*U[s.slots[s.sel]].cd*2<1)s.sel=(s.sel+(Math.random()<.5?s.slots.length-1:1))%s.slots.length;
-    if(Math.random()>.9&&ready(s))s.charge>CHARGE?charge(i):release(i);
+    let found=false;for(let n=0;n<LANES;n++)if(net[n]>G.allow){s.lane=n;found=true;if(rnd()<=.6)break}
+    if(!found&&rnd()>.98)s.lane=Math.max(0,Math.min(LANES-1,s.lane+(rnd()<.5?-1:1)));
+    if(rnd()*U[s.slots[s.sel]].cd*2<1)s.sel=(s.sel+(rnd()<.5?s.slots.length-1:1))%s.slots.length;
+    if(rnd()>.9&&ready(s))s.charge>CHARGE?charge(i):release(i);
   });
 }
 function nearest(u){
@@ -672,7 +673,7 @@ function tick(){
     if(u.flash>0)u.flash--;
     if(!u.anim){
       u.tg=nearest(u);u.f=0;
-      u.anim=u.tg&&Math.random()>.2?def.sw[Math.random()*def.sw.length|0]:def.walk;
+      u.anim=u.tg&&rnd()>.2?def.sw[rnd()*def.sw.length|0]:def.walk;
     }
     const [len,mv,hits]=u.anim;
     for(const h of hits){
@@ -680,7 +681,7 @@ function tick(){
       u.swing=1;
       if(typeof h[1]==='string'){
         const [power,sp,spread,aimed]=P[h[1]],sc=Math.max(0,spread-(aimed?lvl(u.side,'bow'):0));
-        G.shots.push({x:u.x,y:u.y,d,sp,power,side:u.side,tg:u.tg,off:0,vy:sc*(Math.random()-Math.random()),j:h[1]!=='Arrow',m:h[1]==='MagicBall1'});
+        G.shots.push({x:u.x,y:u.y,d,sp,power,side:u.side,tg:u.tg,off:0,vy:sc*(rnd()-rnd()),j:h[1]!=='Arrow',m:h[1]==='MagicBall1'});
       }else{
         const [,base,range,key]=h,power=base+(key?5*lvl(u.side,key):0),v=u.tg;
         if(v&&v.hp>0&&Math.abs(v.x-u.x)<=range){hurt(v,power,u.side);v.x+=d*Math.min(50,Math.max(0,power))}
@@ -706,6 +707,7 @@ function tick(){
 }
 function step(dt){for(G.acc+=dt*FPS;G.acc>=1&&!G.over;G.acc--)tick()}
 function finish(win){
+  if(G.online)return netOver(win);
   G.over=true;const [a,b]=G.sides;
   if(G.region==null){overlay(`<h2>${win<0?'ფრე':F[G.sides[win].f].n+' — გამარჯვება!'}</h2><p>მოკლული: ${a.kills} : ${b.kills}</p><button class="main" id="again">ხელახლა</button> <button id="lv">მენიუ</button>`);
     $('#again').onclick=()=>startBattle({level:G.level,sides:G.sides.map(s=>side(s.f,s.slots,s.up,false))});$('#lv').onclick=menu;return}
@@ -760,7 +762,7 @@ function draw(){
   // 8 lanes (subtle zebra only, no full-width highlight on active lane)
   for(let n=0;n<LANES;n++){ctx.fillStyle=n%2?'rgba(0,0,0,.07)':'rgba(255,255,255,.04)';ctx.fillRect(0,laneY(n)-30,W,39)}
   // short subtle gradient glow directly behind the spawn arrow at the edge
-  G.sides.forEach((p,i)=>{ if(p.ai)return; const x=i?W-4:4,d=i?-1:1,y=laneY(p.lane); const ag=ctx.createLinearGradient(x,0,x+d*54,0); ag.addColorStop(0,'rgba(242,199,119,.28)'); ag.addColorStop(1,'rgba(242,199,119,0)'); ctx.fillStyle=ag; ctx.fillRect(i?W-58:4,y-30,54,39); ctx.fillStyle=ready(p)?'#f2c777':'#738091'; ctx.beginPath(); ctx.moveTo(x,y-24); ctx.lineTo(x+d*26,y-10); ctx.lineTo(x,y+4); ctx.fill(); });
+  G.sides.forEach((p,i)=>{ if(p.ai||G.online&&i!==G.seat)return; const x=i?W-4:4,d=i?-1:1,y=laneY(p.lane); const ag=ctx.createLinearGradient(x,0,x+d*54,0); ag.addColorStop(0,'rgba(242,199,119,.28)'); ag.addColorStop(1,'rgba(242,199,119,0)'); ctx.fillStyle=ag; ctx.fillRect(i?W-58:4,y-30,54,39); ctx.fillStyle=ready(p)?'#f2c777':'#738091'; ctx.beginPath(); ctx.moveTo(x,y-24); ctx.lineTo(x+d*26,y-10); ctx.lineTo(x,y+4); ctx.fill(); });
   // wind dust
   ctx.fillStyle='rgba(242,199,119,.18)';
   for(const d of dust){const dx=(d.x+G.frame*d.sp)%W;ctx.beginPath();ctx.arc(dx,d.y,d.s,0,7);ctx.fill()}
@@ -774,6 +776,7 @@ function draw(){
     if(u.hp<u.max){const h=U[u.type].big?106:U[u.type].mount?72:57;ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(-13,-h,26,5);ctx.fillStyle=u.hp/u.max>.35?'#8be07a':'#f07f47';ctx.fillRect(-12,-h+1,24*u.hp/u.max,3)}
     ctx.restore();
   }
+  if(G.online&&G.ghost)for(const n of G.ghost.lanes){ctx.save();ctx.translate(X(G.seat?2800:50),laneY(n));ctx.scale(1.25,1.25);ctx.globalAlpha=.55;soldier(ctx,G.ghost.type,G.seat?cb:ca,G.seat?-1:1,0,0,false,false);ctx.restore()}
   // projectiles
   ctx.lineWidth=2.2;
   for(const p of G.shots){
@@ -819,7 +822,7 @@ function loop(t){
   drawMenuBg(t);
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!G||$('#bt').hidden)return;
-  if(G.online)glide(dt);else if(!G.paused&&!G.over)step(dt);
+  if(G.online)netStep(dt);else if(!G.paused&&!G.over)step(dt);
   if(G){draw();paintHud();if(G.online&&ping){ctx.textAlign='left';ctx.fillStyle=ping>250?'#ff9b8f':'#fbf5e6';ctx.fillText(ping+' ms',8,H-8)}}
 }
 requestAnimationFrame(loop);
@@ -875,23 +878,46 @@ function onNet(m){
   if(m.t==='wait'){const link=location.origin+location.pathname+'?room='+m.id;
     page(`<div class="topbar"><h2>ველოდებით მოწინააღმდეგეს</h2></div><div class="panel"><p>გაუგზავნე მეგობარს ეს ბმული:</p><p class="gold" style="word-break:break-all;user-select:all">${link}</p><div class="row"><button class="main" id="cp">ბმულის კოპირება</button><button id="back">გაუქმება</button></div></div>`);
     $('#cp').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>$('#cp').textContent='დაკოპირდა');$('#back').onclick=()=>{api('leave');lobby()};return}
-  if(!G||!G.online||(G.over&&!m.over)){
-    G={online:true,seat:m.seat,units:[],paused:false,over:false,shown:false,sides:m.f.map((f,i)=>({...side(f,m.slots,{},i!==m.seat)}))};
-    $('#ov').hidden=true;show('bt');hud();$('#bPause').hidden=true;$('#bSur').textContent='დანებება';
-    $('#keys').textContent=`შენ ხარ ${m.seat?'მარჯვნივ':'მარცხნივ'} · A/D რაზმი · W/S ხაზი · Space გაშვება · Q იერიში`;
-  }
-  m.s.forEach(([t,k,c],i)=>Object.assign(G.sides[i],{t,kills:k,charge:c}));
-  const old=new Map(G.units.map(u=>[u.id,u])),df=Math.max(1,m.frame-(G.frame0||0));G.frame0=m.frame;G.at=performance.now();
-  G.units=m.u.map(([id,sd,type,lane,x,hp,max,swing,moving,flash,phase])=>({id,side:sd,type,lane,y:laneY(lane),x:old.has(id)?old.get(id).x:x,tx:x,v:old.has(id)?(x-old.get(id).tx)/df:0,hp,max,swing,moving:!!moving,flash,phase}));
-  G.shots=m.p.map(([x,y,d,sp,off,j,mg])=>({x,y,d,sp,off,j,m:mg}));
-  G.marks=m.k.map(([x,y,c,a])=>({x,y,c,a}));G.pops=m.n.map(([x,y,t,a])=>({x,y,t,a}));
-  G.score=m.score;G.time=m.time;G.frame=Math.abs((G.frame||0)-m.frame)>6?m.frame:G.frame||m.frame;G.over=m.over;
-  if(m.over&&!G.shown){G.shown=true;
-    overlay(`<h2>${m.win<0?'ფრე':m.win===G.seat?'გამარჯვება!':'დამარცხება'}</h2><p>${esc(m.names[0])} ${m.s[0][1]} : ${m.s[1][1]} ${esc(m.names[1])}</p><button class="main" id="again">რევანში</button> <button id="lv">მენიუ</button>`);
-    $('#again').onclick=()=>{api('again');$('#again').textContent='ველოდებით…';$('#again').disabled=true};$('#lv').onclick=menu}
-  else if(!m.over){if(m.away)overlay('<h2>კავშირი გაწყდა</h2><p>ველოდებით მოთამაშის დაბრუნებას (30 წამამდე).</p>');else $('#ov').hidden=true}
+  if(m.t==='start')return netStart(m);
+  if(!G||!G.online)return;
+  if(m.t==='clk')G.horizon=m.n;
+  if(m.t==='cmd')G.cmds.push(m.c);
+  if(m.t==='away'&&!G.over){if(m.v)overlay('<h2>კავშირი გაწყდა</h2><p>ველოდებით მოთამაშის დაბრუნებას (30 წამამდე).</p>');else $('#ov').hidden=true}
 }
-function glide(dt){const a=G.over?0:Math.min(.25,(performance.now()-G.at)/1000)*FPS;for(const u of G.units)u.x+=(u.tx+u.v*a-u.x)*Math.min(1,dt*12);if(!G.over){G.frame+=dt*FPS;for(const p of G.shots)p.x+=p.d*p.sp*dt*FPS}}
+function netStart(m){
+  let a=m.seed;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const slots=['spear','sword','archer','halberd','axe','rider'];
+  G={online:true,seat:m.seat,names:m.names,cmds:m.cmds.slice(),next:0,horizon:m.n,ghost:null,acc:0,units:[],shots:[],marks:[],pops:[],score:0,time:TIME,frame:0,paused:false,over:false,sides:m.f.map(f=>side(f,slots,{},false))};
+  $('#ov').hidden=true;show('bt');hud();$('#bPause').hidden=true;$('#bSur').textContent='დანებება';
+  $('#keys').textContent=`შენ ხარ ${m.seat?'მარჯვნივ':'მარცხნივ'} · A/D რაზმი · W/S ხაზი · Space გაშვება · Q იერიში`;
+}
+// ღილაკზე დაჭერისთანავე ჩანს მეომრის „აჩრდილი“, სანამ ბრძანება სერვერიდან დაბრუნდება
+function send(s,a,lanes){
+  if(G.ghost||a==='charge'&&s.charge<CHARGE)return;
+  G.ghost={type:s.slots[s.sel],lanes,at:performance.now()};beep(380,.09);api(a,{sel:s.sel,lane:s.lane});
+}
+function netStep(dt){
+  const lag=G.horizon-G.frame,sound=opt.sound,fast=lag>36;
+  G.acc+=dt*FPS*(lag>7?1.15:lag<3?.9:1);
+  if(fast){G.acc=lag-4;opt.sound=false}
+  for(;G.acc>=1&&!G.over&&G.frame<G.horizon;G.acc--){
+    while(G.next<G.cmds.length&&G.cmds[G.next][0]<=G.frame)apply(G.cmds[G.next++]);
+    if(!G.over)tick();
+  }
+  G.acc=Math.min(G.acc,1);opt.sound=sound;
+  if(G.ghost&&performance.now()-G.ghost.at>2000)G.ghost=null;
+}
+function apply([,i,a,sel,lane]){
+  if(a==='surrender')return finish(1-i);
+  const s=G.sides[i],keep=[s.sel,s.lane];s.sel=sel;s.lane=lane;
+  G.online=false;(a==='rel'?release:charge)(i);G.online=true;
+  if(i===G.seat){[s.sel,s.lane]=keep;G.ghost=null}
+}
+function netOver(win){
+  G.over=true;G.ghost=null;const [a,b]=G.sides,n=G.names;
+  overlay(`<h2>${win<0?'ფრე':win===G.seat?'გამარჯვება!':'დამარცხება'}</h2><p>${esc(n[0])} ${a.kills} : ${b.kills} ${esc(n[1])}</p><button class="main" id="again">რევანში</button> <button id="lv">მენიუ</button>`);
+  $('#again').onclick=()=>{api('again');$('#again').textContent='ველოდებით…';$('#again').disabled=true};$('#lv').onclick=menu;
+}
 $('#mNet').onclick=()=>lobby();
 menu();
 if(invite||(()=>{try{return sessionStorage.getItem('shd_tok')&&performance.getEntriesByType('navigation')[0].type==='reload'}catch(e){return false}})())lobby();

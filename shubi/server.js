@@ -1,16 +1,9 @@
 // შუბი და დროშა — გაშვება: node server.js (PORT გარემოს ცვლადი)
-// სერვერი ითვლის ბრძოლას; წესებს კითხულობს პირდაპირ index.html-დან, რომ ორჯერ არ ეწეროს.
-const http = require('http'), fs = require('fs'), path = require('path'), vm = require('vm');
+// ბრძოლას ორივე ბრაუზერი თვითონ ითვლის (ერთნაირი seed-ით); სერვერი მხოლოდ ბრძანებებსა და საათს გზავნის.
+const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = +process.env.PORT || 3000;
 const FILE = path.join(__dirname, 'index.html');
-const html = fs.readFileSync(FILE, 'utf8');
-const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const sim = vm.createContext({});
-vm.runInContext('var G=null,C=null,opt={diff:100};function beep(){}\n' +
-  cut('// ---------- data ----------', '// ---------- state ----------') +
-  cut('const W=960', '// ---------- battle drawing ----------') +
-  '\nfinish=w=>{G.over=true;G.win=w};var api={side,tick,release,charge,types:Object.keys(U)};', sim);
-const SLOTS = ['spear', 'sword', 'archer', 'halberd', 'axe', 'rider'];
+const LEAD = 5; // ბრძანება სრულდება 5 ნაბიჯის (~0.2 წმ) შემდეგ, ორივესთან ერთდროულად
 const P = {}, R = {}; // P: token -> {res, room, gone}; R: ოთახები
 const clean = (x) => String(x || '').replace(/[<>&"'`]/g, '').trim().slice(0, 20);
 const send = (t, m) => { const p = P[t]; if (p && p.res) p.res.write('data:' + JSON.stringify(m) + '\n\n'); };
@@ -18,20 +11,12 @@ const list = () => ({ t: 'lobby', l: Object.values(R).filter((r) => r.pl.length 
 const broadcast = () => { const m = list(); for (const t in P) if (!P[t].room) send(t, m); };
 const faction = (f) => (Number.isInteger(+f) && +f >= 0 && +f < 6 ? +f : 0);
 
+const tickOf = (r) => Math.floor((Date.now() - r.start) * 24 / 1000);
+const startMsg = (r, seat) => ({ t: 'start', seat, seed: r.seed, names: r.pl.map((p) => p.name), f: r.pl.map((p) => p.f), n: tickOf(r) + LEAD, cmds: r.cmds });
+const all = (r, m) => r.pl.forEach((p) => send(p.tok, m));
 function newGame(r) {
-  r.G = { units: [], shots: [], marks: [], pops: [], score: 0, time: 7200, frame: 0, over: false, allow: 0, uid: 0,
-    sides: r.pl.map((p) => sim.api.side(p.f, SLOTS, {}, false)) };
-  r.again = new Set(); r.start = Date.now(); r.done = 0;
-}
-const r1 = (n) => Math.round(n * 10) / 10;
-function push(r) {
-  const G = r.G;
-  const m = { t: 'st', names: r.pl.map((p) => p.name), f: r.pl.map((p) => p.f), slots: SLOTS,
-    s: G.sides.map((s) => [s.t, s.kills, s.charge]), score: G.score, time: G.time, frame: G.frame, over: G.over, win: G.win,
-    u: G.units.map((u) => [u.id, u.side, u.type, u.lane, r1(u.x), r1(u.hp), u.max, r1(u.swing), +u.moving, u.flash, r1(u.phase)]),
-    p: G.shots.map((p) => [r1(p.x), p.y, p.d, p.sp, r1(p.off), +p.j, +p.m]),
-    k: G.marks.map((k) => [r1(k.x), k.y, k.c, r1(k.a)]), n: G.pops.map((n) => [r1(n.x), r1(n.y), n.t, r1(n.a)]) };
-  r.pl.forEach((p, seat) => (G.over || !(P[p.tok].res && P[p.tok].res.writableLength > 8000)) && send(p.tok, { ...m, seat, away: r.pl.some((q) => !P[q.tok].res) }));
+  r.seed = (Math.random() * 2 ** 31) | 0; r.cmds = []; r.again = new Set(); r.start = Date.now(); r.sent = 0; r.live = true;
+  r.pl.forEach((p, seat) => send(p.tok, startMsg(r, seat)));
 }
 function leave(tok) {
   const p = P[tok], r = p && R[p.room];
@@ -44,23 +29,13 @@ function leave(tok) {
 }
 
 setInterval(() => {
-  const now = Date.now();
   for (const r of Object.values(R)) {
-    if (!r.G) continue;
-    // რეალური დროის მიხედვით 24 ნაბიჯი წამში
-    const due = Math.floor((now - r.start) * 24 / 1000);
-    if (due - r.done < 2 && !r.G.over) continue; // ზუსტად ყოველ 2 ნაბიჯზე ვაგზავნით
-    if (r.G.over) continue;
-    sim.G = r.G;
-    let n = 0;
-    while (r.done < due && !r.G.over && n++ < 6) {
-      sim.api.tick(); r.done++;
-      for (const u of r.G.units) if (!u.id) u.id = ++r.G.uid;
-    }
-    if (r.done < due) r.done = due;
-    if (n) push(r);
+    if (!r.live) continue;
+    const n = tickOf(r);
+    if (n - r.sent >= 2) { r.sent = n; all(r, { t: 'clk', n: n + LEAD }); }
+    if (n > 7300) r.live = false;
   }
-}, 20);
+}, 25);
 setInterval(() => {
   for (const [tok, p] of Object.entries(P)) {
     if (p.res) p.res.write(':\n\n');
@@ -76,26 +51,20 @@ function act(tok, m) {
     if (m.a === 'join' && (!target || target.pl.length > 1)) return send(tok, { t: 'closed', msg: 'ოთახი აღარ არის თავისუფალი.' });
     if (target && target.id === p.room) return;
     leave(tok);
-    if (target) { target.pl.push(me); p.room = target.id; newGame(target); push(target); }
+    if (target) { target.pl.push(me); p.room = target.id; newGame(target); }
     else {
       const id = Math.random().toString(36).slice(2, 7).toUpperCase();
-      R[id] = { id, pl: [me], G: null }; p.room = id; send(tok, { t: 'wait', id });
+      R[id] = { id, pl: [me] }; p.room = id; send(tok, { t: 'wait', id });
     }
     return broadcast();
   }
   if (m.a === 'leave') return leave(tok);
-  if (!r || !r.G) return;
-  const G = r.G, i = r.pl.findIndex((q) => q.tok === tok);
-  if (m.a === 'again' && G.over) { r.again.add(tok); if (r.again.size === 2) { newGame(r); push(r); } return; }
-  if (G.over) return;
-  if (m.a === 'surrender') { G.over = true; G.win = 1 - i; return push(r); }
-  if (m.a === 'rel' || m.a === 'charge') {
-    const s = G.sides[i];
-    s.sel = Math.max(0, Math.min(SLOTS.length - 1, m.sel | 0));
-    s.lane = Math.max(0, Math.min(7, m.lane | 0));
-    sim.G = G;
-    sim.api[m.a === 'rel' ? 'release' : 'charge'](i);
-    for (const u of G.units) if (!u.id) u.id = ++G.uid;
+  if (!r || r.pl.length < 2) return;
+  const i = r.pl.findIndex((q) => q.tok === tok);
+  if (m.a === 'again') { r.again.add(tok); if (r.again.size === 2) newGame(r); return; }
+  if (['rel', 'charge', 'surrender'].includes(m.a) && r.cmds.length < 3000) {
+    const c = [tickOf(r) + LEAD, i, m.a, Math.max(0, Math.min(5, m.sel | 0)), Math.max(0, Math.min(7, m.lane | 0))];
+    r.cmds.push(c); all(r, { t: 'cmd', c });
   }
 }
 
@@ -110,9 +79,11 @@ http.createServer((req, res) => {
     const p = P[tok] || (P[tok] = { room: null });
     if (p.res) p.res.end();
     p.res = res;
-    res.on('close', () => { if (p.res === res) { p.res = null; p.gone = Date.now(); } });
+    res.on('close', () => { if (p.res === res) { p.res = null; p.gone = Date.now(); if (R[p.room]) all(R[p.room], { t: 'away', v: true }); } });
     const r = R[p.room];
-    if (!r) send(tok, list()); else if (r.G) push(r); else send(tok, { t: 'wait', id: r.id });
+    if (!r) send(tok, list());
+    else if (r.pl.length < 2) send(tok, { t: 'wait', id: r.id });
+    else { send(tok, startMsg(r, r.pl.findIndex((q) => q.tok === tok))); all(r, { t: 'away', v: r.pl.some((q) => !P[q.tok].res) }); }
     return;
   }
   if (u.pathname === '/api' && req.method === 'POST') {
