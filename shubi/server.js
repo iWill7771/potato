@@ -31,7 +31,7 @@ function push(r) {
     u: G.units.map((u) => [u.id, u.side, u.type, u.lane, r1(u.x), r1(u.hp), u.max, r1(u.swing), +u.moving, u.flash, r1(u.phase)]),
     p: G.shots.map((p) => [r1(p.x), p.y, p.d, p.sp, r1(p.off), +p.j, +p.m]),
     k: G.marks.map((k) => [r1(k.x), k.y, k.c, r1(k.a)]), n: G.pops.map((n) => [r1(n.x), r1(n.y), n.t, r1(n.a)]) };
-  r.pl.forEach((p, seat) => send(p.tok, { ...m, seat, away: r.pl.some((q) => !P[q.tok].res) }));
+  r.pl.forEach((p, seat) => (G.over || !(P[p.tok].res && P[p.tok].res.writableLength > 8000)) && send(p.tok, { ...m, seat, away: r.pl.some((q) => !P[q.tok].res) }));
 }
 function leave(tok) {
   const p = P[tok], r = p && R[p.room];
@@ -49,6 +49,8 @@ setInterval(() => {
     if (!r.G) continue;
     // რეალური დროის მიხედვით 24 ნაბიჯი წამში
     const due = Math.floor((now - r.start) * 24 / 1000);
+    if (due - r.done < 2 && !r.G.over) continue; // ზუსტად ყოველ 2 ნაბიჯზე ვაგზავნით
+    if (r.G.over) continue;
     sim.G = r.G;
     let n = 0;
     while (r.done < due && !r.G.over && n++ < 6) {
@@ -58,7 +60,7 @@ setInterval(() => {
     if (r.done < due) r.done = due;
     if (n) push(r);
   }
-}, 80);
+}, 20);
 setInterval(() => {
   for (const [tok, p] of Object.entries(P)) {
     if (p.res) p.res.write(':\n\n');
@@ -102,6 +104,7 @@ http.createServer((req, res) => {
   if (u.pathname === '/ev') {
     const tok = u.searchParams.get('tok') || '';
     if (!/^[a-z0-9]{8,40}$/.test(tok)) { res.writeHead(400); return res.end(); }
+    req.socket.setNoDelay(true);
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
     res.write('retry: 1000\n\n');
     const p = P[tok] || (P[tok] = { room: null });

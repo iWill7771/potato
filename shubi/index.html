@@ -631,7 +631,7 @@ function spawn(i,type,lane){
 const ready=s=>s.t>=U[s.slots[s.sel]].cd;
 function release(i){
   if(!G||G.paused||G.over)return;const s=G.sides[i];if(!ready(s))return;
-  if(G.online)return api('rel',{sel:s.sel,lane:s.lane});
+  if(G.online)return beep(380,.09),api('rel',{sel:s.sel,lane:s.lane});
   spawn(i,s.slots[s.sel],s.lane);s.t=0;beep(i?300:380,.09);
 }
 function charge(i){
@@ -820,7 +820,7 @@ function loop(t){
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!G||$('#bt').hidden)return;
   if(G.online)glide(dt);else if(!G.paused&&!G.over)step(dt);
-  if(G){draw();paintHud()}
+  if(G){draw();paintHud();if(G.online&&ping){ctx.textAlign='left';ctx.fillStyle=ping>250?'#ff9b8f':'#fbf5e6';ctx.fillText(ping+' ms',8,H-8)}}
 }
 requestAnimationFrame(loop);
 
@@ -850,7 +850,8 @@ function options(){
 const tok=(()=>{let t;try{t=sessionStorage.getItem('shd_tok')}catch(e){}if(!t){t=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('shd_tok',t)}catch(e){}}return t})();
 let es=null,invite=new URLSearchParams(location.search).get('room'),rooms=[];
 const esc=x=>String(x).replace(/[<>&"']/g,'');
-const api=(a,d)=>fetch('api',{method:'POST',body:JSON.stringify({...d,a,tok})}).catch(()=>{});
+let ping=0;
+const api=(a,d)=>{const t0=performance.now();return fetch('api',{method:'POST',body:JSON.stringify({...d,a,tok})}).then(()=>{ping=Math.round(performance.now()-t0)}).catch(()=>{})};
 const me=()=>{const n=$('#nm')?$('#nm').value:store.get('shd_name')||'',f=$('#nf')?+$('#nf').value:store.get('shd_f')||0;store.set('shd_name',n);store.set('shd_f',f);return{name:n,f}};
 function leaveNet(){if(!es)return;api('leave');es.close();es=null}
 function connect(){if(es)return;es=new EventSource('ev?tok='+tok);es.onmessage=e=>onNet(JSON.parse(e.data))}
@@ -880,17 +881,17 @@ function onNet(m){
     $('#keys').textContent=`შენ ხარ ${m.seat?'მარჯვნივ':'მარცხნივ'} · A/D რაზმი · W/S ხაზი · Space გაშვება · Q იერიში`;
   }
   m.s.forEach(([t,k,c],i)=>Object.assign(G.sides[i],{t,kills:k,charge:c}));
-  const old=new Map(G.units.map(u=>[u.id,u]));
-  G.units=m.u.map(([id,sd,type,lane,x,hp,max,swing,moving,flash,phase])=>({id,side:sd,type,lane,y:laneY(lane),x:old.has(id)?old.get(id).x:x,tx:x,hp,max,swing,moving:!!moving,flash,phase}));
+  const old=new Map(G.units.map(u=>[u.id,u])),df=Math.max(1,m.frame-(G.frame0||0));G.frame0=m.frame;G.at=performance.now();
+  G.units=m.u.map(([id,sd,type,lane,x,hp,max,swing,moving,flash,phase])=>({id,side:sd,type,lane,y:laneY(lane),x:old.has(id)?old.get(id).x:x,tx:x,v:old.has(id)?(x-old.get(id).tx)/df:0,hp,max,swing,moving:!!moving,flash,phase}));
   G.shots=m.p.map(([x,y,d,sp,off,j,mg])=>({x,y,d,sp,off,j,m:mg}));
   G.marks=m.k.map(([x,y,c,a])=>({x,y,c,a}));G.pops=m.n.map(([x,y,t,a])=>({x,y,t,a}));
-  G.score=m.score;G.time=m.time;G.frame=m.frame;G.over=m.over;
+  G.score=m.score;G.time=m.time;G.frame=Math.abs((G.frame||0)-m.frame)>6?m.frame:G.frame||m.frame;G.over=m.over;
   if(m.over&&!G.shown){G.shown=true;
     overlay(`<h2>${m.win<0?'ფრე':m.win===G.seat?'გამარჯვება!':'დამარცხება'}</h2><p>${esc(m.names[0])} ${m.s[0][1]} : ${m.s[1][1]} ${esc(m.names[1])}</p><button class="main" id="again">რევანში</button> <button id="lv">მენიუ</button>`);
     $('#again').onclick=()=>{api('again');$('#again').textContent='ველოდებით…';$('#again').disabled=true};$('#lv').onclick=menu}
   else if(!m.over){if(m.away)overlay('<h2>კავშირი გაწყდა</h2><p>ველოდებით მოთამაშის დაბრუნებას (30 წამამდე).</p>');else $('#ov').hidden=true}
 }
-function glide(dt){for(const u of G.units)u.x+=(u.tx-u.x)*Math.min(1,dt*14);if(!G.over){G.frame+=dt*FPS;for(const p of G.shots)p.x+=p.d*p.sp*dt*FPS}}
+function glide(dt){const a=G.over?0:Math.min(.25,(performance.now()-G.at)/1000)*FPS;for(const u of G.units)u.x+=(u.tx+u.v*a-u.x)*Math.min(1,dt*12);if(!G.over){G.frame+=dt*FPS;for(const p of G.shots)p.x+=p.d*p.sp*dt*FPS}}
 $('#mNet').onclick=()=>lobby();
 menu();
 if(invite||(()=>{try{return sessionStorage.getItem('shd_tok')&&performance.getEntriesByType('navigation')[0].type==='reload'}catch(e){return false}})())lobby();
