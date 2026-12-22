@@ -276,6 +276,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   #bt>.row{display:contents}
   #bPause,#bSur{position:fixed;top:6px;z-index:5;padding:6px 10px;font-size:12px}
   #bPause{left:max(6px,env(safe-area-inset-left))}
+  #bMute{position:fixed;top:44px;left:max(6px,env(safe-area-inset-left));z-index:5;padding:5px 9px;font-size:13px}
   #bSur{right:max(6px,env(safe-area-inset-right))}
   #menu h1{font-size:30px}
   .crest,.menu-sub{display:none}
@@ -321,7 +322,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="hud"><div class="side" id="h0"></div><div class="side" id="h1"></div></div>
   <p class="turn gold">↻ გადააბრუნე ტელეფონი ჰორიზონტალურად, უფრო დიდი ველი გექნება.</p>
   <p class="hint turn">შეეხე ხაზს, რომ მეომარი გაუშვა.</p>
-  <div class="row"><button id="bPause">პაუზა</button><button id="bSur">დანებება</button><span class="sp"></span><span class="hint" id="keys"></span></div>
+  <div class="row"><button id="bPause">პაუზა</button><button id="bSur">დანებება</button><button id="bMute" aria-label="ხმა">🔊</button><span class="sp"></span><span class="hint" id="keys"></span></div>
 </main>
 
 <script>
@@ -364,7 +365,7 @@ const BIOMES=['mist','bridge','forest','salt','gate','cliff','marsh','crag','pea
 
 // ---------- state ----------
 let C=null,G=null,rnd=Math.random;
-let opt=Object.assign({diff:100,sound:true},store.get('shd_opt'));opt.diff=Math.min(100,opt.diff);
+let opt=Object.assign({diff:100,sound:true,music:true},store.get('shd_opt'));opt.diff=Math.min(100,opt.diff);
 let stats=Object.assign({wins:0,losses:0,kills:0},store.get('shd_stats'));
 const save=()=>store.set('shd_camp',C);
 function show(id){ document.body.classList.toggle('fighting',id==='bt'); ['menu','page','map','bt'].forEach(k=>$('#'+k).hidden=k!==id); scrollTo(0,0); $('#menuBg').hidden=id!=='menu'; }
@@ -374,6 +375,49 @@ function page(html){$('#page').innerHTML=html;show('page')}
 // ---------- sound ----------
 let ac=null;
 function beep(f,d,v){if(!opt.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+// ---------- sound effects & music ----------
+function actx(){ac=ac||new AudioContext();if(ac.state==='suspended'&&!document.hidden)ac.resume();return ac}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{try{actx()}catch(e){}},true));
+let noiseBuf=null;const sfxAt={};
+// ტონი (f0→f1) ან გაფილტრული ხმაური
+function voice(noise,f0,f1,dur,vol,type,delay){
+  const t=ac.currentTime+(delay||0),g=ac.createGain();let src,out;
+  if(noise){
+    if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    src=ac.createBufferSource();src.buffer=noiseBuf;out=ac.createBiquadFilter();out.type=type||'bandpass';out.Q.value=1.2;
+    out.frequency.setValueAtTime(f0,t);out.frequency.exponentialRampToValueAtTime(f1,t+dur);src.connect(out);
+  }else{src=out=ac.createOscillator();src.type=type||'triangle';src.frequency.setValueAtTime(f0,t);src.frequency.exponentialRampToValueAtTime(f1,t+dur)}
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  out.connect(g).connect(ac.destination);src.start(t);src.stop(t+dur+.02);
+}
+const SFX={
+  swing:()=>voice(1,500,2600,.16,.09),
+  clang:()=>{const f=900+Math.random()*500;voice(0,f,f*.97,.22,.05,'square');voice(0,f*2.76,f*2.7,.3,.035,'sine');voice(1,5000,3000,.05,.1,'highpass')},
+  thud:()=>{voice(0,160,55,.14,.16,'sine');voice(1,900,200,.09,.12,'lowpass')},
+  bow:()=>{voice(0,240,90,.18,.12,'sawtooth');voice(1,1500,4500,.2,.06)},
+  hit:()=>{voice(1,2200,400,.07,.16,'lowpass');voice(0,220,80,.08,.1)},
+  throw:()=>voice(1,300,1400,.3,.11),
+  magic:()=>{voice(0,400,1600,.4,.06,'sine');voice(0,605,2400,.4,.04,'sine')},
+  boom:()=>{voice(1,1200,80,.45,.22,'lowpass');voice(0,120,40,.4,.15,'sine')},
+  die:()=>{const f=190+Math.random()*90;voice(0,f,f*.45,.28,.07,'sawtooth')},
+  horn:()=>{voice(0,196,200,.9,.09,'sawtooth');voice(0,294,300,.9,.07,'sawtooth')},
+  win:()=>[392,494,587,784].forEach((f,i)=>voice(0,f,f,.35,.1,'triangle',i*.16)),
+  lose:()=>[392,330,262,196].forEach((f,i)=>voice(0,f,f*.97,.4,.1,'triangle',i*.2))
+};
+// ერთი და იგივე ხმა ძალიან ხშირად არ მეორდება, რომ ბევრი მეომრისას ხმაური არ გახდეს
+function sfx(n){if(!opt.sound)return;try{actx();if(ac.currentTime-(sfxAt[n]||0)<.07)return;sfxAt[n]=ac.currentTime;SFX[n]()}catch(e){}}
+let musBuf=null,musSrc=null,musLoad=false,musPos=0,musStart=0;
+function music(on){
+  try{
+    if(on&&!musSrc){
+      actx();
+      if(!musBuf){if(!musLoad){musLoad=true;fetch('battle.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ac.decodeAudioData(b)).then(b=>musBuf=b).catch(()=>console.warn('battle.mp3 ვერ ჩაიტვირთა'))}return}
+      const g=ac.createGain();g.gain.value=.3;musSrc=ac.createBufferSource();musSrc.buffer=musBuf;musSrc.loop=true;musSrc.connect(g).connect(ac.destination);musStart=ac.currentTime-musPos;musSrc.start(0,musPos);
+    }else if(!on&&musSrc){musPos=(ac.currentTime-musStart)%musBuf.duration;musSrc.stop();musSrc=null}
+  }catch(e){}
+}
+document.addEventListener&&document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 
 // ---------- animated title background ----------
 const mbg=$('#menuBg'),mbx=mbg.getContext('2d');
@@ -638,14 +682,14 @@ function release(i){
 function charge(i){
   if(!G||G.paused||G.over)return;const s=G.sides[i];if(!ready(s)||s.charge<CHARGE)return;
   if(G.online)return send(s,'charge',[...Array(LANES).keys()]);
-  for(let n=0;n<LANES;n++)spawn(i,s.slots[s.sel],n);s.charge=0;s.t=0;beep(180,.5,.1);
+  for(let n=0;n<LANES;n++)spawn(i,s.slots[s.sel],n);s.charge=0;s.t=0;sfx('horn');
 }
 function hurt(v,power,by){
   if(v.hp<=0)return;
   const dmg=rnd()*Math.max(0,power)|0;
   v.hp-=dmg;v.flash=3;
   if(dmg>0)G.pops.push({x:v.x,y:v.y-42,t:'-'+dmg,a:1,vy:-.9});
-  if(v.hp<=0){const s=G.sides[by];s.kills++;s.charge++;s.money+=Math.ceil(U[v.type].price/50);G.marks.push({x:v.x,y:v.y,c:F[G.sides[v.side].f].c,a:1});beep(90,.12)}
+  if(v.hp<=0){const s=G.sides[by];s.kills++;s.charge++;s.money+=Math.ceil(U[v.type].price/50);G.marks.push({x:v.x,y:v.y,c:F[G.sides[v.side].f].c,a:1});sfx('die')}
 }
 function think(){
   G.sides.forEach((s,i)=>{
@@ -679,12 +723,13 @@ function tick(){
     for(const h of hits){
       if(h[0]!==u.f)continue;
       u.swing=1;
+      sfx(typeof h[1]!=='string'?'swing':h[1]==='Arrow'?'bow':h[1]==='MagicBall1'?'magic':'throw');
       if(typeof h[1]==='string'){
         const [power,sp,spread,aimed]=P[h[1]],sc=Math.max(0,spread-(aimed?lvl(u.side,'bow'):0));
         G.shots.push({x:u.x,y:u.y,d,sp,power,side:u.side,tg:u.tg,off:0,vy:sc*(rnd()-rnd()),j:h[1]!=='Arrow',m:h[1]==='MagicBall1'});
       }else{
         const [,base,range,key]=h,power=base+(key?5*lvl(u.side,key):0),v=u.tg;
-        if(v&&v.hp>0&&Math.abs(v.x-u.x)<=range){hurt(v,power,u.side);v.x+=d*Math.min(50,Math.max(0,power))}
+        if(v&&v.hp>0&&Math.abs(v.x-u.x)<=range){sfx(def.w==='sword'||def.w==='halberd'?'clang':'thud');hurt(v,power,u.side);v.x+=d*Math.min(50,Math.max(0,power))}
       }
     }
     u.moving=!!mv;
@@ -697,7 +742,7 @@ function tick(){
   }
   for(const p of G.shots){
     p.x+=p.d*p.sp;p.off+=p.vy;
-    if(p.tg&&p.tg.hp>0&&(p.x-p.tg.x)*p.d>=0){if(Math.abs(p.off)<=50)hurt(p.tg,p.power,p.side),p.done=true;p.tg=null}
+    if(p.tg&&p.tg.hp>0&&(p.x-p.tg.x)*p.d>=0){if(Math.abs(p.off)<=50)sfx(p.m?'boom':'hit'),hurt(p.tg,p.power,p.side),p.done=true;p.tg=null}
   }
   G.shots=G.shots.filter(p=>!p.done&&p.x>-50&&p.x<2850);
   G.units=G.units.filter(u=>u.hp>0);
@@ -707,6 +752,7 @@ function tick(){
 }
 function step(dt){for(G.acc+=dt*FPS;G.acc>=1&&!G.over;G.acc--)tick()}
 function finish(win){
+  sfx(win<0||G.online&&win!==G.seat||G.region!=null&&win!==0?'lose':'win');
   if(G.online)return netOver(win);
   G.over=true;const [a,b]=G.sides;
   if(G.region==null){overlay(`<h2>${win<0?'ფრე':F[G.sides[win].f].n+' — გამარჯვება!'}</h2><p>მოკლული: ${a.kills} : ${b.kills}</p><button class="main" id="again">ხელახლა</button> <button id="lv">მენიუ</button>`);
@@ -814,12 +860,15 @@ function aim(e){if(!G||G.over||G.paused)return;const r=cv.getBoundingClientRect(
   const i=G.online?G.seat:!G.sides[1].ai&&x>W/2?1:0;G.sides[i].lane=Math.max(0,Math.min(LANES-1,Math.round((y+10-laneY(0))/39)));return i}
 cv.addEventListener('pointerdown',e=>{const i=aim(e);if(i!=null)release(i)});
 function pause(){if(!G||G.over||G.online)return;G.paused=!G.paused;if(G.paused){overlay('<h2>პაუზა</h2><button class="main" id="res">გაგრძელება</button>');$('#res').onclick=pause}else $('#ov').hidden=true}
+const muteIcon=()=>$('#bMute').textContent=opt.sound?'🔊':'🔇';
+$('#bMute').onclick=e=>{e.target.blur();opt.sound=!opt.sound;store.set('shd_opt',opt);muteIcon()};muteIcon();
 $('#bPause').onclick=e=>{e.target.blur();pause()};
 $('#bSur').onclick=e=>{e.target.blur();if(!G||G.over)return;if(G.online)return api('surrender');if(G.region==null)return menu();$('#ov').hidden=true;finish(1)};
 let last=0;
 function loop(t){
   requestAnimationFrame(loop);
   drawMenuBg(t);
+  music(!!G&&!G.over&&!G.paused&&!$('#bt').hidden&&opt.music&&opt.sound);
   const dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(!G||$('#bt').hidden)return;
   if(G.online)netStep(dt);else if(!G.paused&&!G.over)step(dt);
@@ -843,10 +892,12 @@ $('#mHelp').onclick=()=>{page(`<div class="topbar"><h2>ინსტრუქც�
 $('#mOpt').onclick=options;
 function options(){
   page(`<div class="topbar"><h2>პარამეტრები</h2></div><div class="panel"><div class="row">კომპიუტერის რეაქცია <input type="range" id="df" min="30" max="100" step="10" value="${opt.diff}"><b id="dv" class="gold">${opt.diff}%</b></div>
-  <div class="row"><label><input type="checkbox" id="sd" ${opt.sound?'checked':''}> ხმა</label></div>
+  <div class="row"><label><input type="checkbox" id="sd" ${opt.sound?'checked':''}> ხმა</label> <label><input type="checkbox" id="mu" ${opt.music?'checked':''}> მუსიკა</label></div>
   <h3 style="margin-top:18px">სტატისტიკა</h3><p>მოგება: <b class="gold">${stats.wins}</b> · წაგება: <b>${stats.losses}</b> · მოკლული: <b class="gold">${stats.kills}</b></p><button id="back">მენიუ</button></div>`);
   $('#df').oninput=e=>{opt.diff=+e.target.value;$('#dv').textContent=opt.diff+'%';store.set('shd_opt',opt)};
   $('#sd').onchange=e=>{opt.sound=e.target.checked;store.set('shd_opt',opt)};
+  $('#mu').onchange=e=>{opt.music=e.target.checked;store.set('shd_opt',opt)};
+  $('#sd').addEventListener('change',muteIcon);
   $('#back').onclick=menu;
 }
 // ---------- online ----------
