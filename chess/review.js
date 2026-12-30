@@ -139,5 +139,5 @@ function paint(){const g=G,on=!!(g&&g.rv),p=$('rvp');document.body.classList.tog
  p.innerHTML=h;$('rvn').onclick=next;
  p.querySelector('.gr').onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();navTo(Math.round((ev.clientX-r.left)/r.width*n))};
  $('mv').querySelectorAll('[data-i]').forEach(s=>{s.insertAdjacentHTML('beforeend',badge(R.mv[+s.dataset.i].c,'mi'))})}
-window.RV={start,paint};
+window.RV={start,paint,fen};
 })();

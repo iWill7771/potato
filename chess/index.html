@@ -149,6 +149,9 @@ button.dg{background:#c0392b;color:#fff;font-weight:600}
 #ed input{letter-spacing:0;text-transform:none;width:100%}
 #eb{display:grid;width:min(94vw,520px)}#eb .sq{aspect-ratio:1}
 #ep{display:grid;grid-template-columns:repeat(7,44px);gap:4px}#ep button{height:44px;padding:3px}#ep .on{background:var(--ac)}#ep .pc{width:100%;height:100%}
+#bots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#bots button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;min-width:0;background:#3a3835;border:2px solid transparent}#bots button.on{border-color:var(--ac);background:#4a5a38}
+#bots i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-style:normal;font-size:23px}#bots b{font-size:11px;white-space:nowrap}#bots small{font-size:11px;color:var(--mu)}
+.pl .nm{max-width:55%!important}
 </style></head><body>
 <h1><span>♞</span> ჭადრაკი</h1>
 <div id="menu">
@@ -157,7 +160,7 @@ button.dg{background:#c0392b;color:#fff;font-weight:600}
   <select id="tpl" style="display:none"></select><button onclick="openEd()">🛠 შაბლონების რედაქტორი</button></div>
  <div class="card"><h2>⏱ დრო</h2><div class="seg" data-k="tc"><button data-v="60">1 წთ</button><button data-v="180">3 წთ</button><button data-v="300" class="on">5 წთ</button><button data-v="600">10 წთ</button></div></div>
  <div class="card"><h2>🤖 ბოტთან თამაში</h2>
-  <div class="seg" data-k="lv"><button data-v="1">მარტივი</button><button data-v="2" class="on">საშუალო</button><button data-v="3">რთული</button></div>
+  <div id="bots"></div>
   <div class="seg" data-k="bc"><button data-v="w" class="on">♔ თეთრი</button><button data-v="b">♚ შავი</button><button data-v="r">🎲 შემთხვ.</button></div>
   <button class="pr" onclick="startBot()">დაწყება</button>
  </div>
@@ -304,7 +307,7 @@ let PID=LK('pid','');if(!PID){PID=Math.random().toString(36).slice(2)+Date.now()
 $('pn').value=LK('pname','');$('pn').oninput=()=>SK('pname',$('pn').value);
 const pname=()=>$('pn').value.trim().slice(0,16)||'მოთამაშე';
 let P,G=null,sel=-1,legalM=[],keys=[],flip=false,hist=[],snd=true,popSq=-1,ac;
-const sg={vm:'classic',lv:2,bc:'w',lc:'w',tc:300};
+const sg={vm:'classic',lv:4,bc:'w',lc:'w',tc:300};
 document.querySelectorAll('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;
  s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));sg[s.dataset.k]=b.dataset.v});
 const sqn=s=>FL[s%W]+(H-(s/W|0));
@@ -393,8 +396,26 @@ function play(m,remote){
  if(G.over)return;
  if(G.mode==='bot'&&P.t!==G.me)botTurn();
  else if(P.t===G.me&&G.pms.length)setTimeout(doPremove,40)}
+// ---------- ბოტები ----------
+// [სახელი, ავატარი, რეიტინგი, ფერი, დონე, შემთხვევითი სვლის ალბათობა]
+const BOTS=[['ნიკუშა','🐣',250,'#e9c46a',1,.6],['თამუნა','🐰',400,'#f4a6c0',1,.4],['ლუკა','🐶',600,'#c99a6b',1,.2],['მარიამი','🐱',800,'#f4a261',2,.3],['გიორგი','🦊',1000,'#e76f51',2,.12],
+ ['ნინო','🦉',1200,'#8d99ae',2,0],['დათო','🐺',1500,'#5c8bb0',3,0],['ელენე','🦅',1800,'#2a9d8f',3,0],['ვახტანგი','🦁',2200,'#81b64c',3,0],['თამარი','🐉',2800,'#8877b7',3,0]];
+function drawBots(){$('bots').innerHTML=BOTS.map(([n,a,r,c],i)=>`<button data-i="${i}" class="${i===+sg.lv?'on':''}"><i style="background:${c}">${a}</i><b>${n}</b><small>${r}</small></button>`).join('')}
+$('bots').onclick=e=>{const b=e.target.closest('button');if(b){sg.lv=+b.dataset.i;drawBots()}};
+drawBots();
+// 1500-დან ზემოთ კლასიკაში თამაშობს Stockfish შეზღუდული სიძლიერით
+let SF;
+function loadSF(){return SF=SF||new Promise((ok,no)=>{const w=new Worker('stockfish.js'),fail=()=>{w.terminate();SF=null;no()},t=setTimeout(fail,20000);
+ w.onerror=()=>{clearTimeout(t);fail()};w.onmessage=e=>{if(String(e.data)==='uciok'){clearTimeout(t);ok(w)}};w.postMessage('uci')})}
+async function botMove(g){const[,,elo,,lvl,rnd]=BOTS[g.lvl],ms=clocks()[P.t];
+ if(elo>=1500&&g.v.k==='classic')try{const w=await loadSF(),fen=RV.fen(P,0,hist.length);
+  const u=await new Promise((ok,no)=>{const t=setTimeout(no,8000);w.onmessage=e=>{const s=String(e.data);if(s.startsWith('bestmove')){clearTimeout(t);ok(s.split(' ')[1])}};
+   for(const c of['setoption name UCI_LimitStrength value true','setoption name UCI_Elo value '+elo,'position fen '+fen,'go movetime '+Math.round(Math.max(100,Math.min(1000,ms/40)))])w.postMessage(c)});
+  if(g!==G||g.over)return;const m=legalM.find(q=>sqn(q.f)+sqn(q.t)+(q.pr||'').toLowerCase()===u);if(m)return m}catch(e){}
+ if(g!==G||g.over)return;
+ return Math.random()<rnd?legalM[Math.random()*legalM.length|0]:think(P,lvl,Math.min(2500,Math.max(120,ms/30)))}
 function botTurn(){const g=G;if(g.over)return;g.busy=true;render();
- setTimeout(()=>{if(g!==G||g.over)return;const m=think(P,g.lvl,Math.min(2500,Math.max(120,clocks()[P.t]/30)));g.busy=false;if(m)play(m);else render()},350)}
+ setTimeout(async()=>{if(g!==G||g.over)return;const m=await botMove(g);if(g!==G||g.over)return;g.busy=false;if(m)play(m);else render()},350)}
 function doPremove(){if(!G||G.over||!G.pms.length||P.t!==G.me)return;const p=G.pms.shift();
  const m=legalM.find(q=>q.f===p.f&&q.t===p.t&&(q.pr||'')===(p.pr||''));if(m)play(m);else{G.pms=[];render()}}
 
@@ -484,7 +505,7 @@ function bar(id,c,B){const e=$(id),a=mat(B,c),b=mat(B,opp(c)),cp=lost(b,INIT[opp
  for(const k of'PNBRQ')if(cp[k])h+=`<em>${`<i class="pc ${opp(c)}${k}"></i>`.repeat(cp[k])}</em>`;
  e.className='pl'+(!G.over&&P.t===c?' act':'');
  e.querySelector('.dot').className='dot '+c;
- e.querySelector('.nm').textContent=G.mode==='bot'?(c===G.me?'შენ':'ბოტი · '+['','მარტივი','საშუალო','რთული'][G.lvl]):(pn?`${pn.n} (${pn.r})`:(c===G.me?'შენ':'მეტოქე'));
+ e.querySelector('.nm').textContent=G.mode==='bot'?(c===G.me?'შენ':`${BOTS[G.lvl][1]} ${BOTS[G.lvl][0]} (${BOTS[G.lvl][2]})`):(pn?`${pn.n} (${pn.r})`:(c===G.me?'შენ':'მეტოქე'));
  e.querySelector('.cp').innerHTML=h;
  const d=val(a)-val(b);e.querySelector('.df').textContent=d>0?'+'+d:''}
 function status(live){let h;
