@@ -99,8 +99,9 @@ http.createServer((req,res)=>{
    if(!r.cl.size){clearTimeout(r.tm);delete q4[code]}},15000)});
   return;
  }
- const f={'/four':['four.html','text/html'],'/four.js':['four.js','text/javascript']}[u.pathname];
- if(f){res.writeHead(200,{'Content-Type':f[1]+'; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,f[0])))}
+ const f={'/review.js':['review.js','text/javascript'],'/stockfish.js':['stockfish.js','text/javascript'],'/stockfish.wasm':['stockfish.wasm','application/wasm'],'/four':['four.html','text/html'],'/four.js':['four.js','text/javascript']}[u.pathname];
+ if(f){if(!fs.existsSync(path.join(__dirname,f[0]))){res.writeHead(404);return res.end()}
+  res.writeHead(200,{'Content-Type':f[1]==='application/wasm'?f[1]:f[1]+'; charset=utf-8'});return res.end(fs.readFileSync(path.join(__dirname,f[0])))}
  const open4=Object.entries(q4).filter(([k,r])=>!r.started&&r.seats.includes(null)).map(([code,r])=>({four:1,code,n:r.seats[0].n,cnt:r.seats.filter(x=>x).length}));
  if(req.method==='GET'&&u.pathname==='/api/rooms')return send(res,open4.concat(Object.entries(rooms).filter(([k,r])=>!(r.w&&r.b)&&!r.over).map(([k,r])=>{const c=r.w?'w':'b',p=pl[r[c+'p']];return{code:k,color:c,tc:r.tc,vn:r.v.n,n:p.n,r:p.r}})));
  if(req.method==='GET'&&u.pathname==='/api/player'){const p=pl[PK(u.searchParams.get('pid'))];return send(res,{r:p?p.r:1000,g:p?p.g:0})}

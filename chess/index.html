@@ -325,7 +325,7 @@ $('ov').onclick=e=>{if(e.target===$('ov'))closeOv()};
 const OK=m=>dlg(m,[['კარგი',closeOv,'pr']]);
 function showOver(){if(!G||!G.over)return;let sub='';
  if(G.mode==='lan'&&G.rd&&G.pn&&G.pn[G.me]){const d=G.rd[G.me];sub=`რეიტინგი: <b>${G.pn[G.me].r}</b> <b style="color:${d>=0?'var(--ac)':'#e5534b'}">(${d>=0?'+':''}${d})</b>`}
- dlg(G.msg,[['დაფა',closeOv],['მენიუ',leave]].concat(G.mode==='bot'?[['თავიდან',again,'pr']]:[]),'over',sub)}
+ dlg(G.msg,(hist.length?[['📊 ანალიზი',()=>{closeOv();RV.start()},'pr']]:[]).concat([['დაფა',closeOv],['მენიუ',leave]].concat(G.mode==='bot'?[['თავიდან',again,'pr']]:[])),'over',sub)}
 
 // ---------- შაბლონები ----------
 const tpls=()=>{try{return JSON.parse(LK('tpls','[]'))}catch(e){return[]}};
@@ -515,6 +515,7 @@ function render(){
  if(dr){dr.sp=$('bd').querySelector(`[data-s="${dr.s}"] span`);if(dr.moved&&dr.gh){dr.sp.style.opacity='.25';$('bd').appendChild(dr.gh)}}
  bar('ptop',opp(bc),G.sn[v]);bar('pbot',bc,G.sn[v]);status(live);moves(v);paintClk();
  $('n0').disabled=$('n1').disabled=v===0;$('n2').disabled=$('n3').disabled=live;
+ window.RV&&RV.paint();
  if(G.over&&!G.shown){G.shown=true;setTimeout(showOver,700)}}
 
 // ---------- LAN ----------
@@ -544,4 +545,4 @@ function resign(){if(!G||G.over)return;
 function doResign(){closeOv();if(!G||G.over)return;
  if(G.mode==='lan')api('resign',{code:G.code,id:G.id});
  else{G.over=true;G.pms=[];G.msg=(G.me==='w'?'თეთრმა':'შავმა')+' დანებდა — ბოტმა გაიმარჯვა';G.shown=true;render();showOver()}}
-</script></body></html>
+</script><script src="review.js"></script></body></html>
