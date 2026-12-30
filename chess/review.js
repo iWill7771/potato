@@ -1,6 +1,8 @@
 // პარტიის ანალიზი: eval bar, სვლების კლასიფიკაცია, სიზუსტე
 (()=>{
-const CL={brilliant:['!!','#1baca6','ბრილიანტი'],great:['!','#5c8bb0','შესანიშნავი (Great)'],best:['★','#81b64c','საუკეთესო'],excellent:['👍','#81b64c','ძალიან კარგი'],good:['✓','#95a96a','კარგი'],book:['📖','#a88865','თეორია'],forced:['□','#8b8987','იძულებითი'],inacc:['?!','#f7c045','უზუსტობა'],mistake:['?','#e6912c','შეცდომა'],miss:['✗','#ff7769','გაშვებული შანსი'],blunder:['??','#fa412d','უხეში შეცდომა']};
+const CL={brilliant:['!!','#1baca6','ბრილიანტი'],great:['!','#5c8bb0','შესანიშნავი (Great)'],best:['★','#81b64c','საუკეთესო'],excellent:['👍','#81b64c','ძალიან კარგი'],good:['✓','#95a96a','კარგი'],book:['📖','#a88865','თეორია'],forced:['→','#8b8987','იძულებითი'],inacc:['?!','#f7c045','უზუსტობა'],mistake:['?','#e6912c','შეცდომა'],miss:['✗','#ff7769','გაშვებული შანსი'],blunder:['??','#fa412d','უხეში შეცდომა']};
+const SVG={best:'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7z',excellent:'M3 10h4v10H3zM9 20V10l4-7c2 0 2.6 1.600 2 3.500L14 9h5c1.500 0 2.300 1.200 2 2.500l-2 7c-.300 1-1 1.500-2 1.500z',book:'M3 5c3-1.500 6-1 8 .800V20c-2-1.500-5-2-8-.800zM21 5c-3-1.500-6-1-8 .800V20c2-1.500 5-2 8-.800z'};
+const badge=(k,cls='ic')=>`<span class="${cls}" style="background:${CL[k][1]}">${SVG[k]?`<svg viewBox="0 0 24 24"><path fill="#fff" d="${SVG[k]}"/></svg>`:CL[k][0]}</span>`;
 const BOOK=`e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7|ესპანური
 e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6|იტალიური
 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3|ორი მხედრის დაცვა
@@ -29,9 +31,15 @@ g1f3 d7d5 g2g3 g8f6|რეტის დებიუტი`.split('\n').map(l=>l.
 const css=document.createElement('style');css.textContent=`#bwrap{display:flex;gap:6px;justify-content:center;align-items:center}#bdw{position:relative;display:flex}
 #eval{display:none;width:20px;align-self:stretch;background:#403d39;border-radius:4px;position:relative;overflow:hidden}#eval i{position:absolute;left:0;right:0;background:#f4f4f4;transition:height .3s}#eval b{position:absolute;left:0;right:0;z-index:1;font:700 8px system-ui;text-align:center}
 body.rv{--bs:min(calc(94vw - 26px),calc(100vh - 240px),640px)}body.rv #bw{width:calc(var(--bs) + 26px)}body.rv #eval{display:block}body.rv #st{display:none}body.rv #side{height:auto}body.rv #mv{max-height:130px;flex:none}
-@media(min-width:900px){body.rv{--bs:min(calc(100vh - 170px),640px,calc(100vw - 390px))}}
+@media(min-width:900px){body.rv{--bs:min(calc(100vh - 170px),640px,calc(100vw - 410px))}body.rv #side{width:340px;height:calc(var(--bs) + 72px);overflow-y:auto}}
+body.rv #side>*{flex:none}body.rv #side>.bt:has(select),body.rv #cc,body.rv #rs{display:none!important}
+.ic,.mi{display:inline-flex;flex:none;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font:800 12px/1 system-ui;letter-spacing:-.5px}.mi{width:17px;height:17px;font-size:9px}
+.ic svg,.mi svg,.bdg svg{width:68%;height:68%}body.rv #mv span[data-i]{display:flex;align-items:center;justify-content:space-between;min-height:22px}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.acc div{border-radius:8px;padding:8px;background:#f1f1f1;color:#222}.acc div+div{background:#1f1d1b;color:#fff}.acc b{display:block;font-size:26px}.acc small{opacity:.7}
+.coach{background:#ffffff0f;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;min-height:72px}.coach>div:first-child{display:flex;align-items:center;gap:8px}.coach em{margin-left:auto;font-style:normal;font-weight:700;background:#0005;border-radius:5px;padding:3px 7px}
+.cnt{background:#00000026;border-radius:8px;padding:4px 0}.cnt>div{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;min-height:30px;text-align:center;font-weight:700}.cnt p{margin:0;display:flex;align-items:center;gap:8px;justify-content:flex-start;width:190px;justify-self:center;text-align:left;font-weight:500}.cnt .z{opacity:.3}
 #arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.bdg{position:absolute;top:1px;right:1px;width:38%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 calc(var(--bs)/var(--n,8)*.2) system-ui;z-index:6}
+.bdg{position:absolute;top:1px;right:1px;width:42%;border:2px solid #fff;box-shadow:0 2px 5px #0008;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 calc(var(--bs)/var(--n,8)*.2) system-ui;z-index:6}
 #rvp{display:none;flex-direction:column;gap:8px;font-size:14px}#rvp table{width:100%;border-collapse:collapse;text-align:center}#rvp td:nth-child(2){text-align:left}#rvp svg.gr{width:100%;height:70px;background:#403d39;border-radius:6px;cursor:pointer}`;document.head.append(css);
 const bd=$('bd'),wrap=document.createElement('div');wrap.id='bwrap';bd.before(wrap);
 wrap.innerHTML='<div id="eval"><i></i><b></b></div><div id="bdw"></div>';wrap.lastChild.append(bd);
@@ -115,19 +123,21 @@ function paint(){const g=G,on=!!(g&&g.rv),p=$('rvp');document.body.classList.tog
  bar[0].style.height=e.w*100+'%';bar[0].style[flip?'top':'bottom']='0';bar[0].style[flip?'bottom':'top']='auto';
  const low=(e.w>=.5)!==flip;bar[1].textContent=label(e);bar[1].style.cssText=low?'bottom:3px':'top:3px';bar[1].style.color=e.w>=.5?'#222':'#fff';
  let h='';
- if(x){const[ic,c,n]=CL[x.c],el=bd.querySelector(`[data-s="${x.m.t}"]`);
-  if(el){el.style.backgroundImage=`linear-gradient(${c}88,${c}88)`;el.insertAdjacentHTML('beforeend',`<span class="bdg" style="background:${c}">${ic}</span>`)}
-  h+=`<div style="border-left:5px solid ${c};padding-left:8px"><b style="color:${c}">${hist[v-1]} — ${n}</b> <small>(${label(e)})</small>`;
+ if(x){const[,c,n]=CL[x.c],el=bd.querySelector(`[data-s="${x.m.t}"]`);
+  if(el){el.style.backgroundImage=`linear-gradient(${c}88,${c}88)`;el.insertAdjacentHTML('beforeend',badge(x.c,'bdg'))}
+  h+=`<div class="coach"><div>${badge(x.c)}<b style="color:${c}">${hist[v-1]} · ${n}</b><em>${label(e)}</em></div>`;
   const b=x.lines[0];if(b&&b.move!==uci(x.m)){const m=legal(clone(x.Q)).find(m=>uci(m)===b.move);
-   if(m){h+=`<br>საუკეთესო იყო <b>${sanOf(x.Q,m)}</b>`;const xy=s=>{let c=s%W,r=s/W|0;if(flip){c=W-1-c;r=H-1-r}return[c+.5,r+.5]},[a,b1]=xy(m.f),[c1,d]=xy(m.t);
+   if(m){h+=`<div>საუკეთესო იყო <b style="color:#96bc4b">${sanOf(x.Q,m)}</b></div>`;const xy=s=>{let c=s%W,r=s/W|0;if(flip){c=W-1-c;r=H-1-r}return[c+.5,r+.5]},[a,b1]=xy(m.f),[c1,d]=xy(m.t);
     $('bdw').insertAdjacentHTML('beforeend',`<svg id="arr" viewBox="0 0 ${W} ${H}" style="width:${bd.offsetWidth}px;height:${bd.offsetHeight}px"><marker id="ah" viewBox="0 0 4 4" refX="2" refY="2" markerWidth="2.6" markerHeight="2.6" orient="auto"><path d="M0 0L4 2L0 4z" fill="#96bc4b"/></marker><line x1="${a}" y1="${b1}" x2="${c1}" y2="${d}" stroke="#96bc4b" stroke-width=".18" opacity=".9" marker-end="url(#ah)"/></svg>`)}}
   h+='</div>'}
+ else h+='<div class="coach"><div><b>პარტიის მიმოხილვა</b></div><div>დაათვალიერე სვლები ისრებით ან დააჭირე გრაფიკს.</div></div>';
  const n=R.ev.length-1;
  h+=`<svg class="gr" viewBox="0 0 ${n} 100" preserveAspectRatio="none"><path fill="#f4f4f4" d="M0 100 ${R.ev.map((e,i)=>`L${i} ${100-e.w*100}`).join(' ')}L${n} 100z"/><path stroke="#81b64c" stroke-width="2" vector-effect="non-scaling-stroke" d="M${v} 0V100"/>${R.mv.map((m,i)=>['brilliant','great','mistake','miss','blunder'].includes(m.c)?`<path stroke="${CL[m.c][1]}" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M${i+1} ${100-R.ev[i+1].w*100}h.001"/>`:'').join('')}</svg>
  <button class="pr" id="rvn">შემდეგი საკვანძო სვლა</button>${R.opening?`<div>📖 ${R.opening}</div>`:''}
- <table><tr><td><b>${R.accw}</b></td><td style="text-align:center">სიზუსტე (თეთრი · შავი)</td><td><b>${R.accb}</b></td></tr>${Object.entries(CL).map(([k,[ic,c,nm]])=>`<tr><td>${R.mv.filter(m=>m.c===k&&m.Q.t==='w').length}</td><td><b style="color:${c}">${ic}</b> ${nm}</td><td>${R.mv.filter(m=>m.c===k&&m.Q.t==='b').length}</td></tr>`).join('')}</table><small style="color:var(--mu)">${R.name}</small>`;
+ <div class="acc"><div><small>თეთრის სიზუსტე</small><b>${R.accw}</b></div><div><small>შავის სიზუსტე</small><b>${R.accb}</b></div></div>
+ <div class="cnt">${Object.keys(CL).map(k=>{const[,c,nm]=CL[k],num=t=>{const q=R.mv.filter(m=>m.c===k&&m.Q.t===t).length;return`<span class="${q?'':'z'}" style="color:${c}">${q}</span>`};return`<div>${num('w')}<p>${badge(k)}${nm}</p>${num('b')}</div>`}).join('')}</div><small style="color:var(--mu);text-align:center">${R.name}</small>`;
  p.innerHTML=h;$('rvn').onclick=next;
  p.querySelector('.gr').onclick=ev=>{const r=ev.currentTarget.getBoundingClientRect();navTo(Math.round((ev.clientX-r.left)/r.width*n))};
- $('mv').querySelectorAll('[data-i]').forEach(s=>{const[ic,c]=CL[R.mv[+s.dataset.i].c];s.insertAdjacentHTML('beforeend',` <b style="color:${c}">${ic}</b>`)})}
+ $('mv').querySelectorAll('[data-i]').forEach(s=>{s.insertAdjacentHTML('beforeend',badge(R.mv[+s.dataset.i].c,'mi'))})}
 window.RV={start,paint};
 })();
